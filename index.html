@@ -167,14 +167,14 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1)}
     <h2 class="rv">Bio</h2>
 
     <h3 class="sub rv">Short version</h3>
-    <div class="pills rv"><span class="pill" data-count="bio-short">≈ 100 words</span><span class="pill hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="5" width="12" height="16"/><path d="M9 5V3h6v2"/></svg>Click the text to copy it</span></div>
+    <div class="pills rv"><span class="pill" data-count="bio-short">100 words</span><span class="pill hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="5" width="12" height="16"/><path d="M9 5V3h6v2"/></svg>Click the text to copy it</span></div>
     <div class="shortbox copyable rv" data-copy="bio-short" tabindex="0" role="button" aria-label="Copy the short bio">
       <p id="bio-short">Dr. Andrei Dodea is a project manager at the Centrul de Digitalizare și Inovare Timiș (CDIT) and holds a PhD in Management from the West University of Timișoara, with research on start-up ecosystems. He founded Impuls Digital, the forum for public administration digitalisation in Western Romania. His work focuses on collaborative innovation ecosystems: he helped develop Timișoara's local action plans for education, innovation and the Open Government Partnership, and has managed projects where governments, start-ups, universities and NGOs work together. He is a two-time Romanian laureate of the European Charlemagne Youth Prize and the author of the book Wisely Audacious.</p>
       <span class="stamp" aria-hidden="true">COPIED</span>
     </div>
 
     <h3 class="sub rv">Full version</h3>
-    <div class="pills rv"><span class="pill" data-count="bio-long">≈ 500 words</span><span class="pill hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="5" width="12" height="16"/><path d="M9 5V3h6v2"/></svg>Click the text to copy it</span></div>
+    <div class="pills rv"><span class="pill" data-count="bio-long">500 words</span><span class="pill hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="5" width="12" height="16"/><path d="M9 5V3h6v2"/></svg>Click the text to copy it</span></div>
     <div class="longbox copyable rv" id="bio-long" data-copy="bio-long" tabindex="0" role="button" aria-label="Copy the full bio">
       <div class="part"><div class="num" aria-hidden="true">01</div><div><h4>Awards</h4><p>Andrei Dodea is a two-time Romanian laureate of the European Charlemagne Youth Prize, awarded by the Charlemagne Foundation in 2025 and 2026. He received the Global Education Youth Award from Global Education Network Europe (GENE) in 2024 and first place at the European Youth Goals Award by Cities of Learning in 2025. He won the Council of Europe's Octopus award on youth and cybercrime, was recognised at the Romanian Youth Gala (Generational Benchmarks) by the Ministry of Family, Youth and Equal Opportunities, and took first place for Inclusion and Diversity at the Romanian Students' Council Gala. His research received the Best Paper Presentation award at the Copenhagen International Conference on Startup Ecosystems and Innovation Dynamics (ICSEAID-26).</p></div></div>
       <div class="part"><div class="num" aria-hidden="true">02</div><div><h4>International contribution</h4><p>Through the International Telecommunication Union's Generation Connect, he served as Romania's delegate to the UN Digital Youth Board, carried advocacy to more than 100 ministers and heads of agencies, and addressed the ITU Regional Development Forum in Timișoara on closing the digital divide for young people. He was founding vice-curator of the World Economic Forum's Global Shapers hub in Timișoara, is an Internet Society Early Career Fellow and a member of the Aspen Institute network, and has contributed to innovation policy work at Europuls.</p></div></div>
@@ -291,7 +291,7 @@ mono.addEventListener('pointerover',e=>{const t=e.target;if(t.tagName!=='I')retu
 const words=id=>{const el=document.getElementById(id);const ps=el.tagName==='P'?[el]:[...el.querySelectorAll('p')];return ps.map(p=>p.textContent).join(' ').trim().split(/\s+/).length};
 for(const pl of document.querySelectorAll('[data-count]')){
   const n=words(pl.dataset.count),r=n>150?Math.round(n/50)*50:Math.round(n/10)*10;
-  pl.textContent=(n<100&&r>=100?'Under 100':'≈ '+r)+' words';
+  pl.textContent=r+' words';
 }
 const groups=new Map();
 for(const el of document.querySelectorAll('.rv')){
