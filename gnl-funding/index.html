@@ -1,439 +1,30 @@
-<!DOCTYPE html>
-<html lang="ro">
-<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GNL – Mecanisme de finanțare</title>
+<meta name="claude:search" content="A Romanian-language slide deck on funding mechanisms for a national civic working group. It compares European and international precedents, research lessons, six funding mechanism types and three funding options with timelines, ending in decision questions. Dark navy 16:9 slides with a chapter sidebar, navigated with arrow keys.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#263F52;--ink-d:#1B2E3C;--ink-l:#33526B;--blue:#237C9A;--turq:#84C8BF;--sun:#F1C94C;--coral:#ED735A;--cream:#FAF7ED;--muted:rgba(250,247,237,.74)}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#0F1B24;overflow:hidden;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--cream)}
-#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#stage{width:1920px;height:1080px;position:relative;background:var(--ink);transform-origin:center center;flex:none;overflow:hidden}
-
-/* sidebar */
-#side{position:absolute;left:0;top:0;bottom:0;width:380px;background:var(--ink-d);padding:46px 30px 30px 34px;display:flex;flex-direction:column;z-index:5;border-right:2px solid rgba(250,247,237,.08);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-#area{position:absolute;left:380px;top:0;right:0;bottom:0;transition:left .6s cubic-bezier(.2,.7,.2,1)}
-#stage.notitle #side{transform:translateX(-100%)}
-#stage.notitle #area{left:0}
-.brand{display:flex;align-items:center;gap:16px;margin-bottom:10px}
-.brand img{height:62px;width:auto;display:block}
-.brand b{font-size:58px;font-weight:800;letter-spacing:-1px;line-height:1}
-.brand-sub{font-size:16px;line-height:1.35;color:var(--muted);margin:10px 0 34px;font-weight:500}
-#chapters{list-style:none;display:flex;flex-direction:column;gap:6px}
-#chapters li{position:relative;padding:15px 14px 15px 22px;border-radius:8px;cursor:pointer;font-size:23px;font-weight:600;line-height:1.2;color:rgba(250,247,237,.62);transition:background .25s,color .25s}
-#chapters li .n{display:inline-block;width:30px;font-weight:700;opacity:.7}
-#chapters li:hover{background:rgba(250,247,237,.06);color:var(--cream)}
-#chapters li::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:6px;border-radius:3px;background:transparent}
-#chapters li.active{background:rgba(250,247,237,.1);color:var(--cream);font-weight:700}
-#chapters li.active::before{background:var(--ch)}
-#chapters li .dots{display:none;margin:10px 0 0 30px;gap:7px;flex-wrap:wrap}
-#chapters li.active .dots{display:flex}
-.dot{width:12px;height:12px;border-radius:50%;background:rgba(250,247,237,.25)}
-.dot.on{background:var(--ch)}.dot.cur{background:var(--cream);transform:scale(1.3)}
-.side-foot{margin-top:auto;font-size:15px;color:var(--muted);line-height:1.4}
-.side-foot kbd{font-family:inherit;border:1px solid rgba(250,247,237,.35);border-radius:5px;padding:1px 7px;font-size:14px}
-#srcbtn{margin-top:14px;background:transparent;border:1px solid rgba(250,247,237,.3);color:var(--muted);font:600 15px 'Inter',sans-serif;padding:8px 14px;border-radius:8px;cursor:pointer}
-#srcbtn:hover{color:var(--cream);border-color:var(--cream)}
-
-#counter{position:absolute;right:44px;top:30px;font-size:28px;font-weight:700;z-index:6;letter-spacing:.5px;background:rgba(27,46,60,.85);padding:8px 18px;border-radius:30px;border:1px solid rgba(250,247,237,.15)}
-#counter span{color:var(--muted);font-weight:500}
-
-/* slides */
-.slide{position:absolute;inset:0;padding:64px 96px 100px 86px;opacity:0;transform:translateX(60px);pointer-events:none;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
-.slide.active{opacity:1;transform:none;pointer-events:auto}
-.slide.past{transform:translateX(-60px)}
-.slide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--ch)}
-.kicker{font-size:22px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--ch);margin-bottom:14px;padding-right:200px}
-h1{font-size:60px;font-weight:800;line-height:1.08;letter-spacing:-1.2px;max-width:1300px}
-.body{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:10px;min-height:0}
-.src{position:absolute;left:86px;right:96px;bottom:24px;font-size:17px;line-height:1.4;color:var(--muted);border-top:1px solid rgba(250,247,237,.18);padding-top:10px}
-.src b{color:var(--cream)}
-.ref{color:var(--sun);font-weight:700}
-.tag-own,.tag-prop,.tag-est{display:inline-block;font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-d);padding:3px 11px;border-radius:5px;margin-right:10px;vertical-align:middle}
-.tag-own{background:var(--sun)}.tag-prop{background:var(--coral)}.tag-est{background:var(--turq)}
-.rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
-.slide.active .rv{opacity:1;transform:none}
-.slide.active .rv:nth-child(1){transition-delay:.15s}.slide.active .rv:nth-child(2){transition-delay:.3s}.slide.active .rv:nth-child(3){transition-delay:.45s}.slide.active .rv:nth-child(4){transition-delay:.6s}.slide.active .rv:nth-child(5){transition-delay:.75s}.slide.active .rv:nth-child(6){transition-delay:.9s}
-
-/* components */
-.grid{display:grid;gap:24px}
-.row{display:flex;gap:24px;align-items:stretch}
-.card{background:var(--ink-l);border-radius:14px;padding:26px 30px}
-.card.dark{background:var(--ink-d)}
-.card h3{font-size:30px;font-weight:700;margin-bottom:8px;line-height:1.2}
-.card p{font-size:25px;line-height:1.35}
-.big{font-weight:800;letter-spacing:-3px;line-height:.95}
-.sun{color:var(--sun)}.turq{color:var(--turq)}.coral{color:var(--coral)}
-.pill{display:inline-block;padding:6px 16px;border-radius:30px;font-size:22px;font-weight:700}
-.statlabel{font-size:27px;line-height:1.3;margin-top:12px;font-weight:500}
-.small{font-size:22px;color:var(--muted);line-height:1.35}
-.arrow{font-size:54px;font-weight:800;color:var(--ch);align-self:center;line-height:1;flex:none}
-.country svg{height:30px;width:auto;border-radius:3px;display:block;box-shadow:0 0 0 1.5px rgba(27,46,60,.4)}
-.country{display:inline-flex;align-items:center;gap:14px;align-self:flex-start;background:var(--ch);color:var(--ink-d);font-weight:800;font-size:24px;letter-spacing:1px;padding:6px 18px;border-radius:30px;margin-bottom:16px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.fact{background:var(--ink-l);border-radius:14px;padding:28px 30px;border-top:8px solid var(--ch)}
-.fl{font-size:19px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ch);margin-bottom:14px}
-.fv{font-size:36px;font-weight:800;line-height:1.15;letter-spacing:-.5px}
-.fn{font-size:23px;line-height:1.35;color:var(--muted);margin-top:12px}
-.flow{display:flex;gap:16px;align-items:stretch}
-.node{flex:1;background:var(--ink-l);border-radius:14px;padding:24px 20px;text-align:center;display:flex;flex-direction:column;justify-content:center}
-.node .big{font-size:76px}
-.node .nl{font-size:23px;line-height:1.3;margin-top:10px;font-weight:500}
-.node.hl{background:var(--blue)}
-.lesson{margin-top:30px;background:var(--sun);color:var(--ink-d);border-radius:14px;padding:22px 32px;font-size:32px;font-weight:800;line-height:1.25}
-.lesson span{display:block;font-size:19px;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:6px;opacity:.8}
-.tl{display:flex;flex-direction:column;gap:0}
-.tli{display:flex;gap:26px;align-items:center;background:var(--ink-l);border-radius:14px;padding:18px 28px;margin-bottom:14px}
-.tli .d{flex:none;width:210px;font-size:34px;font-weight:800}
-.tli .t{font-size:27px;line-height:1.3}
-.chip-ok,.chip-no{display:flex;align-items:center;gap:14px;font-size:27px;font-weight:600;margin:12px 0}
-.tbl{width:100%;border-collapse:separate;border-spacing:0 9px}
-.tbl th{font-size:19px;letter-spacing:1.5px;text-transform:uppercase;text-align:left;color:var(--muted);padding:0 18px 4px;font-weight:700}
-.tbl td{background:var(--ink-l);padding:15px 18px;font-size:22px;line-height:1.3;vertical-align:middle}
-.tbl td:first-child{border-radius:12px 0 0 12px;font-weight:700;font-size:24px}
-.tbl td:last-child{border-radius:0 12px 12px 0}
-.dots3{font-size:28px;letter-spacing:3px;color:var(--sun);white-space:nowrap}
-.dots3 s{text-decoration:none;color:rgba(250,247,237,.22)}
-
-/* money timeline */
-.track{display:grid;gap:18px}
-.tstep{position:relative;padding-top:62px}
-.tstep .tn{position:absolute;top:0;left:0;width:48px;height:48px;border-radius:50%;background:var(--ch);color:var(--ink-d);font-weight:800;font-size:26px;display:grid;place-items:center}
-.tstep::before{content:"";position:absolute;top:22px;left:58px;right:-18px;height:4px;background:rgba(250,247,237,.25)}
-.tstep:last-child::before{display:none}
-.tstep .tw{font-size:20px;font-weight:700;letter-spacing:.5px;color:var(--ch);margin-bottom:6px}
-.tstep .tt{font-size:25px;line-height:1.3;font-weight:600}
-.tstep.money .tn{background:var(--sun);width:58px;height:58px;top:-5px;font-size:30px}
-.tstep.money .tw{color:var(--sun)}
-.stats{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:20px;margin-top:34px}
-.stat{background:var(--ink-d);border-radius:14px;padding:20px 24px;border-bottom:6px solid var(--ch)}
-.stat .sl{font-size:18px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-.stat .sv{font-size:34px;font-weight:800;line-height:1.15}
-.stat .sn{font-size:20px;color:var(--muted);margin-top:6px;line-height:1.3}
-.risk{margin-top:22px;background:var(--ink-d);border-left:8px solid var(--coral);border-radius:10px;padding:16px 24px;font-size:24px;line-height:1.35}
-.risk b{color:var(--coral);text-transform:uppercase;letter-spacing:1.5px;font-size:19px;margin-right:12px}
-.srcl{columns:2;column-gap:46px;font-size:17px;line-height:1.36;margin-top:6px}
-.srcl p{break-inside:avoid;margin-bottom:8px;padding-left:44px;text-indent:-44px}
-.srcl .ref{display:inline-block;width:44px;text-indent:0}
-.srcl a{color:var(--turq);text-decoration:none;word-break:break-all}
-
-/* title slide */
-.title-slide{padding:0 140px 0 140px;justify-content:center}
-.title-slide::before{width:18px}
-.title-slide .tlogo{display:flex;align-items:center;gap:26px;margin-bottom:56px}
-.title-slide .tlogo img{height:130px}
-.title-slide .tlogo b{font-size:120px;font-weight:800;letter-spacing:-3px;line-height:1}
-.title-slide h1{font-size:96px;line-height:1.04;letter-spacing:-3px;max-width:1700px}
-.title-slide .ts{font-size:34px;color:var(--muted);margin-top:26px;font-weight:500}
-.title-slide .by{position:absolute;left:140px;right:140px;bottom:70px;display:flex;justify-content:space-between;align-items:flex-end;border-top:2px solid rgba(250,247,237,.25);padding-top:24px}
-.title-slide .by b{font-size:40px;font-weight:700}
-.title-slide .by span{font-size:26px;color:var(--muted)}
-</style>
-</head>
-<body>
-<div id="viewport">
-<div id="stage">
-  <aside id="side">
-    <div class="brand"><img src="data:image/png;base64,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" alt="GNL"><b>GNL</b></div>
-    <div class="brand-sub">Grupul Național de Lucru<br>pentru date, cercetare și cunoaștere</div>
-    <ul id="chapters"></ul>
-    <div class="side-foot">Navigare: <kbd>←</kbd> <kbd>→</kbd> · ecran complet: <kbd>F</kbd><br>Toate propunerile sunt discuții de lucru, nu angajamente.<br><button id="srcbtn">Surse (listă completă)</button></div>
-  </aside>
-  <main id="area">
-    <div id="counter">1 <span>/ 1</span></div>
-
-<!-- ========== TITLU ========== -->
-<section class="slide title-slide" data-ch="-1" style="--ch:var(--sun)">
-  <div class="tlogo"><img src="data:image/png;base64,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" alt="GNL"><b>GNL</b></div>
-  <h1>Mecanisme de finanțare ale GNL</h1>
-  <div class="ts">Grupul Național de Lucru pentru date, cercetare și cunoaștere</div>
-  <div class="by"><b>Andrei Dodea</b><span>Decembrie 2026 · propunere de discuție</span></div>
-</section>
-
-<!-- ========== 1 · PRECEDENTE EUROPENE ========== -->
-<!-- Estonia -->
-<section class="slide" data-ch="0">
-  <div class="kicker">Precedente europene · Estonia · 1 din 2</div>
-  <div class="country"><svg viewBox="0 0 33 21" aria-hidden="true"><rect width="33" height="7" fill="#0072CE"/><rect y="7" width="33" height="7" fill="#000"/><rect y="14" width="33" height="7" fill="#fff"/></svg>ESTONIA</div>
-  <h1>Adunarea de Cooperare (ECA): fundație a statului, creată de Președinte</h1>
-  <div class="body"><div class="facts">
-    <div class="fact rv"><div class="fl">Instituția</div><div class="fv">Fundație nonpartizană, sponsorizată de stat</div></div>
-    <div class="fact rv"><div class="fl">Înființare</div><div class="fv big sun" style="font-size:88px;letter-spacing:-2px">2007</div><div class="fn">Înființată de Președintele Estoniei</div></div>
-    <div class="fact rv"><div class="fl">Inițiativa emblematică</div><div class="fv big turq" style="font-size:88px;letter-spacing:-2px">314</div><div class="fn" style="color:var(--cream)">de cetățeni, dintr-un eșantion aleatoriu de 550, au deliberat într-o singură zi la <b>Rahvakogu</b> („Adunarea Poporului”, 2013), proces organizat de ECA <span class="ref">[3][5]</span></div></div>
-  </div></div>
-  <div class="src"><b>Surse:</b> <span class="ref">[6]</span> Providus (ECA înființată în 2007) · <span class="ref">[3]</span> Participedia, cazul 1462 (fundație sponsorizată de stat) · <span class="ref">[5]</span> Centre for Public Impact (550 selectați; 314 prezenți; 15 propuneri)</div>
-</section>
-<section class="slide" data-ch="0">
-  <div class="kicker">Precedente europene · Estonia · 2 din 2</div>
-  <div class="country"><svg viewBox="0 0 33 21" aria-hidden="true"><rect width="33" height="7" fill="#0072CE"/><rect y="7" width="33" height="7" fill="#000"/><rect y="14" width="33" height="7" fill="#fff"/></svg>ESTONIA</div>
-  <h1>Rahvakogu: finanțare din trei surse, rezultat în legislație</h1>
-  <div class="body">
-    <div class="flow">
-      <div class="node rv"><div class="nl" style="font-size:30px;font-weight:800;margin:0">Open Estonia Foundation</div><div class="nl">fundație filantropică</div></div>
-      <div class="node rv"><div class="nl" style="font-size:30px;font-weight:800;margin:0">ECA</div><div class="nl">fundația sponsorizată de stat</div></div>
-      <div class="node rv"><div class="nl" style="font-size:30px;font-weight:800;margin:0">Donații private</div><div class="nl">în bani și servicii gratuite</div></div>
-      <div class="arrow">→</div>
-      <div class="node rv hl"><div class="big sun" style="font-size:80px;color:var(--cream)">3+4</div><div class="nl">legi adoptate + parțial implementate într-un an</div></div>
-    </div>
-    <div class="lesson rv"><span>Lecția</span>O bază publică mică, plus un partener filantropic pentru inițiativele de amploare.</div>
-  </div>
-  <div class="src"><b>Surse:</b> <span class="ref">[4]</span> NENO, 6 apr. 2014 (finanțare „în principal” Open Estonia Foundation și ECA, plus donații; 3 legi + 4 parțial) · <span class="ref">[3]</span> Participedia</div>
-</section>
-
-<!-- Croatia -->
-<section class="slide" data-ch="0">
-  <div class="kicker">Precedente europene · Croația · 1 din 2</div>
-  <div class="country"><svg viewBox="0 0 33 21" aria-hidden="true"><rect width="33" height="7" fill="#FF0000"/><rect y="7" width="33" height="7" fill="#fff"/><rect y="14" width="33" height="7" fill="#171796"/></svg>CROAȚIA</div>
-  <h1>Fundația Națională pentru Dezvoltarea Societății Civile</h1>
-  <div class="body"><div class="facts">
-    <div class="fact rv"><div class="fl">Instituția</div><div class="fv">Fundație publică pentru ONG-uri</div></div>
-    <div class="fact rv"><div class="fl">Înființare</div><div class="fv big sun" style="font-size:88px;letter-spacing:-2px">2003</div><div class="fn">Înființată prin lege a Parlamentului, 16 oct.</div></div>
-    <div class="fact rv"><div class="fl">Obiect de finanțare</div><div class="fv">Programe + sprijin instituțional multianual</div><div class="fn">4 fundații regionale dau micro-granturi locale</div></div>
-  </div></div>
-  <div class="src"><b>Surse:</b> <span class="ref">[9]</span> Fundația Națională, pagina „Foundation” (lege din 16 oct. 2003) · <span class="ref">[7]</span> Hadzi-Miceva-Evans (2010) (sprijin multianual) · <span class="ref">[8]</span> ICNL (4 fundații regionale)</div>
-</section>
-<section class="slide" data-ch="0">
-  <div class="kicker">Precedente europene · Croația · 2 din 2</div>
-  <div class="country"><svg viewBox="0 0 33 21" aria-hidden="true"><rect width="33" height="7" fill="#FF0000"/><rect y="7" width="33" height="7" fill="#fff"/><rect y="14" width="33" height="7" fill="#171796"/></svg>CROAȚIA</div>
-  <h1>Finanțare dintr-un procent legal din veniturile jocurilor de noroc</h1>
-  <div class="body">
-    <div class="flow">
-      <div class="node rv"><div class="big sun">50%</div><div class="nl">din încasările din jocuri de noroc → interes public</div></div>
-      <div class="arrow">→</div>
-      <div class="node rv"><div class="big turq">14,10%</div><div class="nl">din acel 50% → societatea civilă</div></div>
-      <div class="arrow">→</div>
-      <div class="node rv hl"><div class="big" style="color:var(--cream)">96,55%</div><div class="nl">din această sumă → Fundația Națională</div></div>
-    </div>
-    <div class="lesson rv"><span>Lecția</span>Venit legat prin lege = stabil. Dar procentul îl fixează guvernul prin decret anual.</div>
-  </div>
-  <div class="src"><b>Sursă:</b> <span class="ref">[7]</span> Hadzi-Miceva-Evans (2010), IJNL 12(4), secțiunea „Croatia” (50%; 14,10%; 96,55%; decret anual)</div>
-</section>
-
-<!-- Ungaria -->
-<section class="slide" data-ch="0">
-  <div class="kicker">Precedente europene · Ungaria · 1 din 2</div>
-  <div class="country"><svg viewBox="0 0 33 21" aria-hidden="true"><rect width="33" height="7" fill="#CE2939"/><rect y="7" width="33" height="7" fill="#fff"/><rect y="14" width="33" height="7" fill="#477050"/></svg>UNGARIA</div>
-  <h1>Mecanismul „1%”: contribuabilul decide unde merge o parte din impozit</h1>
-  <div class="body"><div class="facts">
-    <div class="fact rv"><div class="fl">Instituția</div><div class="fv">1% din impozitul pe venit, desemnat de fiecare contribuabil</div></div>
-    <div class="fact rv"><div class="fl">Înființare</div><div class="fv big sun" style="font-size:88px;letter-spacing:-2px">1996</div><div class="fn">Legea CXXVI/1996</div></div>
-    <div class="fact rv"><div class="fl">Extindere, 2003</div><div class="fv">Fondul Civil Național</div><div class="fn">Statul egalează sumele (min. 0,5% din impozit); ≥60% pentru sprijin instituțional</div></div>
-  </div></div>
-  <div class="src"><b>Surse:</b> <span class="ref">[10]</span> Bullain (2006), ICNL, §I (mecanismul „1%”) · <span class="ref">[11]</span> ICNL, 7 iul. 2003, „Hungary Adopts the Law on the National Civil Fund” (egalare; 0,5%; ≥60%)</div>
-</section>
-<section class="slide" data-ch="0">
-  <div class="kicker">Precedente europene · Ungaria · 2 din 2</div>
-  <div class="country"><svg viewBox="0 0 33 21" aria-hidden="true"><rect width="33" height="7" fill="#CE2939"/><rect y="7" width="33" height="7" fill="#fff"/><rect y="14" width="33" height="7" fill="#477050"/></svg>UNGARIA</div>
-  <h1>Participare largă, resurse limitate</h1>
-  <div class="body">
-    <div class="flow">
-      <div class="node rv"><div class="big turq">30–34%</div><div class="nl">dintre contribuabili folosesc opțiunea</div></div>
-      <div class="node rv"><div class="big coral">0,8%</div><div class="nl">din veniturile sectorului nonprofit (2003)</div></div>
-      <div class="node rv"><div class="big sun">3,3%</div><div class="nl">din sprijinul guvernamental pentru sector (2003)</div></div>
-    </div>
-    <div class="lesson rv"><span>Lecția</span>Participarea este largă, dar resursa generată rămâne limitată.</div>
-  </div>
-  <div class="src"><b>Sursă:</b> <span class="ref">[10]</span> Bullain (2006), ICNL, §I.3 și §II.4 (30–33% / 30–34%; 0,8%; 3,3% – date ale autorității fiscale, 2003)</div>
-</section>
-
-<!-- Ostbelgien -->
-<section class="slide" data-ch="0">
-  <div class="kicker">Precedente europene · Belgia · 1 din 2</div>
-  <div class="country"><svg viewBox="0 0 33 21" aria-hidden="true"><rect width="11" height="21" fill="#000"/><rect x="11" width="11" height="21" fill="#FAE042"/><rect x="22" width="11" height="21" fill="#ED2939"/></svg>BELGIA · OSTBELGIEN</div>
-  <h1>Dialogul Cetățenesc Permanent din comunitatea germanofonă</h1>
-  <div class="body"><div class="facts">
-    <div class="fact rv"><div class="fl">Instituția</div><div class="fv">Consiliu de cetățeni traşi la sorți, cu rol permanent</div></div>
-    <div class="fact rv"><div class="fl">Înființare</div><div class="fv big sun" style="font-size:88px;letter-spacing:-2px">2019</div><div class="fn">Decret votat la 25 februarie</div></div>
-    <div class="fact rv"><div class="fl">Arhitectură</div><div class="fv">24 membri, mandat de 18 luni</div><div class="fn">Adunări cetățenești de 25–50 de persoane</div></div>
-  </div></div>
-  <div class="src"><b>Surse:</b> <span class="ref">[12]</span> G1000/newDemocracy, comunicat Eupen, 26 feb. 2019 · <span class="ref">[13]</span> Carnegie UK, studiu de caz Ostbelgien (decret 25 feb. 2019; 24 membri) · <span class="ref">[14]</span> Verfassungsblog, 2025 (25–50 cetățeni)</div>
-</section>
-<section class="slide" data-ch="0">
-  <div class="kicker">Precedente europene · Belgia · 2 din 2</div>
-  <div class="country"><svg viewBox="0 0 33 21" aria-hidden="true"><rect width="11" height="21" fill="#000"/><rect x="11" width="11" height="21" fill="#FAE042"/><rect x="22" width="11" height="21" fill="#ED2939"/></svg>BELGIA · OSTBELGIEN</div>
-  <h1>Consiliul propune bugetul, Parlamentul îl votează în fiecare an</h1>
-  <div class="body">
-    <div class="flow">
-      <div class="node rv"><div class="nl" style="font-size:30px;font-weight:800;margin:0">Consiliul Cetățenesc</div><div class="nl">propune bugetul</div></div>
-      <div class="arrow">→</div>
-      <div class="node rv hl"><div class="nl" style="font-size:30px;font-weight:800;margin:0">Parlamentul regional</div><div class="nl">fixează bugetul anual</div></div>
-      <div class="arrow">→</div>
-      <div class="node rv"><div class="nl" style="font-size:30px;font-weight:800;margin:0">Secretariat permanent</div><div class="nl">organizează Dialogul</div></div>
-    </div>
-    <div class="lesson rv"><span>Lecția</span>Finanțare prin lege, dar atenție: secretariatul poate influența informal Consiliul.</div>
-  </div>
-  <div class="src"><b>Surse:</b> <span class="ref">[12]</span> G1000/newDemocracy, 26 feb. 2019 (buget anual la propunerea Consiliului; secretariat permanent) · <span class="ref">[23]</span> Junius (2025), anexa 1 (influența informală a secretariatului)</div>
-</section>
-
-<!-- ========== 2 · DINCOLO DE EUROPA ========== -->
-<section class="slide" data-ch="1">
-  <div class="kicker">Dincolo de Europa · Canada · 1 din 2</div>
-  <div class="country"><svg viewBox="0 0 40 20" aria-hidden="true"><rect width="40" height="20" fill="#fff"/><rect width="10" height="20" fill="#D52B1E"/><rect x="30" width="10" height="20" fill="#D52B1E"/><path d="M20 3.2l1.6 3.4 2.3-.9-.8 4.6 2.1-1.3-.5 2.6 2.5 1.3-.9.9.5 1.5-4.4-.7v3.1h-.8v-3.1l-4.4.7.5-1.5-.9-.9 2.5-1.3-.5-2.6 2.1 1.3-.8-4.6 2.3.9z" fill="#D52B1E"/></svg>CANADA</div>
-  <h1>Voluntary Sector Initiative: programul guvernului federal pentru sectorul voluntar</h1>
-  <div class="body"><div class="facts">
-    <div class="fact rv"><div class="fl">Instituția</div><div class="fv">Program federal de sprijin și parteneriat cu ONG-urile</div></div>
-    <div class="fact rv"><div class="fl">Înființare</div><div class="fv big sun" style="font-size:88px;letter-spacing:-2px">2000</div><div class="fn">Anunțat în iunie</div></div>
-    <div class="fact rv"><div class="fl">Cadrul de parteneriat</div><div class="fv">Decembrie 2001</div><div class="fn">„An Accord between the Government of Canada and the Voluntary Sector”</div></div>
-  </div></div>
-  <div class="src"><b>Surse:</b> <span class="ref">[15]</span> Johnston, „A Retrospective Look at the Voluntary Sector Initiative”, The Philanthropist · <span class="ref">[17]</span> Guvernul Canadei, Acordul din dec. 2001</div>
-</section>
-<section class="slide" data-ch="1">
-  <div class="kicker">Dincolo de Europa · Canada · 2 din 2</div>
-  <div class="country"><svg viewBox="0 0 40 20" aria-hidden="true"><rect width="40" height="20" fill="#fff"/><rect width="10" height="20" fill="#D52B1E"/><rect x="30" width="10" height="20" fill="#D52B1E"/><path d="M20 3.2l1.6 3.4 2.3-.9-.8 4.6 2.1-1.3-.5 2.6 2.5 1.3-.9.9.5 1.5-4.4-.7v3.1h-.8v-3.1l-4.4.7.5-1.5-.9-.9 2.5-1.3-.5-2.6 2.1 1.3-.8-4.6 2.3.9z" fill="#D52B1E"/></svg>CANADA</div>
-  <h1>Un angajament pe cinci ani, încheiat odată cu schimbarea guvernului</h1>
-  <div class="body">
-    <div class="flow">
-      <div class="node rv"><div class="big sun" style="font-size:96px">94,6</div><div class="nl">milioane de dolari, pe 5 ani</div></div>
-      <div class="arrow">→</div>
-      <div class="node rv"><div class="big" style="font-size:96px">2005</div><div class="nl">programul se încheie, după schimbarea guvernului</div></div>
-    </div>
-    <div class="lesson rv"><span>Lecția</span>Un program legat de un singur guvern dispare odată cu el.</div>
-  </div>
-  <div class="src"><b>Surse:</b> <span class="ref">[15]</span> Johnston, The Philanthropist (94,6 mil. $; 2000–2005) · <span class="ref">[16]</span> Elson (2012), Nonprofit Policy Forum 3(2) (încheiere în 2005, schimbarea guvernului)</div>
-</section>
-
-<section class="slide" data-ch="1">
-  <div class="kicker">Dincolo de Europa · Global Innovation Fund · 1 din 2</div>
-  <div class="country"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#1B2E3C" stroke-width="2"/><ellipse cx="12" cy="12" rx="4.5" ry="10.5" fill="none" stroke="#1B2E3C" stroke-width="2"/><path d="M1.5 12h21M3 6.5h18M3 17.5h18" stroke="#1B2E3C" stroke-width="2" fill="none"/></svg>FOND INTERNAȚIONAL</div>
-  <h1>Global Innovation Fund: guverne și o fundație, într-un fond comun</h1>
-  <div class="body"><div class="facts">
-    <div class="fact rv"><div class="fl">Instituția</div><div class="fv">Fond pentru inovații cu impact social</div></div>
-    <div class="fact rv"><div class="fl">Înființare</div><div class="fv big sun" style="font-size:88px;letter-spacing:-2px">2014</div><div class="fn">Lansat în septembrie</div></div>
-    <div class="fact rv"><div class="fl">Finanțatori</div><div class="fv" style="font-size:30px">Marea Britanie (DFID), SUA (USAID), Suedia (Sida), Australia (DFAT), Omidyar Network</div></div>
-  </div></div>
-  <div class="src"><b>Surse:</b> <span class="ref">[18]</span> Devex, 24 sept. 2014, „Major donors launch new fund to support innovation” (lansare; finanțatori)</div>
-</section>
-<section class="slide" data-ch="1">
-  <div class="kicker">Dincolo de Europa · Global Innovation Fund · 2 din 2</div>
-  <div class="country"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#1B2E3C" stroke-width="2"/><ellipse cx="12" cy="12" rx="4.5" ry="10.5" fill="none" stroke="#1B2E3C" stroke-width="2"/><path d="M1.5 12h21M3 6.5h18M3 17.5h18" stroke="#1B2E3C" stroke-width="2" fill="none"/></svg>FOND INTERNAȚIONAL</div>
-  <h1>Finanțarea crește pe măsura validării ideii</h1>
-  <div class="body">
-    <div class="flow">
-      <div class="node rv"><div class="big sun" style="font-size:80px">200</div><div class="nl">milioane $ angajate la lansare</div></div>
-      <div class="node rv"><div class="nl" style="font-size:30px;font-weight:800;margin:0" >Pilot → Testare → Scalare</div><div class="nl">trei etape de finanțare</div></div>
-      <div class="node rv hl"><div class="big" style="font-size:52px;color:var(--cream);letter-spacing:-1px">50.000 $ – 15 mil. $</div><div class="nl">per inovație</div></div>
-    </div>
-    <div class="lesson rv"><span>Lecția</span>Mai mulți finanțatori într-un fond comun; finanțare redusă pentru testare, amplă pentru extindere.</div>
-  </div>
-  <div class="src"><b>Surse:</b> <span class="ref">[18]</span> Devex, 24 sept. 2014 (200 mil. $) · <span class="ref">[19]</span> Cambridge Global Challenges, pagina GIF (etape pilot/testare/scalare; 50.000 $–15 mil. $)</div>
-</section>
-
-<section class="slide" data-ch="1">
-  <div class="kicker">Dincolo de Europa · Uganda · 1 din 2</div>
-  <div class="country"><svg viewBox="0 0 36 21" aria-hidden="true"><rect width="36" height="3.5" fill="#000"/><rect y="3.5" width="36" height="3.5" fill="#FCDC04"/><rect y="7" width="36" height="3.5" fill="#D90000"/><rect y="10.5" width="36" height="3.5" fill="#000"/><rect y="14" width="36" height="3.5" fill="#FCDC04"/><rect y="17.5" width="36" height="3.5" fill="#D90000"/><circle cx="18" cy="10.5" r="4.6" fill="#fff"/><circle cx="18" cy="10.5" r="1.8" fill="#5a5a5a"/></svg>UGANDA</div>
-  <h1>Democratic Governance Facility: fondul comun al donatorilor pentru democrație</h1>
-  <div class="body"><div class="facts">
-    <div class="fact rv"><div class="fl">Instituția</div><div class="fv">Fond comun pentru organizații de guvernare democratică</div></div>
-    <div class="fact rv"><div class="fl">Înființare</div><div class="fv big sun" style="font-size:88px;letter-spacing:-2px">2011</div><div class="fn">Fondat de opt donatori</div></div>
-    <div class="fact rv"><div class="fl">Donatori fondatori</div><div class="fv" style="font-size:30px">UE, Marea Britanie, Danemarca, Irlanda, Austria, Suedia, Olanda, Norvegia</div></div>
-  </div></div>
-  <div class="src"><b>Sursă:</b> <span class="ref">[20]</span> Freedom House (2021), „Uganda: Suspension of Democratic Governance Facility…” (înființare 2011; donatori)</div>
-</section>
-<section class="slide" data-ch="1">
-  <div class="kicker">Dincolo de Europa · Uganda · 2 din 2</div>
-  <div class="country"><svg viewBox="0 0 36 21" aria-hidden="true"><rect width="36" height="3.5" fill="#000"/><rect y="3.5" width="36" height="3.5" fill="#FCDC04"/><rect y="7" width="36" height="3.5" fill="#D90000"/><rect y="10.5" width="36" height="3.5" fill="#000"/><rect y="14" width="36" height="3.5" fill="#FCDC04"/><rect y="17.5" width="36" height="3.5" fill="#D90000"/><circle cx="18" cy="10.5" r="4.6" fill="#fff"/><circle cx="18" cy="10.5" r="1.8" fill="#5a5a5a"/></svg>UGANDA</div>
-  <h1>De la 350 mil. $ la suspendare, printr-o singură decizie</h1>
-  <div class="body">
-    <div class="tl">
-      <div class="tli rv"><div class="d turq">2018–2022</div><div class="t"><b>350 mil. $</b> injectați; peste 75 de organizații sprijinite</div></div>
-      <div class="tli rv" style="border-left:10px solid var(--coral)"><div class="d coral">2 ian. 2021</div><div class="t">Președintele Museveni ordonă suspendarea fondului</div></div>
-      <div class="tli rv"><div class="d sun">Oct. 2022</div><div class="t">Donatorii anunță retragerea; fondul încetează</div></div>
-    </div>
-    <div class="lesson rv" style="margin-top:16px"><span>Lecția</span>Un fond comun poate fi oprit printr-o singură decizie politică.</div>
-  </div>
-  <div class="src"><b>Surse:</b> <span class="ref">[21]</span> The Observer (Uganda) (350 mil. $, 2018–2022; peste 75 organizații) · <span class="ref">[20]</span> Freedom House (2 ian. 2021) · <span class="ref">[22]</span> Development in Practice (2023), doi:10.1080/09614524.2023.2238915 (oct. 2022)</div>
-</section>
-
-<!-- ========== 3 · LECȚII DIN CERCETARE ========== -->
-<section class="slide" data-ch="2">
-  <div class="kicker">Lecții din cercetare · 1 din 5</div>
-  <h1>Finanțarea nerestricționată contează cel mai mult organizațiilor mici</h1>
-  <div class="body">
-    <div style="max-width:1100px" class="rv">
-      <div style="font-size:26px;font-weight:600;margin-bottom:18px">Ponderea fondurilor „1%” în veniturile organizațiilor, Ungaria</div>
-      <div style="margin-bottom:22px"><div style="font-size:24px;margin-bottom:6px">Organizații mici</div><div style="height:70px;background:var(--ink-d);border-radius:8px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:62.5%;background:var(--sun);border-radius:8px;display:flex;align-items:center;padding-left:20px;font-size:40px;font-weight:800;color:var(--ink-d)">≈25%</div></div></div>
-      <div><div style="font-size:24px;margin-bottom:6px">Organizații mari</div><div style="height:70px;background:var(--ink-d);border-radius:8px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:10%;min-width:110px;background:var(--turq);border-radius:8px;display:flex;align-items:center;padding-left:20px;font-size:40px;font-weight:800;color:var(--ink-d)">4%</div></div></div>
-    </div>
-  </div>
-  <div class="src"><b>Sursă:</b> <span class="ref">[10]</span> Bullain (2006), ICNL, §II.4, citând sondajul NIOK (1999): ≈25% pentru organizațiile mici, 4% pentru cele mari. Bara maximă = 40%.</div>
-</section>
-<section class="slide" data-ch="2">
-  <div class="kicker">Lecții din cercetare · 2 din 5</div>
-  <h1>Un program legat de un guvern dispare odată cu el</h1>
-  <div class="body"><div class="row" style="align-items:center;gap:60px"><div class="big sun rv" style="font-size:260px">2005</div><div class="rv" style="font-size:34px;line-height:1.3;max-width:700px">Canada: <b>Voluntary Sector Initiative</b> s-a încheiat după schimbarea guvernului.</div></div></div>
-  <div class="src"><b>Sursă:</b> <span class="ref">[16]</span> Elson (2012), Nonprofit Policy Forum 3(2)</div>
-</section>
-<section class="slide" data-ch="2">
-  <div class="kicker">Lecții din cercetare · 3 din 5</div>
-  <h1>O singură decizie executivă poate suspenda un fond comun</h1>
-  <div class="body"><div class="row" style="align-items:center;gap:60px"><div class="big coral rv" style="font-size:260px">2021</div><div class="rv" style="font-size:34px;line-height:1.3;max-width:700px">Uganda: președintele a suspendat <b>Democratic Governance Facility</b> la 2 ianuarie.</div></div></div>
-  <div class="src"><b>Sursă:</b> <span class="ref">[20]</span> Freedom House (2021)</div>
-</section>
-<section class="slide" data-ch="2">
-  <div class="kicker">Lecții din cercetare · 4 din 5</div>
-  <h1>Un procent din impozit generează resurse limitate</h1>
-  <div class="body"><div class="row" style="align-items:center;gap:60px"><div class="big turq rv" style="font-size:260px">0,8%</div><div class="rv" style="font-size:34px;line-height:1.3;max-width:740px">Ungaria: cât au reprezentat sumele „1%” din veniturile sectorului nonprofit, în 2003.</div></div></div>
-  <div class="src"><b>Sursă:</b> <span class="ref">[10]</span> Bullain (2006), ICNL, §I.3 (date ale autorității fiscale, 2003)</div>
-</section>
-<section class="slide" data-ch="2">
-  <div class="kicker">Lecții din cercetare · 5 din 5</div>
-  <h1>Chiar și organismele constituite prin tragere la sorți pot fi capturate</h1>
-  <div class="body">
-    <div class="row">
-      <div class="card rv" style="flex:1;border-top:10px solid var(--coral)"><div class="big coral" style="font-size:72px">1</div><h3 style="margin-top:10px">Vizibilitate mediatică mică</h3><p class="small" style="color:var(--cream)">Ostbelgien: Dialogul apare rar în presă.</p></div>
-      <div class="card rv" style="flex:1;border-top:10px solid var(--sun)"><div class="big sun" style="font-size:72px">2</div><h3 style="margin-top:10px">Secretariatul ghidează informal</h3><p class="small" style="color:var(--cream)">Nu s-a raportat captură intenționată.</p></div>
-      <div class="card rv" style="flex:1;border-top:10px solid var(--turq)"><div class="big turq" style="font-size:72px">3</div><h3 style="margin-top:10px">Remediu: separarea puterilor</h3><p class="small" style="color:var(--cream)">Organisme distincte reduc riscul.</p></div>
-    </div>
-  </div>
-  <div class="src"><b>Sursă:</b> <span class="ref">[23]</span> Junius, N. (2025), European Political Science Review 17(3): 415–431, doi:10.1017/S1755773925000086 (rezumat și anexa 1)</div>
-</section>
-
-<!-- ========== 4 · MECANISME DE FINANȚARE ========== -->
-<section class="slide" data-ch="3">
-  <div class="kicker">Mecanisme de finanțare · opțiunile</div>
-  <h1>Șase moduri de a finanța un consorțiu civic</h1>
-  <div class="body">
-    <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:20px">
-      <div class="card rv" style="padding:22px 26px"><div class="big sun" style="font-size:54px">1</div><h3 style="font-size:27px">Alocări bugetare directe</h3><p class="small" style="color:var(--cream)">Estonia (ECA) · Ostbelgien</p></div>
-      <div class="card rv" style="padding:22px 26px"><div class="big turq" style="font-size:54px">2</div><h3 style="font-size:27px">Venituri alocate prin lege</h3><p class="small" style="color:var(--cream)">Croația (jocuri de noroc) · Ungaria „1%” · România 3,5%</p></div>
-      <div class="card rv" style="padding:22px 26px"><div class="big coral" style="font-size:54px">3</div><h3 style="font-size:27px">Granturi UE și SEE</h3><p class="small" style="color:var(--cream)">CERV · Fondul SEE · Contribuția elvețiană</p></div>
-      <div class="card rv" style="padding:22px 26px"><div class="big sun" style="font-size:54px">4</div><h3 style="font-size:27px">Fonduri comune de donatori</h3><p class="small" style="color:var(--cream)">Global Innovation Fund · DGF Uganda</p></div>
-      <div class="card rv" style="padding:22px 26px"><div class="big turq" style="font-size:54px">5</div><h3 style="font-size:27px">Hibrid public–filantropic</h3><p class="small" style="color:var(--cream)">Rahvakogu · Civitates</p></div>
       <div class="card rv" style="padding:22px 26px"><div class="big coral" style="font-size:54px">6</div><h3 style="font-size:27px">Bugete participative și civic-tech</h3><p class="small" style="color:var(--cream)">Mai potrivite la nivel local</p></div>
     </div>
   </div>
   <div class="src"><b>Surse:</b> clasificarea în șase tipuri: <span class="ref">[2]</span> raportul de cercetare furnizat, §5 · exemple: <span class="ref">[3]</span> <span class="ref">[12]</span> <span class="ref">[7]</span> <span class="ref">[10]</span> <span class="ref">[35]</span> <span class="ref">[24]</span> <span class="ref">[30]</span> <span class="ref">[32]</span> <span class="ref">[18]</span> <span class="ref">[20]</span> <span class="ref">[33]</span></div>
+  <div class="src"><b>Surse:</b> clasificarea în șase tipuri: <span class="ref">[2]</span> raportul de cercetare furnizat, §5 · exemple: <span class="ref">[3]</span> <span class="ref">[12]</span> <span class="ref">[7]</span> <span class="ref">[10]</span> <span class="ref">[29]</span> <span class="ref">[24]</span> <span class="ref">[26]</span> <span class="ref">[27]</span> <span class="ref">[18]</span> <span class="ref">[20]</span> <span class="ref">[28]</span></div>
 </section>
 
 <section class="slide" data-ch="3">
-  <div class="kicker">Mecanisme de finanțare · programul CERV</div>
-  <h1>CERV: programul UE care finanțează participarea civică</h1>
-  <div class="body">
-    <div class="row" style="gap:22px">
-      <div class="card rv" style="flex:1;border-top:10px solid var(--turq)"><div class="fl" style="color:var(--turq)">CE ESTE</div><div class="big sun" style="font-size:84px;letter-spacing:-2px">1,55 mld €</div><p style="margin-top:14px">Programul UE „Cetățeni, Egalitate, Drepturi și Valori”, 2021–2027.</p></div>
-      <div class="card rv" style="flex:1;border-top:10px solid var(--sun)"><div class="fl" style="color:var(--sun)">DE CE NE INTERESEAZĂ</div><div class="big turq" style="font-size:84px;letter-spacing:-2px">6 mil. €</div><p style="margin-top:14px">în 2026, pentru ONG-uri care organizează procese participative și deliberative: exact domeniul GNL.</p></div>
-      <div class="card rv" style="flex:1;border-top:10px solid var(--coral)"><div class="fl" style="color:var(--coral)">CE CERE</div><div class="big" style="font-size:84px;letter-spacing:-2px">75.000 €</div><p style="margin-top:14px">minimum per proiect (12–24 luni), în consorțiu din cel puțin 2 țări.</p></div>
-    </div>
-  </div>
-  <div class="src"><b>Surse:</b> <span class="ref">[24]</span> udruge.gov.hr (1,55 mld €) · <span class="ref">[25]</span> fișa apelului CERV-2026-CITIZENS-CIV, EACEA (prioritatea 2.1 „dincolo de alegeri”: procese participative, deliberative, civic-tech, 6 mil. € pentru ONG-uri; ≥2 solicitanți din 2 țări; min. 75.000 €; 12–24 luni)</div>
-</section>
-
-<section class="slide" data-ch="3">
-  <div class="kicker">Mecanisme de finanțare · potrivirea cu GNL</div>
-  <h1>Care mecanisme se potrivesc GNL în România</h1>
-  <div class="body">
     <table class="tbl rv">
       <thead><tr><th style="width:25%">Mecanism</th><th style="width:11%">Viteză</th><th style="width:14%">Independență</th><th style="width:11%">Potrivire</th><th>De ce</th></tr></thead>
       <tbody>
         <tr><td>1 · Alocări directe</td><td><span class="dots3">●<s>●●</s></span></td><td><span class="dots3">●●<s>●</s></span></td><td><span class="dots3">●<s>●●</s></span></td><td>Deficit −9,3% în 2024; buget 2026 cu peste 3 luni întârziere <span class="ref">[38][39]</span></td></tr>
         <tr><td>2 · Venituri alocate</td><td><span class="dots3">●<s>●●</s></span></td><td><span class="dots3">●●●</span></td><td><span class="dots3">●●<s>●</s></span></td><td>3,5% există deja <span class="ref">[35][36]</span>, dar bani puțini (Ungaria: 0,8%) <span class="ref">[10]</span></td></tr>
         <tr><td>3 · Granturi UE/SEE</td><td><span class="dots3">●<s>●●</s></span></td><td><span class="dots3">●●●</span></td><td><span class="dots3">●●●</span></td><td>Sume mari; prima finanțare ≈ ian. 2028 <span class="ref">[25]</span>; fereastra SEE s-a închis la 8 oct. 2026 <span class="ref">[30]</span></td></tr>
+        <tr><td>1 · Alocări directe</td><td><span class="dots3">●<s>●●</s></span></td><td><span class="dots3">●●<s>●</s></span></td><td><span class="dots3">●<s>●●</s></span></td><td>Deficit −9,3% în 2024; buget 2026 cu peste 3 luni întârziere <span class="ref">[31][32]</span></td></tr>
+        <tr><td>2 · Venituri alocate</td><td><span class="dots3">●<s>●●</s></span></td><td><span class="dots3">●●●</span></td><td><span class="dots3">●●<s>●</s></span></td><td>3,5% există deja <span class="ref">[29][30]</span>, dar bani puțini (Ungaria: 0,8%) <span class="ref">[10]</span></td></tr>
+        <tr><td>3 · Granturi UE/SEE</td><td><span class="dots3">●<s>●●</s></span></td><td><span class="dots3">●●●</span></td><td><span class="dots3">●●●</span></td><td>Sume mari; prima finanțare ≈ ian. 2028 <span class="ref">[25]</span>; fereastra SEE s-a închis la 8 oct. 2026 <span class="ref">[26]</span></td></tr>
         <tr><td>4 · Fonduri de donatori</td><td><span class="dots3">●●<s>●</s></span></td><td><span class="dots3">●●<s>●</s></span></td><td><span class="dots3">●●<s>●</s></span></td><td>Risc de oprire bruscă (DGF Uganda) <span class="ref">[20]</span></td></tr>
         <tr><td>5 · Hibrid public–filantropic</td><td><span class="dots3">●●<s>●</s></span></td><td><span class="dots3">●●●</span></td><td><span class="dots3">●●●</span></td><td>Civitates: până la 160.000 €/2 ani; România e țară prioritară <span class="ref">[33]</span></td></tr>
+        <tr><td>5 · Hibrid public–filantropic</td><td><span class="dots3">●●<s>●</s></span></td><td><span class="dots3">●●●</span></td><td><span class="dots3">●●●</span></td><td>Civitates: până la 160.000 €/2 ani; România e țară prioritară <span class="ref">[28]</span></td></tr>
         <tr><td>6 · Bugete participative</td><td><span class="dots3">●●<s>●</s></span></td><td><span class="dots3">●●<s>●</s></span></td><td><span class="dots3">●<s>●●</s></span></td><td>Util local; nu finanțează un nucleu național <span class="ref">[2]</span></td></tr>
       </tbody>
     </table>
@@ -442,9 +33,12 @@ h1{font-size:60px;font-weight:800;line-height:1.08;letter-spacing:-1.2px;max-wid
 </section>
 
 <!-- ========== 5 · TREI OPȚIUNI ========== -->
+<!-- ========== 5 · BUGETUL MINIM ========== -->
 <section class="slide" data-ch="4">
   <div class="kicker">Trei opțiuni · toate cu bani reali</div>
   <h1>Trei drumuri de finanțare pentru GNL</h1>
+  <div class="kicker">Bugetul minim · 1 din 4 · primul an al precedentelor</div>
+  <h1>Un secretariat costă zeci de mii de euro; milioanele sunt fonduri de granturi</h1>
   <div class="body">
     <div class="row" style="gap:22px">
       <div class="card rv" style="flex:1;border-top:10px solid var(--turq)">
@@ -464,8 +58,20 @@ h1{font-size:60px;font-weight:800;line-height:1.08;letter-spacing:-1.2px;max-wid
       </div>
     </div>
     <div class="rv" style="margin-top:28px;font-size:27px;text-align:center">Contribuțiile „în natură” nu sunt o opțiune: fiecare plan aduce <b class="sun">bani reali</b>.</div>
+    <table class="tbl rv">
+      <thead><tr><th style="width:27%">Organizația (primul an)</th><th style="width:21%">Buget</th><th style="width:25%">Echipa</th><th>Ce finanța</th></tr></thead>
+      <tbody>
+        <tr><td>Ostbelgien · Dialogul Cetățenesc (2019)</td><td><b class="sun">90.000 €</b></td><td>1 secretar permanent, plus serviciile Parlamentului</td><td>Funcționarea: Consiliul, adunările, diurne de 64 €/ședință <span class="ref">[33]</span></td></tr>
+        <tr><td>Croația · Fundația Națională (2004)</td><td><b class="sun">33,4 mil. kn</b> ≈ 4,5 mil. €</td><td>3 angajați din apr. 2004; 13 la finalul lui 2008</td><td>Mai ales granturi; 13 mil. kn reportate <span class="ref">[34][35]</span></td></tr>
+        <tr><td>Ungaria · Fondul Civil Național (2004)</td><td><b class="sun">6,1 mld. HUF</b> ≈ 24 mil. €</td><td>nepublicat în sursele verificate</td><td>Granturi pentru ONG-uri <span class="ref">[36]</span></td></tr>
+        <tr><td>Canada · VSI (2000–2005)</td><td><b class="sun">94,6 mil. $</b> / 5 ani ≈ 18,9 mil. $/an</td><td>nepublicat în sursele verificate</td><td>Program federal pentru sectorul voluntar <span class="ref">[15]</span></td></tr>
+        <tr><td>Estonia · ECA (2007)</td><td colspan="3" style="color:var(--muted)">Bugetul și echipa din primul an nu apar în sursele verificate.</td></tr>
+      </tbody>
+    </table>
+    <div class="lesson rv" style="margin-top:22px"><span>Lecția</span>GNL coordonează, nu redistribuie granturi: reperul corect e Ostbelgien, 90.000 € în primul an.</div>
   </div>
   <div class="src"><span class="tag-prop">propunere</span><b>Surse:</b> <span class="ref">[2]</span> raportul de cercetare, §7 (opțiuni adaptate) · <span class="ref">[25]</span> <span class="ref">[30]</span> <span class="ref">[32]</span> <span class="ref">[33]</span> <span class="ref">[35]</span> <span class="ref">[37]</span> (detalii în planurile următoare). Nu există angajamente semnate.</div>
+  <div class="src"><b>Surse:</b> <span class="ref">[33]</span> Niessen &amp; Reuchamps (2019), nota 43, §3.1.2, §4 · <span class="ref">[34]</span> HINA, raportul Fundației pentru 2004 · <span class="ref">[35]</span> raportul anual 2009 · <span class="ref">[36]</span> TTE, apr. 2004 · <span class="ref">[15]</span> Johnston · conversii: <span class="ref">[37]</span> cursuri medii 2004</div>
 </section>
 
 <section class="slide" data-ch="4">
@@ -485,6 +91,8 @@ h1{font-size:60px;font-weight:800;line-height:1.08;letter-spacing:-1.2px;max-wid
 <section class="slide" data-ch="4" style="--ch:var(--turq)">
   <div class="kicker">Opțiunea 1 · Granturi UE / SEE · plan și bani</div>
   <h1>Prima finanțare CERV: cel mai devreme în ianuarie 2028</h1>
+  <div class="kicker">Bugetul minim · 2 din 4 · salariile din România</div>
+  <h1>Cât costă o oră de muncă în România, la finalul lui 2026</h1>
   <div class="body">
     <div class="track" style="grid-template-columns:repeat(5,1fr)">
       <div class="tstep rv"><div class="tn">1</div><div class="tw">DEC. 2026 – FEB. 2027</div><div class="tt">Alegem organizația-lider din consorțiu</div></div>
@@ -497,16 +105,26 @@ h1{font-size:60px;font-weight:800;line-height:1.08;letter-spacing:-1.2px;max-wid
       <div class="stat rv"><div class="sl">Sumă</div><div class="sv">min. 75.000 €</div><div class="sn">fără maxim; proiect de 12–24 luni</div></div>
       <div class="stat rv"><div class="sl">Dificultate</div><div class="sv"><span class="dots3">●●●</span> mare</div><div class="sn">partener extern, organizație-lider, concurență</div></div>
       <div class="stat rv"><div class="sl">Prima finanțare</div><div class="sv">ian. 2028*</div><div class="sn">≈9 luni după termen, ca în ciclul 2026</div></div>
+    <div class="facts">
+      <div class="fact rv"><div class="fl">Câștig mediu brut, oct. 2026</div><div class="fv big sun" style="font-size:80px;letter-spacing:-2px">9.594 lei</div><div class="fn">≈ 1.795 € · net 5.755 lei · ≈ 57,6 lei/oră brut <span class="ref">[38]</span></div></div>
+      <div class="fact rv"><div class="fl">Salariul minim brut</div><div class="fv big turq" style="font-size:80px;letter-spacing:-2px">4.325 lei</div><div class="fn">≈ 809 € · de la 1 iulie 2026 <span class="ref">[39]</span></div></div>
+      <div class="fact rv"><div class="fl">Concurența pentru date</div><div class="fv big coral" style="font-size:80px;letter-spacing:-2px">13.135 lei</div><div class="fn">net, media în programare și consultanță IT: rolul de analist e cel mai greu de plătit <span class="ref">[38]</span></div></div>
     </div>
     <div class="risk rv"><b>Mai rapid, dar mic</b>Fondul SEE România: 15.000–350.000 €, fără cofinanțare. Fereastra a închis la 8 oct. 2026; următoarea nu e anunțată.</div>
+    <div class="risk rv" style="border-left-color:var(--turq)"><b style="color:var(--turq)">Cost angajator</b>Salariul brut + 2,25% contribuția asiguratorie pentru muncă <span class="ref">[40]</span>.</div>
+    <div class="risk rv"><b>Part-time</b>CAS și CASS se plătesc cel puțin la nivelul salariului minim, cu excepții, între care salariații cu mai multe contracte care însumate ating salariul minim <span class="ref">[40]</span>. Practic: roluri ocupate de oameni care au deja o normă de bază (universități, organizații membre).</div>
   </div>
   <div class="src"><span class="tag-est">*estimare</span><span class="tag-prop">propunere</span><b>Surse:</b> <span class="ref">[25]</span> fișa CERV-2026-CITIZENS-CIV (2026: deschis 3 mar., termen 29 apr., rezultate oct., acord ian. 2027; ≥2 țări; min. 75.000 €; pre-finanțare ≈60%) · <span class="ref">[28]</span> programul de lucru CERV 2026–2027 (calendarul 2027 nepublicat în sursă) · <span class="ref">[30][31]</span> FDSC; ADR Centru (SEE)</div>
+  <div class="src"><b>Surse:</b> <span class="ref">[38]</span> INS, comunicatul nr. 317 din 11 dec. 2026 · <span class="ref">[39]</span> HG 146/2026 · <span class="ref">[40]</span> Codul fiscal, art. 146 alin. (5^6), art. 220^3 · conversii: <span class="ref">[41]</span> BNR, 5,3452 lei/€ (15 dec. 2026) · ora = 9.594 lei / 166,67 ore</div>
 </section>
 
 <!-- Plan 2 -->
 <section class="slide" data-ch="4" style="--ch:var(--sun)">
   <div class="kicker">Opțiunea 2 · Filantropie și fonduri private · plan și bani</div>
   <h1>Prima finanțare filantropică: septembrie 2027, dacă ciclul se repetă</h1>
+<section class="slide" data-ch="4">
+  <div class="kicker">Bugetul minim · 3 din 4 · echipa</div>
+  <h1>Echipa minimă: 5 competențe, 2,25 norme, 90 de ore pe săptămână</h1>
   <div class="body">
     <div class="track" style="grid-template-columns:repeat(4,1fr)">
       <div class="tstep rv"><div class="tn">1</div><div class="tw">DEC. 2026 – FEB. 2027</div><div class="tt">Organizație-gazdă + notă scurtă de concept a GNL</div></div>
@@ -518,16 +136,27 @@ h1{font-size:60px;font-weight:800;line-height:1.08;letter-spacing:-1.2px;max-wid
       <div class="stat rv"><div class="sl">Sumă</div><div class="sv">până la 160.000 €</div><div class="sn">pe 2 ani (Civitates, sprijin de bază)</div></div>
       <div class="stat rv"><div class="sl">Dificultate</div><div class="sv"><span class="dots3">●●●</span> mare</div><div class="sn">cere istoric național; GNL e nou</div></div>
       <div class="stat rv"><div class="sl">Prima finanțare</div><div class="sv">sept. 2027*</div><div class="sn">în 2025: concept 14 mar., cerere 16 mai, start 1 sept.</div></div>
+    <div class="grid" style="grid-template-columns:repeat(5,1fr);gap:18px">
+      <div class="card rv" style="padding:22px 22px;border-top:10px solid var(--coral)"><div class="big coral" style="font-size:54px">20 h</div><div class="small" style="margin-bottom:10px">pe săptămână · 0,5 normă</div><h3 style="font-size:26px">Coordonare și parteneriate</h3><p class="small" style="color:var(--cream)">Strategie, relația cu membrii și instituțiile, guvernanța grupului.</p></div>
+      <div class="card rv" style="padding:22px 22px;border-top:10px solid var(--sun)"><div class="big sun" style="font-size:54px">20 h</div><div class="small" style="margin-bottom:10px">pe săptămână · 0,5 normă</div><h3 style="font-size:26px">Proiecte și atragere de fonduri</h3><p class="small" style="color:var(--cream)">Cereri de finanțare (CERV, Civitates), buget, raportare.</p></div>
+      <div class="card rv" style="padding:22px 22px;border-top:10px solid var(--turq)"><div class="big turq" style="font-size:54px">20 h</div><div class="small" style="margin-bottom:10px">pe săptămână · 0,5 normă</div><h3 style="font-size:26px">Date și cercetare</h3><p class="small" style="color:var(--cream)">Analize, sinteze de cunoaștere, sprijin pentru laboratoarele locale.</p></div>
+      <div class="card rv" style="padding:22px 22px;border-top:10px solid var(--coral)"><div class="big coral" style="font-size:54px">20 h</div><div class="small" style="margin-bottom:10px">pe săptămână · 0,5 normă</div><h3 style="font-size:26px">Comunicare și comunitate</h3><p class="small" style="color:var(--cream)">Rețeaua de membri, evenimente, site, newsletter.</p></div>
+      <div class="card rv" style="padding:22px 22px;border-top:10px solid var(--sun)"><div class="big sun" style="font-size:54px">10 h</div><div class="small" style="margin-bottom:10px">pe săptămână · 0,25 normă</div><h3 style="font-size:26px">Administrativ-financiar</h3><p class="small" style="color:var(--cream)">Contabilitate, contracte, GDPR; poate fi externalizat.</p></div>
     </div>
     <div class="risk rv"><b>Condiție</b>Fără istoric propriu, GNL ar avea nevoie de un partener cu istoric. Pentru fonduri corporative nu am găsit un apel verificat.</div>
+    <div class="rv" style="margin-top:30px;font-size:27px;text-align:center">Reper: Ostbelgien a pornit cu <b class="sun">1 secretar</b> <span class="ref">[33]</span>, Croația cu <b class="sun">3 angajați</b> <span class="ref">[34]</span>. GNL are 5 competențe distincte, deci le împarte în norme parțiale.</div>
   </div>
   <div class="src"><span class="tag-est">*estimare</span><span class="tag-prop">propunere</span><b>Surse:</b> <span class="ref">[33]</span> Civitates, ghid SF2Tech 2025 (≤160.000 € / 2 ani; România țară prioritară; istoric național; calendar 2025; ciclul următor neconfirmat) · <span class="ref">[34]</span> Digital Spark (13.000 $; termen 23 feb. 2026; România neconfirmată)</div>
+  <div class="src"><span class="tag-est">estimare proprie</span><b>Notă:</b> rolurile și orele sunt propunerea prezentatorului, nu o cifră din surse. Munca voluntară și contribuțiile în natură ale membrilor nu sunt incluse.</div>
 </section>
 
 <!-- Plan 3 -->
 <section class="slide" data-ch="4" style="--ch:var(--coral)">
   <div class="kicker">Opțiunea 3 · Fundație independentă · plan și bani</div>
   <h1>Resurse reduse, dar accesibile, din 2028</h1>
+<section class="slide" data-ch="4">
+  <div class="kicker">Bugetul minim · 4 din 4 · bugetul anual</div>
+  <h1>≈ 94.000 € pe an în varianta standard, ≈ 55.000 € în cea minimă</h1>
   <div class="body">
     <div class="track" style="grid-template-columns:repeat(5,1fr)">
       <div class="tstep rv"><div class="tn">1</div><div class="tw">DUPĂ DECIZIA PRIVIND ENTITATEA</div><div class="tt">Fundație sau asociație, cu guvernanță echilibrată</div></div>
@@ -535,80 +164,55 @@ h1{font-size:60px;font-weight:800;line-height:1.08;letter-spacing:-1.2px;max-wid
       <div class="tstep rv"><div class="tn">3</div><div class="tw">2027 – 2028*</div><div class="tt">Campanie „3,5%” (formularul 230)</div></div>
       <div class="tstep rv"><div class="tn">4</div><div class="tw">2027 – 2028*</div><div class="tt">Apeluri locale Legea 350 (cofinanțare ≥10%)</div></div>
       <div class="tstep rv money"><div class="tn">€</div><div class="tw">2028+*</div><div class="tt">Linie publică modestă, dacă permite bugetul</div></div>
+    <div class="row" style="gap:28px;align-items:flex-start">
+      <table class="tbl rv" style="flex:1.45">
+        <thead><tr><th style="width:36%">Rol</th><th>Normă</th><th>Brut lunar*</th><th>Cost/an</th></tr></thead>
+        <tbody>
+          <tr><td>Coordonare</td><td>0,5</td><td>15.000 lei</td><td><b>17.216 €</b></td></tr>
+          <tr><td>Proiecte și fonduri</td><td>0,5</td><td>12.000 lei</td><td><b>13.773 €</b></td></tr>
+          <tr><td>Date și cercetare</td><td>0,5</td><td>13.000 lei</td><td><b>14.921 €</b></td></tr>
+          <tr><td>Comunicare</td><td>0,5</td><td>9.600 lei</td><td><b>11.018 €</b></td></tr>
+          <tr><td>Administrativ</td><td>0,25</td><td>9.600 lei</td><td><b>5.509 €</b></td></tr>
+          <tr><td class="sun">Personal</td><td class="sun"><b>2,25</b></td><td>333.744 lei/an</td><td class="sun"><b>62.438 €</b></td></tr>
+        </tbody>
+      </table>
+      <div class="rv" style="flex:1">
+        <table class="tbl">
+          <thead><tr><th>Alte costuri</th><th>€/an</th></tr></thead>
+          <tbody>
+            <tr><td>Deplasări și ateliere în teritoriu</td><td>15.000</td></tr>
+            <tr><td>Instrumente digitale, găzduire</td><td>3.000</td></tr>
+            <tr><td>Contabilitate, audit, juridic</td><td>4.000</td></tr>
+            <tr><td>Materiale de comunicare</td><td>3.000</td></tr>
+            <tr><td>Neprevăzute (7%)</td><td>6.121</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
     <div class="stats">
       <div class="stat rv"><div class="sl">Sumă</div><div class="sv">≈1.200 € / ONG</div><div class="sn">medie prin 3,5% (calcul propriu: 7,5 mil. € / 6.420 ONG)</div></div>
       <div class="stat rv"><div class="sl">Dificultate</div><div class="sv"><span class="dots3">●●<s>●</s></span> medie</div><div class="sn">acces ușor, dar sume mici</div></div>
       <div class="stat rv"><div class="sl">Prima finanțare</div><div class="sv">2028*</div><div class="sn">după înscriere și campanie</div></div>
+    <div class="stats" style="margin-top:18px">
+      <div class="stat rv"><div class="sl">Standard</div><div class="sv">93.559 € / an</div><div class="sn">5 roluri, 2,25 norme, 90 h/săpt.</div></div>
+      <div class="stat rv"><div class="sl">Minim</div><div class="sv">54.569 € / an</div><div class="sn">coordonare + fonduri + administrativ, 1,25 norme; alte costuri 14.500 €</div></div>
+      <div class="stat rv"><div class="sl">Reper</div><div class="sv">90.000 €</div><div class="sn">Ostbelgien, primul an (2019) <span class="ref">[33]</span></div></div>
     </div>
     <div class="risk rv"><b>Limită</b>Apelurile locale din Timișoara (2026) acoperă cultură și tineret; GNL trebuie să se încadreze. Programele multianuale depind de o lege încă neconfirmată.</div>
   </div>
   <div class="src"><span class="tag-est">*estimare</span><span class="tag-prop">propunere</span><b>Surse:</b> <span class="ref">[36]</span> Codul fiscal art. 123¹, art. 25 alin. (4¹); OPANAF 80/2022 · <span class="ref">[35]</span> Capital.ro, 1 mar. 2024 (231.000 angajați; 6.420 ONG; 7,5 mil. €) · <span class="ref">[37]</span> Legea 350/2005 (≥10%) · <span class="ref">[42]</span> Centrul de Proiecte Timișoara, programe 2026</div>
+  <div class="src"><span class="tag-est">estimare proprie</span><b>*</b> Brut la normă întreagă, ipoteză: 1,0–1,56 × media INS de 9.594 lei <span class="ref">[38]</span>. Cost = brut × normă × 1,0225 <span class="ref">[40]</span>, la 5,3452 lei/€ <span class="ref">[41]</span>. Fără excepție la part-time, rolul administrativ adaugă ≈ 1.513 €/an <span class="ref">[40]</span>.</div>
 </section>
 
 
-
-<!-- ========== 6 · DECIZIE ========== -->
-<section class="slide" data-ch="5">
-  <div class="kicker">Decizie · 1 din 2 · opțiunile</div>
-  <h1>Cele trei opțiuni de finanțare</h1>
-  <div class="body">
-    <div class="row" style="gap:22px">
-      <div class="card rv" style="flex:1;border-top:10px solid var(--turq)"><div class="big turq" style="font-size:60px">1</div><h3 style="margin-top:6px">Granturi UE / SEE / elvețiene</h3><div class="sl small" style="margin-top:14px">SUMĂ</div><div style="font-size:30px;font-weight:800">min. 75.000 €</div><div class="small" style="margin-top:12px">PRIMA FINANȚARE</div><div style="font-size:30px;font-weight:800">ian. 2028*</div><div class="small" style="margin-top:12px">DIFICULTATE</div><div class="dots3">●●●</div></div>
-      <div class="card rv" style="flex:1;border-top:10px solid var(--sun)"><div class="big sun" style="font-size:60px">2</div><h3 style="margin-top:6px">Filantropie și fonduri private</h3><div class="sl small" style="margin-top:14px">SUMĂ</div><div style="font-size:30px;font-weight:800">până la 160.000 € / 2 ani</div><div class="small" style="margin-top:12px">PRIMA FINANȚARE</div><div style="font-size:30px;font-weight:800">sept. 2027*</div><div class="small" style="margin-top:12px">DIFICULTATE</div><div class="dots3">●●●</div></div>
       <div class="card rv" style="flex:1;border-top:10px solid var(--coral)"><div class="big coral" style="font-size:60px">3</div><h3 style="margin-top:6px">Fundație independentă, bază publică mică</h3><div class="sl small" style="margin-top:14px">SUMĂ</div><div style="font-size:30px;font-weight:800">≈1.200 € / ONG (3,5%)</div><div class="small" style="margin-top:12px">PRIMA FINANȚARE</div><div style="font-size:30px;font-weight:800">2028*</div><div class="small" style="margin-top:12px">DIFICULTATE</div><div class="dots3">●●<s>●</s></div></div>
     </div>
   </div>
   <div class="src"><span class="tag-est">*estimare</span><b>Surse:</b> <span class="ref">[25]</span> <span class="ref">[33]</span> <span class="ref">[35]</span> (sume) · calendarul: slide-urile planurilor. Dificultatea este evaluare proprie.</div>
+  <div class="src"><span class="tag-est">*estimare</span><b>Surse:</b> <span class="ref">[25]</span> <span class="ref">[28]</span> <span class="ref">[29]</span> (sume) · calendarul: estimări pe baza ciclurilor anterioare <span class="ref">[25]</span> <span class="ref">[28]</span>. Dificultatea este evaluare proprie.</div>
 </section>
 <section class="slide" data-ch="5">
   <div class="kicker">Decizie · 2 din 2</div>
-  <h1>Decizii pentru grupul de lucru</h1>
-  <div class="body">
-    <div class="grid" style="gap:18px">
-      <div class="card rv" style="padding:20px 28px"><div style="display:flex;gap:26px;align-items:center"><div class="big sun" style="font-size:76px;min-width:60px">1</div><p style="font-size:29px;font-weight:600">Pe care dintre opțiuni o urmărim?</p></div>
-        <div style="display:flex;gap:14px;margin-top:14px"><span class="pill" style="background:var(--turq);color:var(--ink-d)">1 · Granturi UE / SEE</span><span class="pill" style="background:var(--sun);color:var(--ink-d)">2 · Filantropie</span><span class="pill" style="background:var(--coral);color:var(--ink-d)">3 · Fundație + 3,5%</span></div></div>
-      <div class="card rv" style="display:flex;gap:26px;align-items:center;padding:20px 28px"><div class="big turq" style="font-size:76px;min-width:60px">2</div><p style="font-size:29px;font-weight:600">Când și în ce formă înființăm o entitate juridică?</p></div>
-      <div class="card rv" style="display:flex;gap:26px;align-items:center;padding:20px 28px"><div class="big coral" style="font-size:76px;min-width:60px">3</div><p style="font-size:29px;font-weight:600">Cu cine trebuie să vorbim din alte țări?</p></div>
-      <div class="card rv" style="display:flex;gap:26px;align-items:center;padding:20px 28px"><div class="big sun" style="font-size:76px;min-width:60px">4</div><p style="font-size:29px;font-weight:600">Ce alte mecanisme de finanțare mai explorăm?</p></div>
-    </div>
-  </div>
-  <div class="src"><span class="tag-prop">propunere</span><b>Notă:</b> nimic din această prezentare nu este un angajament semnat; fiecare propunere rămâne în discuția grupului de lucru. <span class="ref">[1]</span> GNL, strategia, pp. 17–18.</div>
-</section>
-
-<!-- ========== SURSE (nu fac parte din navigarea cu săgeți) ========== -->
-<section class="slide srcpage" data-ch="5" style="--ch:var(--turq)">
-  <div class="kicker">Surse · 1 din 3</div>
-  <h1 style="font-size:44px">Lista surselor (consultate în decembrie 2026)</h1>
-  <div class="srcl">
-<p><span class="ref">[1]</span> GNL, <i>Brand, Partnership &amp; Communication Strategy</i>, dec. 2026, pp. 4–5, 13, 17–18 (document furnizat).</p>
-<p><span class="ref">[2]</span> Raport de cercetare furnizat, <i>Funding Mechanisms and Institutional Architectures for Consortium-Style Civic Engagement Organizations</i>, §5, §7 (doar clasificarea și opțiunile; cifrele provin din surse proprii).</p>
-<p><span class="ref">[3]</span> Participedia, „Estonia’s People’s Assembly ‘Rahvakogu’”, cazul 1462. <a>participedia.net/case/1462</a></p>
-<p><span class="ref">[4]</span> NENO, 6 apr. 2014, „Three proposals of People’s Assembly became laws in a year”. <a>heakodanik.ee/en/?p=8586</a></p>
-<p><span class="ref">[5]</span> Centre for Public Impact, „Estonia: citizens’ assembly restoring political legitimacy”. <a>centreforpublicimpact.org/case-study/estonia-citizens-assembly-restoring-political-legitimacy</a></p>
-<p><span class="ref">[6]</span> Providus, „Enhancing Estonia’s democracy through Rahvakogu” (ECA înființată în 2007). <a>providus.lv/raksti/enhancing-estonias-democracy-through-rahvakogu/</a></p>
-<p><span class="ref">[7]</span> Hadzi-Miceva-Evans, K. (2010), „Lottery Proceeds as a Tool for Support of Good Causes and CSOs”, <i>Int’l Journal of Not-for-Profit Law</i> 12(4). <a>icnl.org/resources/research/ijnl/lottery-proceeds-as-a-tool-for-support-of-good-causes-and-civil-society-organizations-a-fate-or-a-planned-concept</a></p>
-<p><span class="ref">[8]</span> ICNL, „Developing standards and mechanisms for public financing of NGOs in Croatia”. <a>icnl.org/resources/research/ijnl/developing-standards-and-mechanisms-for-public-financing-of-ngos-in-croatia</a></p>
-<p><span class="ref">[9]</span> Fundația Națională pentru Dezvoltarea Societății Civile (Croația), „Foundation”. <a>zaklada.civilnodrustvo.hr/foundation</a></p>
-<p><span class="ref">[10]</span> Bullain, N. (2006), „About Miracles and Misperceptions – Lessons from the ‘percentage mechanism’ in Hungary”, ICNL, §I.3, §II.4. <a>icnl.org/research/library/hungary_miracles/</a></p>
-<p><span class="ref">[11]</span> ICNL, 7 iul. 2003, „Hungary Adopts the Law on the National Civil Fund”. <a>icnl.org/post/in-the-news/hungary-adopts-the-law-on-the-national-civil-fund</a></p>
-<p><span class="ref">[12]</span> G1000/newDemocracy, comunicat Eupen, 26 feb. 2019. <a>newdemocracy.com.au/wp-content/uploads/2019/02/Eupen-–-Press-Release.pdf</a></p>
-<p><span class="ref">[13]</span> Carnegie UK, <i>Deliberative Case Study: The Ostbelgien Model</i>. <a>carnegieuk.org/wp-content/uploads/2026/07/Deliberative-Case-Study-The-Ostbelgien-Model.pdf</a></p>
-<p><span class="ref">[14]</span> Verfassungsblog, 2025 (decretul, art. 3 §2). <a>verfassungsblog.de/?p=92698</a></p>
-<p><span class="ref">[15]</span> Johnston, P., „A Retrospective Look at the Voluntary Sector Initiative”, <i>The Philanthropist</i>. <a>thephilanthropist.ca/2013/02/a-retrospective-look-at-the-voluntary-sector/</a></p>
-<p><span class="ref">[16]</span> Elson, P. (2012), <i>Nonprofit Policy Forum</i> 3(2). <a>econpapers.repec.org/RePEc:bpj:nonpfo:v:3:y:2012:i:2:p:33:n:2</a></p>
-<p><span class="ref">[17]</span> Guvernul Canadei, <i>An Accord Between the Government of Canada and the Voluntary Sector</i>, dec. 2001. <a>publications.gc.ca/collections/Collection/CP32-75-2001E.pdf</a></p>
-<p><span class="ref">[18]</span> Devex, 24 sept. 2014, „Major donors launch new fund to support innovation”. <a>devex.com/news/major-donors-launch-new-fund-to-support-innovation-84406</a></p>
-<p><span class="ref">[19]</span> Cambridge Global Challenges, „Global Innovation Fund”. <a>gci.cam.ac.uk/node/4445</a></p>
-<p><span class="ref">[20]</span> Freedom House (2021), „Uganda: Suspension of Democratic Governance Facility Highlights Growing Concerns”. <a>freedomhouse.org/article/uganda-suspension-democratic-governance-facility-highlights-growing-concerns</a></p>
-  </div>
-</section>
-<section class="slide srcpage" data-ch="5" style="--ch:var(--turq)">
-  <div class="kicker">Surse · 2 din 3</div>
-  <h1 style="font-size:44px">Lista surselor (continuare)</h1>
-  <div class="srcl">
-<p><span class="ref">[21]</span> The Observer (Uganda), „DGF exit”. <a>observer.ug/?p=43466</a></p>
-<p><span class="ref">[22]</span> <i>Development in Practice</i> (2023), doi:10.1080/09614524.2023.2238915.</p>
 <p><span class="ref">[23]</span> Junius, N. (2025), <i>European Political Science Review</i> 17(3): 415–431, doi:10.1017/S1755773925000086; anexa 1.</p>
 <p><span class="ref">[24]</span> Guvernul Croației, Biroul pentru Cooperarea cu ONG-urile, „Programme CERV 2021–2027” (1,55 mld €). <a>udruge.gov.hr/programme-citizens-equality-rights-and-values-cerv-2021-2027/5440</a></p>
 <p><span class="ref">[25]</span> EACEA, fișa apelului CERV-2026-CITIZENS-CIV (buget, eligibilitate, calendar, pre-finanțare). <a>info-cooperazione.it/public/Allegati/2026/03/call-fiche_cerv-2026-citizens-civ_en.pdf</a></p>
@@ -624,6 +228,11 @@ h1{font-size:60px;font-weight:800;line-height:1.08;letter-spacing:-1.2px;max-wid
 <p><span class="ref">[35]</span> Capital.ro, 1 mar. 2024, „Redirecționare impozit pe venit. De ce nu ajung mai mulți bani la ONG-uri” (231.000; 6.420; 7,5 mil. €). <a>capital.ro/redirectionare-impozit-venit-ong.html</a></p>
 <p><span class="ref">[36]</span> Legea 227/2015 (Codul fiscal), art. 123¹ și art. 25 alin. (4¹); OPANAF 80/2022. <a>static.anaf.ro/static/10/Anaf/legislatie/OPANAF_80_2022.pdf</a></p>
 <p><span class="ref">[37]</span> Legea 350/2005 (forma consolidată). <a>rubinian.com/legea-350-2005-finantari-nerambursabile-fonduri-publice-activitati-nonprofit</a></p>
+<p><span class="ref">[26]</span> FDSC, 8 iul. 2026, „EEA Civil Society Fund Romania launches 7 calls” (34.496.682 €; 15.000–350.000 €; termen 8 oct. 2026). <a>fdsc.ro/?p=9710</a></p>
+<p><span class="ref">[27]</span> FDSC, 17 oct. 2025, Programul pentru Implicare Civică (Contribuția elvețiană; 50.000–200.000 CHF; 12–24 luni). <a>fdsc.ro/en/the-civic-engagement-programme-launches-its-second-funding-window-…</a></p>
+<p><span class="ref">[28]</span> Civitates, <i>Guidelines SF2Tech 2025</i> (până la 160.000 € / 2 ani; România țară prioritară; calendar 2025). <a>civitates-eu.org/wp-content/uploads/2025/02/Guidelines_Civitates-SF2Tech-2025.pdf</a></p>
+<p><span class="ref">[29]</span> Capital.ro, 1 mar. 2024, „Redirecționare impozit pe venit. De ce nu ajung mai mulți bani la ONG-uri” (231.000; 6.420; 7,5 mil. €). <a>capital.ro/redirectionare-impozit-venit-ong.html</a></p>
+<p><span class="ref">[30]</span> Legea 227/2015 (Codul fiscal), art. 123¹ și art. 25 alin. (4¹); OPANAF 80/2022. <a>static.anaf.ro/static/10/Anaf/legislatie/OPANAF_80_2022.pdf</a></p>
   </div>
 </section>
 <section class="slide srcpage" data-ch="5" style="--ch:var(--turq)">
@@ -635,74 +244,26 @@ h1{font-size:60px;font-weight:800;line-height:1.08;letter-spacing:-1.2px;max-wid
 <p><span class="ref">[40]</span> Financiarul.ro, „Bugetul pe 2026, aproape gata” (ținta de deficit 6,2% din PIB). <a>financiarul.ro</a></p>
 <p><span class="ref">[41]</span> Bursa.ro, „Legislație: principalii pași pentru înființarea unui ONG” (OG 26/2000; articol din ianuarie 2019, sumele trebuie reverificate). <a>bursa.ro/legislatie-principalii-pasi-pentru-infiintarea-unui-ong-43591637</a></p>
 <p><span class="ref">[42]</span> Centrul de Proiecte al Municipiului Timișoara, „Actualizări programe finanțare 2026”. <a>centruldeproiecte.ro/wp-content/uploads/2026/04/Actualizari-programe-finantare-2026.pptx.pdf</a></p>
+  <div class="srcl">
+<p><span class="ref">[31]</span> Senatul României, <i>Raport la proiectul bugetului 2026</i> (deficit −9,3% în 2024). <a>senat.ro/PAGINI/Buget/2026/Buget de stat/Raport buget 2026.pdf</a></p>
+<p><span class="ref">[32]</span> Economica.net, 10 mar. 2026 (proiectul de buget 2026 publicat cu peste 3 luni întârziere). <a>economica.net/?p=921012</a></p>
+<p><span class="ref">[33]</span> Niessen, C. &amp; Reuchamps, M. (2019), „Der permanente Bürgerdialog in der Deutschsprachigen Gemeinschaft”, <i>Courrier hebdomadaire du CRISP</i> 2426-DE, pp. 5–40: nota 43 (buget 2019: 90.000 €), §3.1.2 (diurnă 64 €, iunie 2019), §4 (un secretar permanent, recrutat prin concurs). <a>research.dial.uclouvain.be/bitstreams/e835d289-9a9c-4115-a005-e3afac4706db/download</a></p>
+<p><span class="ref">[34]</span> HINA, comunicatul OTS 4129261, raportul Fundației Naționale (Croația) pentru 2004 (33,4 mil. kn, din care 15 mil. kn din bugetul de stat și jocuri de noroc; 13 mil. kn reportate; 3 angajați din aprilie 2004). Preluat din rezumatul paginii: de verificat în raportul anual 2004. <a>hina.hr/OTS/4129261</a></p>
+<p><span class="ref">[35]</span> Fundația Națională (Croația), raportul anual 2009 către Sabor (13 angajați la finalul lui 2008). <a>sabor.hr/sites/default/files/uploads/sabor/2019-01-18/080048/IZVJESTAJ_2009_CIVILNO_DRUSTVO.pdf</a></p>
+<p><span class="ref">[36]</span> TTE, aprilie 2004, „Elkezdhetik a munkát a Nemzeti Civil Alap kollégiumai” (6,1 mld. HUF fixate prin lege pentru 2004). <a>tte.hu/?p=15010</a></p>
+<p><span class="ref">[37]</span> Cursuri medii anuale 2004, rotunjite: ≈ 7,50 HRK/€ (HNB); ≈ 251,7 HUF/€ (BCE).</p>
+<p><span class="ref">[38]</span> INS, comunicatul de presă nr. 317 din 11 dec. 2026, „Câștigul salarial mediu în octombrie 2026” (9.594 lei brut; 5.755 lei net; 13.135 lei net în programare și consultanță IT). <a>insse.ro/cms/sites/default/files/com_presa/com_pdf/cs10r26.pdf</a></p>
+<p><span class="ref">[39]</span> HG 146/2026, M. Of. din 13 mar. 2026 (salariul minim brut: 4.325 lei de la 1 iulie 2026). <a>startupcafe.ro/salariu-minim-2026-in-monitorul-oficial-hg-146-96219</a></p>
+<p><span class="ref">[40]</span> Legea 227/2015 (Codul fiscal), art. 146 alin. (5^6) (contribuții minime la contractele part-time și excepțiile lor) și art. 220^3 (contribuția asiguratorie pentru muncă, 2,25%). <a>legislatie.just.ro/Public/DetaliiDocument/171282</a></p>
+<p><span class="ref">[41]</span> BNR, cursul de referință din 15 dec. 2026: 5,3452 lei/€. <a>bnr.ro</a></p>
   </div>
 </section>
 
-  </main>
-</div>
-</div>
-
-<script>
-(function(){
-  var chapters=[
-    {n:"Precedente europene",c:"var(--turq)"},
     {n:"Dincolo de Europa",c:"var(--coral)"},
     {n:"Lecții din cercetare",c:"var(--sun)"},
     {n:"Mecanisme de finanțare",c:"var(--turq)"},
     {n:"Trei opțiuni și planuri",c:"var(--coral)"},
+    {n:"Bugetul minim al GNL",c:"var(--coral)"},
     {n:"Decizie",c:"var(--sun)"}
   ];
   var all=[].slice.call(document.querySelectorAll('.slide'));
-  var slides=all.filter(function(s){return !s.classList.contains('srcpage')});
-  var srcs=all.filter(function(s){return s.classList.contains('srcpage')});
-  var total=slides.length, cur=0, srcMode=false, srcIdx=0;
-  var stage=document.getElementById('stage'), chUl=document.getElementById('chapters'), counter=document.getElementById('counter'), btn=document.getElementById('srcbtn');
-  all.forEach(function(s){ if(!s.style.getPropertyValue('--ch')){ var k=+s.dataset.ch; s.style.setProperty('--ch', k>=0?chapters[k].c:'var(--sun)'); } });
-  var first={};
-  slides.forEach(function(s,i){var k=+s.dataset.ch; if(k>=0&&first[k]===undefined) first[k]=i;});
-  chapters.forEach(function(ch,k){
-    var li=document.createElement('li'); li.style.setProperty('--ch',ch.c);
-    var count=slides.filter(function(s){return +s.dataset.ch===k}).length;
-    li.innerHTML='<span class="n">'+(k+1)+'</span>'+ch.n+'<div class="dots" style="--ch:'+ch.c+'">'+Array(count+1).join('<span class="dot"></span>')+'</div>';
-    li.addEventListener('click',function(){ if(srcMode) closeSrc(); go(first[k]); });
-    chUl.appendChild(li);
-  });
-  function setActive(list,i){ all.forEach(function(s){s.classList.remove('active','past');}); list.forEach(function(s,j){ if(j<i) s.classList.add('past'); }); list[i].classList.add('active'); }
-  function go(i){
-    if(i<0||i>=total) return;
-    cur=i; setActive(slides,i);
-    counter.innerHTML=(i+1)+' <span>/ '+total+'</span>';
-    var k=+slides[i].dataset.ch, idx=0;
-    stage.classList.toggle('notitle',k<0);
-    slides.forEach(function(s,j){if(+s.dataset.ch===k&&j<i) idx++;});
-    [].forEach.call(chUl.children,function(li,m){
-      li.classList.toggle('active',m===k);
-      if(m===k){[].forEach.call(li.querySelectorAll('.dot'),function(d,q){d.className='dot'+(q<idx?' on':'')+(q===idx?' cur':'');});}
-    });
-    try{history.replaceState(null,'','#'+(i+1));}catch(e){}
-  }
-  function openSrc(){ srcMode=true; srcIdx=0; showSrc(); btn.textContent='← Înapoi la prezentare'; }
-  function showSrc(){ setActive(srcs,srcIdx); counter.innerHTML='Surse '+(srcIdx+1)+' <span>/ '+srcs.length+'</span>'; [].forEach.call(chUl.children,function(li){li.classList.remove('active')}); stage.classList.remove('notitle'); }
-  function closeSrc(){ srcMode=false; btn.textContent='Surse (listă completă)'; go(cur); }
-  btn.addEventListener('click',function(e){ e.stopPropagation(); btn.blur(); srcMode?closeSrc():openSrc(); });
-  function fit(){ var s=Math.min(window.innerWidth/1920,window.innerHeight/1080); stage.style.transform='scale('+s+')'; }
-  window.addEventListener('resize',fit); fit();
-  document.addEventListener('keydown',function(e){
-    var next=(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '), prev=(e.key==='ArrowLeft'||e.key==='PageUp');
-    if(srcMode){
-      if(e.key==='Escape'){closeSrc();return;}
-      if(next){e.preventDefault(); if(srcIdx<srcs.length-1){srcIdx++;showSrc();}}
-      else if(prev){e.preventDefault(); if(srcIdx>0){srcIdx--;showSrc();}}
-      return;
-    }
-    if(next){e.preventDefault();go(cur+1);}
-    else if(prev){e.preventDefault();go(cur-1);}
-    else if(e.key==='Home'){go(0);} else if(e.key==='End'){go(total-1);}
-    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();} else {document.exitFullscreen();} }
-  });
-  var h=parseInt((location.hash||'').slice(1),10);
-  go(h>=1&&h<=total?h-1:0);
-})();
-</script>
-</body>
-</html>
