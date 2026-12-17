@@ -6,6 +6,11 @@
 <title>Dr. Andrei Dodea</title>
 <meta name="claude:search" content="The personal website of a public-sector innovation professional: a header naming the site, an animated name and a large pixel-grid monogram, key facts, a short bio and a full bio in five numbered parts that copy with one click, a media kit with a downloadable portrait, and a contact section, on one page. White and black with Estonian blue and small EU-yellow accents, in the spirit of e-Estonia and European Commission branding.">
 <meta name="description" content="Personal website of Dr. Andrei Dodea: biography, media kit and contact.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b0c0c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -69,9 +74,9 @@ button.pill:active{transform:scale(.95)}
 .mark{position:relative;width:42px;height:42px;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 16px "Inter Tight",sans-serif}
 .mark::after{content:"";position:absolute;left:-6px;bottom:-6px;width:12px;height:12px;background:var(--blue);transform:translate(var(--mx,0px),var(--my,0px));transition:transform .55s cubic-bezier(.3,1.4,.5,1),background .25s}
 .mark[data-c="1"]{--mx:36px;--my:-36px}
-.mark[data-c="2"]{--mx:36px;--my:0px}
-.mark[data-c="3"]{--mx:0px;--my:-36px}
-.brand:hover .mark::after,.brand:focus-visible .mark::after{background:var(--yel)}
+.mark[data-c="1"]::after{background:var(--yel)}
+.brand:hover .mark:not([data-c="1"])::after,.brand:focus-visible .mark:not([data-c="1"])::after{transform:translate(36px,-36px);background:var(--yel)}
+.brand:hover .mark[data-c="1"]::after,.brand:focus-visible .mark[data-c="1"]::after{transform:none;background:var(--blue)}
 .brand b{display:block;font:800 18px/1.1 "Inter Tight",sans-serif}
 .brand small{color:var(--mute);font-size:13px}
 nav{display:flex;gap:2px;flex-wrap:wrap}
@@ -328,7 +333,7 @@ if('IntersectionObserver' in window){
 }else document.querySelectorAll('.rv').forEach(el=>el.classList.add('in'));
 const links=[...document.querySelectorAll('nav a')];
 const secs=[...document.querySelectorAll('main section[id]')],mk=document.querySelector('.mark');
-const so=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));if(mk)mk.dataset.c=secs.indexOf(e.target)%4}},{rootMargin:'-45% 0px -50% 0px'});
+const so=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));if(mk)mk.dataset.c=secs.indexOf(e.target)%2}},{rootMargin:'-45% 0px -50% 0px'});
 document.querySelectorAll('main section[id]').forEach(s=>so.observe(s));
 const textOf=id=>{
   const el=document.getElementById(id);const parts=el.querySelectorAll('.part');
