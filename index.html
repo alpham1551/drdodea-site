@@ -63,12 +63,15 @@ button.pill:active{transform:scale(.95)}
 .sq{display:inline-flex;gap:3px;margin-right:10px;vertical-align:-1px}
 .sq i{width:9px;height:9px;background:var(--blue)}
 .sq i:nth-child(2){background:#fff}
-.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-bottom:2px solid var(--ink)}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--ink)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
 .mark{position:relative;width:42px;height:42px;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 16px "Inter Tight",sans-serif}
-.mark::after{content:"";position:absolute;left:-6px;bottom:-6px;width:12px;height:12px;background:var(--blue);transition:transform .25s,background .25s}
-.brand:hover .mark::after,.brand:focus-visible .mark::after{transform:translate(36px,-36px);background:var(--yel)}
+.mark::after{content:"";position:absolute;left:-6px;bottom:-6px;width:12px;height:12px;background:var(--blue);transform:translate(var(--mx,0px),var(--my,0px));transition:transform .55s cubic-bezier(.3,1.4,.5,1),background .25s}
+.mark[data-c="1"]{--mx:36px;--my:-36px}
+.mark[data-c="2"]{--mx:36px;--my:0px}
+.mark[data-c="3"]{--mx:0px;--my:-36px}
+.brand:hover .mark::after,.brand:focus-visible .mark::after{background:var(--yel)}
 .brand b{display:block;font:800 18px/1.1 "Inter Tight",sans-serif}
 .brand small{color:var(--mute);font-size:13px}
 nav{display:flex;gap:2px;flex-wrap:wrap}
@@ -138,7 +141,7 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1)}
     <div class="txt">
       <span class="kicker rv"><span class="px" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Public digital innovation</span>
       <div class="head"><h1 class="name" aria-label="Dr. Andrei Dodea"><span class="dr" aria-hidden="true">PhD in Management</span><span class="ln ln1" aria-hidden="true">Andrei</span><span class="ln ln2" aria-hidden="true">Dodea<span class="cur"></span></span></h1><div class="mono" aria-hidden="true" id="mono"></div></div>
-      <p class="lede rv">I help governments, universities, start-ups and civil society build innovation ecosystems together, and turn ideas into real, world-class projects.</p>
+      <p class="lede rv">I help governments, universities, start-ups and civil society build innovation ecosystems together, and turn ideas into real, exceptional results.</p>
       <ul class="facts list">
         <li class="item rv"><span class="k">01</span><span><b>PhD</b><span>Doctorate in Management, West University of Timișoara</span></span></li>
         <li class="item rv"><span class="k">02</span><span><b>World-class operations</b><span>Centrul de Digitalizare și Inovare Timiș (CDIT), and organiser of Impuls Digital, the forum for public administration digitalisation in Western Romania</span></span></li>
@@ -266,6 +269,7 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1)}
 <style>
 footer{background:var(--ink);color:#fff;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:26px}
+@media(max-width:600px){html{scroll-padding-top:112px}.top .wrap{min-height:0;padding-block:8px 2px;gap:2px}nav a{padding:8px 10px;font-size:14px}nav a::after{left:10px;right:10px}}
 @media(max-width:600px){.sec>.pix{width:96px!important;top:14px!important;right:-8px!important;opacity:.7}}
 </style>
 <footer><div class="wrap"><span><span class="sq" aria-hidden="true"><i></i><i></i></span>© 2026 Andrei Dodea · Updated 2026</span><span>drdodea.com</span></div></footer>
@@ -323,7 +327,8 @@ if('IntersectionObserver' in window){
   document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 }else document.querySelectorAll('.rv').forEach(el=>el.classList.add('in'));
 const links=[...document.querySelectorAll('nav a')];
-const so=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-45% 0px -50% 0px'});
+const secs=[...document.querySelectorAll('main section[id]')],mk=document.querySelector('.mark');
+const so=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));if(mk)mk.dataset.c=secs.indexOf(e.target)%4}},{rootMargin:'-45% 0px -50% 0px'});
 document.querySelectorAll('main section[id]').forEach(s=>so.observe(s));
 const textOf=id=>{
   const el=document.getElementById(id);const parts=el.querySelectorAll('.part');
