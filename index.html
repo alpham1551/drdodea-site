@@ -8,7 +8,7 @@
 <meta name="description" content="Personal website of Dr. Andrei Dodea: biography, media kit and contact.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js')</script>
 <style>
 :root{color-scheme:light;--bg:#fff;--gray:#f2f4f6;--line:#dde1e5;--ink:#0b0c0c;--mute:#46505a;--blue:#0072ce;--blue-d:#005aa3;--blue-l:#cfe2f5;--blue-m:#7fb3e6;--yel:#ffd617}
@@ -34,13 +34,19 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .pix{position:absolute;display:grid;gap:6px;pointer-events:none;z-index:0}
 .pix i{aspect-ratio:1;background:var(--blue-m);opacity:.1;animation:px 4s ease-in-out infinite}
 .pix i.b{background:var(--blue)}
-.pix i.y{background:var(--yel)}
+.pix i.y{background:var(--ink)}
 .wrap>*:not(.pix),.sec>.wrap{position:relative;z-index:1}
 @keyframes px{0%,100%{opacity:.06}50%{opacity:.8}}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .pill{display:inline-flex;align-items:center;gap:6px;background:var(--gray);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px;color:var(--mute)}
 .pill.hint{background:#fff;border-color:var(--blue);color:var(--blue-d)}
 .pill.hint svg{width:14px;height:14px}
+button.pill{font-family:inherit;line-height:inherit;cursor:pointer;transition:background .2s,color .2s,transform .14s}
+button.pill:hover,button.pill.ok{background:var(--blue);color:#fff}
+button.pill:active{transform:scale(.95)}
+.pill.hint{cursor:copy;transition:background .2s,color .2s,transform .14s}
+.pill.hint:hover{background:var(--blue);color:#fff}
+.pill.hint:active{transform:scale(.95)}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .item{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:baseline;padding:16px 0;border-top:2px solid var(--ink);position:relative}
 .item::before{content:"";position:absolute;left:0;top:-2px;height:2px;width:0;background:var(--blue);transition:width .35s ease}
@@ -54,8 +60,6 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 <body>
 
 <style>
-.strip{background:var(--ink);color:#fff;font-size:13px}
-.strip .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:8px}
 .sq{display:inline-flex;gap:3px;margin-right:10px;vertical-align:-1px}
 .sq i{width:9px;height:9px;background:var(--blue)}
 .sq i:nth-child(2){background:#fff}
@@ -63,8 +67,8 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
 .mark{position:relative;width:42px;height:42px;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 16px "Inter Tight",sans-serif}
-.mark::after{content:"";position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;background:var(--blue);transition:transform .25s}
-.brand:hover .mark::after{transform:translate(-36px,-36px)}
+.mark::after{content:"";position:absolute;left:-6px;bottom:-6px;width:12px;height:12px;background:var(--blue);transition:transform .25s,background .25s}
+.brand:hover .mark::after,.brand:focus-visible .mark::after{transform:translate(36px,-36px);background:var(--yel)}
 .brand b{display:block;font:800 18px/1.1 "Inter Tight",sans-serif}
 .brand small{color:var(--mute);font-size:13px}
 nav{display:flex;gap:2px;flex-wrap:wrap}
@@ -72,7 +76,6 @@ nav a{position:relative;padding:10px 12px;text-decoration:none;font-weight:600;f
 nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:3px;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .2s}
 nav a:hover::after,nav a.on::after{transform:scaleX(1)}
 </style>
-<div class="strip"><div class="wrap"><span><span class="sq" aria-hidden="true"><i></i><i></i></span>Personal website of Dr. Andrei Dodea</span><span>Romania · English</span></div></div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top"><span class="mark" aria-hidden="true">AD</span><span><b>Dr. Andrei Dodea</b><small>drdodea.com</small></span></a>
@@ -82,56 +85,69 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1)}
 
 <style>
 .hero{background:var(--gray);overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,64px);align-items:center;padding-block:clamp(44px,6vw,88px)}
-.kicker{display:inline-flex;align-items:center;gap:10px;border:2px solid var(--ink);background:#fff;padding:6px 14px;font-weight:600;font-size:14px;margin-bottom:24px}
-.kicker i{width:10px;height:10px;background:var(--blue);animation:kb 1.6s steps(1) infinite}
-@keyframes kb{50%{background:var(--blue-m)}}
-.name{font:900 clamp(52px,8.4vw,104px)/.95 "Inter Tight",sans-serif;letter-spacing:-.02em;margin-bottom:24px}
-.name .dr{display:inline-block;font:800 clamp(18px,2vw,22px)/1 "Inter Tight",sans-serif;background:var(--blue);color:#fff;padding:6px 10px;margin-bottom:10px;letter-spacing:0}
-.name .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.hero .wrap{padding-block:clamp(24px,3.5vw,48px) clamp(44px,6vw,88px)}
+.head{display:flex;align-items:center;gap:clamp(16px,3vw,40px);margin-bottom:28px}
+.head .name{margin-bottom:0;flex:none}
+.kicker{display:inline-flex;align-items:center;gap:12px;background:#fff;padding:2px 12px 2px 10px;line-height:1.3;font-weight:600;font-size:14px;color:var(--blue-d);margin-bottom:12px}
+.kicker .px{display:inline-grid;grid-template-columns:repeat(2,7px);gap:3px;flex:none}
+.kicker .px i{width:7px;height:7px;background:var(--blue-l);animation:kb 2.4s ease-in-out infinite}
+.kicker .px i:nth-child(2){animation-delay:.6s}
+.kicker .px i:nth-child(4){animation-delay:1.2s}
+.kicker .px i:nth-child(3){animation-delay:1.8s}
+@keyframes kb{0%,75%,100%{background:var(--blue-l)}20%{background:var(--blue)}45%{background:var(--yel)}}
+.name{font:800 clamp(56px,9vw,112px)/.95 "Inter Tight",Inter,Arial,sans-serif;letter-spacing:-.03em;margin-bottom:24px}
+.name .dr{display:block;font:500 clamp(12px,1.2vw,14px)/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.26em;color:var(--mute);padding:0 0 12px;margin-bottom:20px;border-bottom:1px solid #b9c0c7}
+.name .ln{display:block;width:fit-content;position:relative;isolation:isolate;overflow:hidden;padding:.16em .14em .06em 0;margin-top:-.16em}
+
+.name .ln1::before{content:"";position:absolute;left:0;right:.1em;bottom:.12em;height:.3em;background:var(--blue-l);z-index:-1;transform-origin:left}
+.js .name .ln1::before{animation:bar .7s cubic-bezier(.2,.8,.2,1) .9s both}
+@keyframes bar{from{transform:scaleX(0)}}
 .name .ln2{color:var(--blue)}
-.name .ch{display:inline-block;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.name .ch{display:inline-block;transition:transform .3s ease,color .3s ease}
 .js .name .ch{transform:translateY(110%);animation:up .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--c)*45ms + .15s)}
 @keyframes up{to{transform:none}}
 .js .name .ch.done{transform:none;animation:none}
-.js .name .ch.done.hop{animation:hop .45s cubic-bezier(.3,1.6,.5,1)}
-@keyframes hop{0%{transform:none}40%{transform:translateY(-14px)}100%{transform:none}}
-.name .cur{display:inline-block;width:.42em;height:.12em;background:var(--ink);margin-left:.08em;animation:blink 1s steps(1) infinite;vertical-align:baseline}
+.js .name.wave .ch.done{animation:wv1 .7s cubic-bezier(.3,1.4,.5,1) calc(var(--c)*55ms) both}
+.js .name.wave .ln2 .ch.done{animation-name:wv2}
+@keyframes wv1{0%,70%,100%{transform:none}35%{transform:translateY(-.12em);color:var(--blue)}}
+@keyframes wv2{0%,70%,100%{transform:none}35%{transform:translateY(-.12em);color:var(--ink)}}
+.js .name .ch.done.hop{animation:hop .6s cubic-bezier(.4,0,.2,1)}
+@keyframes hop{0%{transform:none}40%{transform:translateY(-.05em)}100%{transform:none}}
+.name .cur{display:inline-block;width:.36em;height:.1em;background:var(--ink);margin-left:.08em;animation:blink 1s steps(1) infinite;vertical-align:baseline}
 @keyframes blink{50%{opacity:0}}
 .hero .lede{font-size:clamp(19px,2.1vw,23px);line-height:1.45;margin-bottom:30px}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;margin:0 0 34px;max-width:660px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:28px;margin:0 0 34px}
 .facts .item{grid-template-columns:40px minmax(0,1fr);gap:10px;padding:14px 0 16px}
 .facts .item b{display:block;font:800 19px/1.15 "Inter Tight",sans-serif;margin-bottom:3px}
 .facts .item span span{font-size:14px;color:var(--mute);line-height:1.45;display:block}
 .cta{display:flex;gap:16px;flex-wrap:wrap}
-.mono{display:grid;grid-template-columns:repeat(13,1fr);gap:6px;width:100%;max-width:520px;justify-self:center;cursor:crosshair}
+.mono{display:grid;grid-template-columns:repeat(20,1fr);margin-left:auto;gap:clamp(2px,.4vw,5px);flex:1 1 auto;max-width:560px;min-width:96px;cursor:crosshair}
 .mono i{aspect-ratio:1;background:var(--blue-l);transition:background .5s}
-.mono i.w{animation:wave 4.8s ease-in-out infinite;animation-delay:calc(var(--d)*120ms)}
-@keyframes wave{0%,70%,100%{background:var(--blue-l)}20%{background:var(--blue)}35%{background:var(--blue-m)}}
+.mono i.w{animation:wave 3.6s ease-in-out infinite;animation-delay:calc(var(--d)*90ms)}
+@keyframes wave{0%,60%,100%{background:var(--blue-l);transform:none}15%{background:var(--blue);transform:scale(.55) rotate(45deg)}30%{background:var(--blue-m);transform:none}45%{background:var(--blue-l);transform:none}}
 .mono i.l{background:var(--ink);opacity:0;transform:scale(.2);transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1)}
 .mono.on i.l{opacity:1;transform:none;transition-delay:calc(var(--o)*28ms)}
 .mono i.y{background:var(--yel)}
-.mono i.hot{background:var(--blue)!important;animation:none;transition:background 0s}
-.mono i.l.hot{background:var(--blue-d)!important}
-@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.mono{max-width:420px;justify-self:start}}
-@media(max-width:520px){.facts{grid-template-columns:1fr}}
+.mono i.hot,.mono i.l.hot{background:var(--yel)!important;animation:none;transition:background 0s}
+@media(max-width:860px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.facts{grid-template-columns:1fr}.name{font-size:44px}}
 </style>
 <main id="top">
 <section class="hero" id="about">
   <div class="wrap">
     <div class="txt">
-      <span class="kicker rv"><i aria-hidden="true"></i>Public digital innovation · Start-up ecosystems</span>
-      <h1 class="name" aria-label="Dr. Andrei Dodea"><span class="dr">Dr.</span><span class="ln" aria-hidden="true">Andrei</span><span class="ln ln2" aria-hidden="true">Dodea<span class="cur"></span></span></h1>
+      <span class="kicker rv"><span class="px" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Public digital innovation · Start-up ecosystems</span>
+      <div class="head"><h1 class="name" aria-label="Dr. Andrei Dodea"><span class="dr" aria-hidden="true">Doctor of Management</span><span class="ln ln1" aria-hidden="true">Andrei</span><span class="ln ln2" aria-hidden="true">Dodea<span class="cur"></span></span></h1><div class="mono" aria-hidden="true" id="mono"></div></div>
       <p class="lede rv">I help governments, universities, start-ups and civil society build innovation ecosystems together, and turn plans into public policy with funding behind it.</p>
       <ul class="facts list">
         <li class="item rv"><span class="k">01</span><span><b>PhD</b><span>Management, West University of Timișoara</span></span></li>
-        <li class="item rv"><span class="k">02</span><span><b>CDIT</b><span>Project manager, Centrul de Digitalizare și Inovare Timiș</span></span></li>
-        <li class="item rv"><span class="k">03</span><span><b>Impuls Digital</b><span>Founder of the forum for public administration digitalisation in Western Romania</span></span></li>
-        <li class="item rv"><span class="k">04</span><span><b>2× laureate</b><span>European Charlemagne Youth Prize, Romania, 2025 and 2026</span></span></li>
+        <li class="item rv"><span class="k">02</span><span><b>Project manager</b><span>Centrul de Digitalizare și Inovare Timiș (CDIT), and organiser of Impuls Digital, the forum for public administration digitalisation in Western Romania</span></span></li>
+        <li class="item rv"><span class="k">03</span><span><b>International voice</b><span>Romania's delegate to the UN Digital Youth Board (ITU), Global Shapers founding vice-curator, Internet Society Fellow</span></span></li>
+        <li class="item rv"><span class="k">04</span><span><b>Award winner</b><span>European Charlemagne Youth Prize (2×), Global Education Youth Award, European Youth Goals Award, Council of Europe Octopus Award, and more</span></span></li>
       </ul>
       <div class="cta rv"><a class="btn" href="#media">Media kit</a><a class="btn alt" href="#contact">Contact</a></div>
     </div>
-    <div class="mono" id="mono" aria-hidden="true"></div>
+
   </div>
 </section>
 
@@ -144,7 +160,7 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1)}
 .copyable::after{content:"Click to copy";position:absolute;top:0;right:0;background:var(--blue);color:#fff;font:600 13px Inter,sans-serif;padding:5px 10px;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s;pointer-events:none}
 .copyable:hover::after,.copyable:focus-visible::after{opacity:1;transform:none}
 .copyable.copied::after{content:"Copied"}
-.stamp{position:absolute;left:50%;top:50%;z-index:3;border:4px solid var(--blue);color:var(--blue);background:rgba(255,255,255,.92);font:900 clamp(26px,4vw,40px)/1 "Inter Tight",sans-serif;letter-spacing:.06em;padding:10px 22px;pointer-events:none;opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.8)}
+.stamp{position:absolute;left:var(--sx,50%);top:var(--sy,50%);z-index:3;border:4px solid var(--blue);color:var(--blue);background:rgba(255,255,255,.92);font:900 clamp(26px,4vw,40px)/1 "Inter Tight",sans-serif;letter-spacing:.06em;padding:10px 22px;pointer-events:none;opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.8)}
 .copied .stamp{animation:stamp 1.8s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.8)}15%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}75%{opacity:1;transform:translate(-50%,-60%) rotate(-8deg) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) rotate(-8deg) scale(1)}}
 .shortbox{max-width:880px;margin-bottom:64px;padding:26px 28px}
@@ -167,18 +183,18 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1)}
     <h2 class="rv">Bio</h2>
 
     <h3 class="sub rv">Short version</h3>
-    <div class="pills rv"><span class="pill" data-count="bio-short">100 words</span><span class="pill hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="5" width="12" height="16"/><path d="M9 5V3h6v2"/></svg>Click the text to copy it</span></div>
+    <div class="pills rv"><span class="pill" data-count="bio-short">100 words</span><button type="button" class="pill hint" data-copy="bio-short" aria-label="Copy the short bio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="5" width="12" height="16"/><path d="M9 5V3h6v2"/></svg>Click the text to copy it</button></div>
     <div class="shortbox copyable rv" data-copy="bio-short" tabindex="0" role="button" aria-label="Copy the short bio">
-      <p id="bio-short">Dr. Andrei Dodea is a project manager at the Centrul de Digitalizare și Inovare Timiș (CDIT) and holds a PhD in Management from the West University of Timișoara, with research on start-up ecosystems. He founded Impuls Digital, the forum for public administration digitalisation in Western Romania. His work focuses on collaborative innovation ecosystems: he helped develop Timișoara's local action plans for education, innovation and the Open Government Partnership, and has managed projects where governments, start-ups, universities and NGOs work together. He is a two-time Romanian laureate of the European Charlemagne Youth Prize and the author of the book Wisely Audacious.</p>
+      <p id="bio-short">Dr. Andrei Dodea is a project manager at the Centrul de Digitalizare și Inovare Timiș (CDIT) and holds a PhD in Management from the West University of Timișoara, with research on start-up ecosystems. He organises Impuls Digital, the forum for public administration digitalisation in Western Romania. His work focuses on collaborative innovation ecosystems: he helped develop Timișoara's local action plans for education, innovation and the Open Government Partnership, and has managed projects where governments, start-ups, universities and NGOs work together. He is a two-time Romanian laureate of the European Charlemagne Youth Prize and the author of the book Wisely Audacious.</p>
       <span class="stamp" aria-hidden="true">COPIED</span>
     </div>
 
     <h3 class="sub rv">Full version</h3>
-    <div class="pills rv"><span class="pill" data-count="bio-long">500 words</span><span class="pill hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="5" width="12" height="16"/><path d="M9 5V3h6v2"/></svg>Click the text to copy it</span></div>
+    <div class="pills rv"><span class="pill" data-count="bio-long">Approximately 500 words</span><button type="button" class="pill hint" data-copy="bio-long" aria-label="Copy the full bio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="5" width="12" height="16"/><path d="M9 5V3h6v2"/></svg>Click the text to copy it</button></div>
     <div class="longbox copyable rv" id="bio-long" data-copy="bio-long" tabindex="0" role="button" aria-label="Copy the full bio">
       <div class="part"><div class="num" aria-hidden="true">01</div><div><h4>Awards</h4><p>Andrei Dodea is a two-time Romanian laureate of the European Charlemagne Youth Prize, awarded by the Charlemagne Foundation in 2025 and 2026. He received the Global Education Youth Award from Global Education Network Europe (GENE) in 2024 and first place at the European Youth Goals Award by Cities of Learning in 2025. He won the Council of Europe's Octopus award on youth and cybercrime, was recognised at the Romanian Youth Gala (Generational Benchmarks) by the Ministry of Family, Youth and Equal Opportunities, and took first place for Inclusion and Diversity at the Romanian Students' Council Gala. His research received the Best Paper Presentation award at the Copenhagen International Conference on Startup Ecosystems and Innovation Dynamics (ICSEAID-26).</p></div></div>
       <div class="part"><div class="num" aria-hidden="true">02</div><div><h4>International contribution</h4><p>Through the International Telecommunication Union's Generation Connect, he served as Romania's delegate to the UN Digital Youth Board, carried advocacy to more than 100 ministers and heads of agencies, and addressed the ITU Regional Development Forum in Timișoara on closing the digital divide for young people. He was founding vice-curator of the World Economic Forum's Global Shapers hub in Timișoara, is an Internet Society Early Career Fellow and a member of the Aspen Institute network, and has contributed to innovation policy work at Europuls.</p></div></div>
-      <div class="part"><div class="num" aria-hidden="true">03</div><div><h4>Professional experience</h4><p>He is a project manager at the Centrul de Digitalizare și Inovare Timiș (CDIT), working on public digitalisation and innovation projects with public authorities, universities, start-ups and civil society, and he founded Impuls Digital, the forum for public administration digitalisation in Western Romania. From 2023 to 2025 he managed a youth program at GEYC, leading more than 100 people from over 30 nationalities and about €150,000 in funding, and organising more than 200 events with over 7,500 participants. As co-founder of Circumvolut (2020–2022), he built Romania's first platform for Open Government Partnership civic collaboration and led more than 250 experts in designing Timișoara's Local Ecosystem Action Plans for education, start-ups and open government, which became public policy with public funding. He also wrote the methodology for the region's first ecosystem coordination initiative at Multiplexity and coordinated digital education workshops through the Pixels of Change project.</p></div></div>
+      <div class="part"><div class="num" aria-hidden="true">03</div><div><h4>Professional experience</h4><p>He is a project manager at the Centrul de Digitalizare și Inovare Timiș (CDIT), working on public digitalisation and innovation projects with public authorities, universities, start-ups and civil society, and he organises Impuls Digital, the forum for public administration digitalisation in Western Romania. From 2023 to 2025 he managed a youth program at GEYC, leading more than 100 people from over 30 nationalities and about €150,000 in funding, and organising more than 200 events with over 7,500 participants. As co-founder of Circumvolut (2020–2022), he built Romania's first platform for Open Government Partnership civic collaboration and led more than 250 experts in designing Timișoara's Local Ecosystem Action Plans for education, start-ups and open government, which became public policy with public funding. He also wrote the methodology for the region's first ecosystem coordination initiative at Multiplexity and coordinated digital education workshops through the Pixels of Change project.</p></div></div>
       <div class="part"><div class="num" aria-hidden="true">04</div><div><h4>Education</h4><p>He holds a PhD in Management from the West University of Timișoara, with research on start-ups, accelerators and start-up ecosystems, and a master's in Information Systems for Business and a bachelor's in Informatics and Economics from the same university. He studied Industry 4.0 at the Université de Pau et des Pays de l'Adour and city management at the University of Antwerp. His papers cover the Y Combinator model, national start-up ecosystem strategies in the European Economic Area, and open-data machine learning in smart cities. He has taught as an assistant lecturer at the West University of Timișoara.</p></div></div>
       <div class="part"><div class="num" aria-hidden="true">05</div><div><h4>Outside the office</h4><p>He is the author of the book Wisely Audacious (2023). Before his public-sector career he was a professional actor and a semi-professional e-sports player. He runs marathons and ultramarathons, has hosted podcasts and YouTube channels, and mentors and judges robotics teams in the FIRST Tech Challenge.</p></div></div>
       <span class="stamp" aria-hidden="true">COPIED</span>
@@ -207,7 +223,7 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1)}
     <h2 class="rv">Media kit</h2>
     <p class="rv">The portrait and bios on this page are free to use in materials about Andrei Dodea, such as event programmes, articles and speaker announcements.</p>
     <div class="kitgrid">
-      <figure class="photo rv"><img src="andrei-dodea-portrait.jpg" alt="Andrei Dodea, portrait, waist up" loading="lazy" width="1086" height="1448"><figcaption><div class="dims"><span>1086 × 1448 px</span><span>JPG</span><span>108 KB</span></div><a class="btn" href="andrei-dodea-portrait.jpg" download="andrei-dodea-portrait-1086x1448.jpg">Download original</a></figcaption></figure>
+      <figure class="photo rv"><img src="andrei-dodea-portrait.jpg" alt="Andrei Dodea, portrait, waist up" loading="lazy" width="1086" height="1448"><figcaption><a class="btn" href="andrei-dodea-portrait.jpg" download="andrei-dodea-portrait-1086x1448.jpg">Download original</a></figcaption></figure>
       <div>
         <h3 class="sub rv" style="margin-bottom:18px">Selected appearances</h3>
         <ul class="list">
@@ -226,23 +242,23 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1)}
 .contact dt{font-size:14px;color:var(--mute)}
 .contact dd{margin:2px 0 0;font-size:18px;font-weight:600;overflow-wrap:anywhere}
 .contact dl{margin:0}
-.contact>.pix{right:-10px;top:30px;width:180px;grid-template-columns:repeat(6,1fr)}
-@media(max-width:760px){.contact .wrap{grid-template-columns:1fr}}
+.contact .list{margin:0 0 28px}
+.contact .cgrid{position:relative;grid-template-columns:repeat(8,1fr);gap:8px;width:100%;max-width:440px;justify-self:end;align-self:center}
+@media(max-width:760px){.contact .wrap{grid-template-columns:1fr}.contact .cgrid{justify-self:start;max-width:260px}}
 </style>
 <section class="sec contact" id="contact">
-  <div class="pix" data-n="30" aria-hidden="true"></div>
   <div class="wrap">
     <div>
       <p class="label rv">Get in touch</p>
       <h2 class="rv">Contact</h2>
       <p class="rv">For interviews, speaking invitations, partnerships or anything else, email is the fastest way to reach me. Please include the date, the format and the audience.</p>
+      <ul class="list">
+      <li class="item rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/></svg></span><dl><dt>Email</dt><dd>dr.dodea@gmail.com</dd></dl></li>
+      <li class="item rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><dl><dt>Based in</dt><dd>Romania</dd></dl></li>
+      </ul>
       <div class="cta rv"><a class="btn" href="mailto:dr.dodea@gmail.com">Email me</a><a class="btn alt" href="https://www.linkedin.com/in/andrei-dodea/">LinkedIn</a></div>
     </div>
-    <ul class="list">
-      <li class="item rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/></svg></span><dl><dt>Email</dt><dd>dr.dodea@gmail.com</dd></dl></li>
-      <li class="item rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h3.5v11H4zM5.75 3.5a2 2 0 110 4 2 2 0 010-4zM10 9h3.4v1.6c.5-.9 1.7-1.9 3.5-1.9 3.6 0 4.3 2.3 4.3 5.4V20h-3.5v-5.2c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V20H10z"/></svg></span><dl><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/andrei-dodea/">linkedin.com/in/andrei-dodea</a></dd></dl></li>
-      <li class="item rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><dl><dt>Based in</dt><dd>Romania</dd></dl></li>
-    </ul>
+    <div class="pix cgrid" data-n="64" aria-hidden="true"></div>
   </div>
 </section>
 </main>
@@ -252,7 +268,7 @@ footer{background:var(--ink);color:#fff;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:26px}
 @media(max-width:600px){.sec>.pix{width:96px!important;top:14px!important;right:-8px!important;opacity:.7}}
 </style>
-<footer><div class="wrap"><span><span class="sq" aria-hidden="true"><i></i><i></i></span>© 2026 Andrei Dodea · Updated December 2026</span><span>drdodea.com</span></div></footer>
+<footer><div class="wrap"><span><span class="sq" aria-hidden="true"><i></i><i></i></span>© 2026 Andrei Dodea · Updated 2026</span><span>drdodea.com</span></div></footer>
 
 <script>
 {
@@ -278,20 +294,23 @@ for(const s of document.querySelectorAll('.name .ch')){
   s.addEventListener('mouseenter',()=>{if(!s.classList.contains('done'))return;s.classList.remove('hop');void s.offsetWidth;s.classList.add('hop')});
 }
 if(reduce)document.querySelectorAll('.name .ch').forEach(s=>s.classList.add('done'));
-const A=['.###.','#...#','#...#','#####','#...#','#...#','#...#'],D=['####.','#...#','#...#','#...#','#...#','#...#','####.'];
+const nm=document.querySelector('.name'),nch=nm.querySelectorAll('.ch').length;
+
+const G=['###.........','#..#........','#...#.#.##..','#...#.##....','#...#.#.....','#..#..#.....','###...#....#'];
 const mono=document.getElementById('mono');let o=0,html='';
-for(let y=0;y<9;y++)for(let x=0;x<13;x++){
+for(let y=0;y<9;y++)for(let x=0;x<20;x++){
   let on=false;
-  if(y>=1&&y<=7){const r=y-1;if(x>=1&&x<=5)on=A[r][x-1]==='#';if(x>=7&&x<=11)on=D[r][x-7]==='#'}
+  
   html+=on?`<i class="l" style="--o:${o++}"></i>`:`<i class="w" style="--d:${x+y}"></i>`;
 }
 mono.innerHTML=html;
 setTimeout(()=>mono.classList.add('on'),reduce?0:500);
+if(!reduce)setInterval(()=>{mono.classList.remove('on');setTimeout(()=>mono.classList.add('on'),900)},8000);
 mono.addEventListener('pointerover',e=>{const t=e.target;if(t.tagName!=='I')return;t.classList.add('hot');setTimeout(()=>t.classList.remove('hot'),450)});
 const words=id=>{const el=document.getElementById(id);const ps=el.tagName==='P'?[el]:[...el.querySelectorAll('p')];return ps.map(p=>p.textContent).join(' ').trim().split(/\s+/).length};
 for(const pl of document.querySelectorAll('[data-count]')){
   const n=words(pl.dataset.count),r=n>150?Math.round(n/50)*50:Math.round(n/10)*10;
-  pl.textContent=r+' words';
+  pl.textContent=(r===n?'':'Approximately ')+r+' words';
 }
 const groups=new Map();
 for(const el of document.querySelectorAll('.rv')){
@@ -312,14 +331,27 @@ const textOf=id=>{
   return [...parts].map(p=>p.querySelector('h4').textContent.trim()+'\n'+p.querySelector('p').textContent.trim()).join('\n\n');
 };
 for(const box of document.querySelectorAll('.copyable')){
-  const go=async()=>{
-    if(String(getSelection()).length>0)return;
+  const go=async(e,force)=>{
+    if(!force&&String(getSelection()).length>0)return;
     try{await navigator.clipboard.writeText(textOf(box.dataset.copy))}catch(e){return}
+    const pt=e&&e.part?e.part:(e&&e.target&&e.target.closest?e.target.closest('.part'):null);
+    if(pt){box.style.setProperty('--sx',(pt.offsetLeft+pt.offsetWidth/2)+'px');box.style.setProperty('--sy',(pt.offsetTop+pt.offsetHeight/2)+'px')}else{box.style.removeProperty('--sx');box.style.removeProperty('--sy')}
     box.classList.remove('copied');void box.offsetWidth;box.classList.add('copied');
     clearTimeout(box._t);box._t=setTimeout(()=>box.classList.remove('copied'),1900);
+    return true;
   };
-  box.addEventListener('click',go);
+  box._go=go;
+  box.addEventListener('click',e=>go(e));
+  for(const b of document.querySelectorAll('button.pill[data-copy="'+box.dataset.copy+'"]'))b.addEventListener('click',async()=>{if(await go(null,true)){b.classList.add('ok');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('ok'),1200)}});
   box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+}
+for(const h of document.querySelectorAll('.pill.hint')){
+  const box=h.parentElement.nextElementSibling;
+  if(!box||!box._go)continue;
+  h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-label',box.getAttribute('aria-label')||'Copy');
+  const run=()=>box._go({part:box.querySelector('.part')});
+  h.addEventListener('click',run);
+  h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run()}});
 }
 }
 </script>
