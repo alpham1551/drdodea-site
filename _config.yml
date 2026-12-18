@@ -1,0 +1,4 @@
+# Jekyll (GitHub Pages) build settings
+# Folders listed here stay in the repo but are not published.
+exclude:
+  - gnl-funding
