@@ -33,7 +33,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-
 .legend span.dash::before{border-top-style:dashed}
 svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 .lbl{font-weight:500}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .tile{background:var(--soft);padding:14px 16px}
 .tile .big{font-size:36px;font-weight:700}
 .d{font-size:14px;font-weight:500;white-space:nowrap}

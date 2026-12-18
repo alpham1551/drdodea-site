@@ -26,9 +26,14 @@ test("delta_skips_missing_week", () => {
   eq(delta(W(), 2, "kg"), null);           // missing week itself
 });
 test("avg4_ignores_nulls", () => {
-  near(avg4(W(), 3, "kg"), (110 + 108) / 2);      // weeks 0..3, only 0 and 1 have kg
+  near(avg4(W(), 1, "kg"), (110 + 108) / 2);
   near(avg4(W(), 5, "waist"), (116 + 115 + 114) / 3);   // weeks 2..5, week 2 empty
-  eq(avg4(W(), 6, "kg"), (106 + 105) / 2);
+  near(avg4(W(), 5, "kg"), (106 + 105) / 2);           // weeks 2..5: kg only in 4 and 5
+});
+test("avg4_null_on_unlogged_week", () => {
+  eq(avg4(W(), 2, "kg"), null);   // week 2 missing → no average point (line breaks, 6A)
+  eq(avg4(W(), 3, "kg"), null);   // week 3 has no kg
+  eq(avg4(W(), 6, "kg"), null);   // week 6 missing, even though weeks 4–5 have kg
 });
 test("pct_change_sign", () => {
   near(pctChange(110, 105), -100 * 5 / 110); eq(pctChange(null, 1), null); eq(pctChange(0, 1), null);

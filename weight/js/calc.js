@@ -37,8 +37,11 @@ export function delta(weeks, w, k) {
   return earlier ? now - earlier.v[k] : null;
 }
 
+// Mean of the logged values in weeks w-3..w; null when week w itself has no value,
+// so the average line breaks at missing weeks like the raw line does.
 export function avg4(weeks, w, k) {
-  const v = weeks.filter(x => x.w > w - 4 && x.w <= w).map(x => x.v?.[k]).filter(x => x != null);
+  if (val(weeks, w, k) == null) return null;
+  const v =weeks.filter(x => x.w > w - 4 && x.w <= w).map(x => x.v?.[k]).filter(x => x != null);
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
 }
 
