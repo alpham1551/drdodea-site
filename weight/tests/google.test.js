@@ -28,3 +28,16 @@ test("fetch_network_down", async () => { eq(await err(fetchValues("T", async () 
 test("fetch_empty_values", async () => {
   let n = 0; eq(await fetchValues("T", async () => (++n === 1 ? res(200, META) : res(200, {}))), []);
 });
+import { nextPrompt, isAuthError } from "../js/google.js";
+test("no_access_clears_token_and_forces_account_pick", async () => {
+  globalThis.sessionStorage = mem();
+  writeCache(globalThis.sessionStorage, "wrong-account", 3600);
+  eq(await err(fetchValues("wrong-account", async () => res(403, {}))), "NO_ACCESS");
+  eq(readCache(globalThis.sessionStorage), null);
+  eq(nextPrompt(), "select_account");
+  delete globalThis.sessionStorage;
+});
+test("auth_vs_data_errors", () => {
+  eq(["NEED_SIGNIN", "NO_ACCESS", "DENIED", "CANCELLED", "POPUP", "GIS_NOT_LOADED", "NETWORK"].map(isAuthError), [true, true, true, true, true, true, true]);
+  eq(["EMPTY", "NO_TAB", "No header row with Date and KG found in the sheet", "x is undefined"].map(isAuthError), [false, false, false, false]);
+});

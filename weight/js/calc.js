@@ -59,5 +59,5 @@ export function waistMeter(weeks, [lo, hi]) {
   if (!first || !last) return null;
   const start = first.v.waist, now = last.v.waist;
   const pct = Math.max(0, Math.min(100, (start - now) / ((start - lo) || 1) * 100));
-  return { start, now, toGo: Math.max(0, now - hi), pct, week: last.w, date: last.date };
+  return { start, now, toGo: Math.max(0, +(now - hi).toFixed(1)), pct, week: last.w, date: last.date };
 }

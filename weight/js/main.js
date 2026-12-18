@@ -1,6 +1,6 @@
 import { parseSheet } from "./parse.js";
 import { withDerived } from "./calc.js";
-import { getToken, fetchValues, signOut } from "./google.js";
+import { getToken, fetchValues, signOut, isAuthError } from "./google.js";
 import { render, fd } from "./view.js";
 
 const $ = id => document.getElementById(id);
@@ -39,7 +39,10 @@ async function load(interactive) {
     const t = new Date();
     $("status").textContent = `${logged.length} logged weeks · last log ${fd(logged.at(-1).date)} · read at ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}${fixture ? " · LOCAL FIXTURE" : ""}`;
   } catch (e) {
-    showAuth(e.message);
+    if (isAuthError(e.message)) return showAuth(e.message);
+    // Data or page problem, not access: say so and keep any dashboard already on screen.
+    $("auth").hidden = true;
+    $("status").textContent = `Couldn't read the sheet: ${MSG[e.message] || e.message}. Fix the sheet or reload the page.`;
   }
 }
 

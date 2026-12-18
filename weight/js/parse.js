@@ -10,7 +10,7 @@ export const MEASURED = ["neck", "chest", "bicep", "waist", "hip", "thigh", "bf"
 
 export function num(s) {
   if (s == null) return null;
-  const t = String(s).trim().replace(/\s/g, "").replace(",", ".");
+  const t = String(s).trim().replace(/\s/g, "").replace(",", ".").replace(/%$/, "");
   if (t === "") return null;
   const n = Number(t);
   return Number.isFinite(n) ? n : null;

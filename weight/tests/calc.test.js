@@ -46,3 +46,7 @@ test("meter_to_go", () => {
   eq([g.start, g.now, g.toGo], [120, 114, 24]);
   near(g.pct, (120 - 114) / (120 - 85) * 100);
 });
+test("meter_to_go_rounded", () => {
+  const ws = [{ w: 0, date: new Date(2026, 0, 5), v: { waist: 120.4 } }, { w: 1, date: new Date(2026, 0, 12), v: { waist: 116.3 } }];
+  eq(waistMeter(ws, [85, 90]).toGo, 26.3);
+});

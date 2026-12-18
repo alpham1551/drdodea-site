@@ -3,6 +3,10 @@
 import { CLIENT_ID, SHEET_ID, TAB_ID, SCOPE } from "./config.js";
 
 const KEY = "wd_token";
+let pickAccount = false;   // after a wrong-account 403, make Google show the account chooser
+export const nextPrompt = () => (pickAccount ? "select_account" : "");
+const AUTH = ["NEED_SIGNIN", "NO_ACCESS", "DENIED", "CANCELLED", "POPUP", "GIS_NOT_LOADED", "NETWORK"];
+export const isAuthError = code => AUTH.includes(code);
 const store = () => { try { return globalThis.sessionStorage ?? null; } catch { return null; } };
 
 export function readCache(s, now = Date.now()) {
@@ -31,11 +35,12 @@ export function getToken({ interactive }) {
       callback: r => {
         if (r.error || !g.hasGrantedAllScopes(r, SCOPE)) return reject(new Error("DENIED"));
         if (s) writeCache(s, r.access_token, Number(r.expires_in) || 3600);
+        pickAccount = false;
         resolve(r.access_token);
       },
       error_callback: e => reject(new Error(e?.type === "popup_closed" ? "CANCELLED" : "POPUP")),
     });
-    client.requestAccessToken({ prompt: "" });
+    client.requestAccessToken({ prompt: nextPrompt() });
   });
 }
 
@@ -52,6 +57,11 @@ async function call(url, token, fetchFn) {
   if (!r.ok) {
     const code = errorFor(r.status);
     if (code === "NEED_SIGNIN") clearCache();
+    if (code === "NO_ACCESS") {   // wrong account: drop its token so the next click can pick another
+      clearCache();
+      pickAccount = true;
+      globalThis.google?.accounts?.oauth2?.revoke(token, () => {});
+    }
     throw new Error(code);
   }
   return r.json();

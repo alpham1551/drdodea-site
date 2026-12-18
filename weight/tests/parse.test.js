@@ -14,7 +14,7 @@ test("parse_partial_week", () => {
   eq(v.kg, null); eq(v.waist, 116); eq(v.bf, 29);
 });
 test("parse_future_rows_dropped", () => { eq(P().weeks.map(x => x.w), [0, 1, 2, 3, 4, 5, 6]); });
-test("parse_comma_decimal", () => { eq(num("32,7"), 32.7); eq(num(" 131 "), 131); eq(num(""), null); eq(num(undefined), null); eq(num("abc"), null); });
+test("parse_comma_decimal", () => { eq(num("32,7"), 32.7); eq(num(" 131 "), 131); eq(num(""), null); eq(num(undefined), null); eq(num("abc"), null); eq(num("32.7%"), 32.7); eq(num("32,70 %"), 32.7); });
 test("parse_pants", () => { eq(P().pants, [118, 112, 108]); });
 test("parse_date", () => {
   const d = P().weeks.find(x => x.w === 0).date;
