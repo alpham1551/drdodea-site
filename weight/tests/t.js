@@ -9,8 +9,8 @@ export function ok(c, msg = "") { if (!c) throw new Error(msg || "not ok"); }
 export function near(a, b, tol = 1e-9, msg = "") {
   if (a == null || Math.abs(a - b) > tol) throw new Error(`${msg} expected ≈${b}, got ${a}`);
 }
-export function run() {
+export async function run() {
   const fails = [];
-  for (const [n, f] of cases) { try { f(); } catch (e) { fails.push(`${n}: ${e.message}`); } }
+  for (const [n, f] of cases) { try { await f(); } catch (e) { fails.push(`${n}: ${e.message}`); } }
   return { pass: cases.length - fails.length, fail: fails.length, fails };
 }
