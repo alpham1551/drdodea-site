@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physical Build · Body shapes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--text);font:16px/1.5 var(--ui);overflow-x:clip;background:var(--bg-img) fixed}
+main{max-width:1240px;margin:0 auto;padding:28px 18px 48px}
+h1{font:800 48px/1.05 var(--hd);letter-spacing:var(--hd-track);margin:0;color:var(--text)}
+.lead{color:var(--t2);max-width:70ch;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r1);padding:14px;display:flex;flex-direction:column}
+.card.now{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.fig{aspect-ratio:200/330;border-radius:var(--r2);background:var(--fig)}
+.fig svg{width:100%;height:100%;display:block}
+.hd{display:flex;gap:10px;align-items:center;margin-top:12px}
+.ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;background:var(--node)}
+.ic svg{width:21px;height:21px;fill:currentColor}
+.hd b{font:800 22px/1.05 var(--hd)}
+.hd small{display:block;font-size:12px;color:var(--t3)}
+ul{list-style:none;padding:0;margin:10px 0 0;font-size:13.5px}
+li{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line2);color:var(--t2)}
+li em{font-style:normal;font-weight:700;color:var(--good);font-variant-numeric:tabular-nums}
+.foot{font-size:13px;color:var(--t3);margin-top:22px;max-width:80ch}
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-bottom:22px}
+.brand{font:800 24px/1 var(--hd);letter-spacing:var(--hd-track);color:var(--text);text-decoration:none}
+@media(max-width:600px){.top .pages{overflow-x:auto;max-width:100%}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><a class="brand" href="./">Physical Build</a><nav class="pages" aria-label="Pages"><a href="./">Skill map</a><a href="stats.html">Stats &amp; levels</a><a href="bodies.html" aria-current="page">Body shapes</a></nav></header>
+  <h1>Where each sport takes your body</h1>
+  <p class="lead">One made-up athlete. The outlined card is them today; every other card illustrates the shape after about 2 years focused on that sport. Same rules as the skill map: stats grow with the sport's demands, and the body follows the stats.</p>
+  <div class="grid" id="grid"></div>
+  <p class="foot">Illustrative only. The shape comes from stat levels (strength, power and grip widen shoulders and arms; endurance slims the waist; speed and power build legs), not from a medical model. Icons: game-icons.net (CC BY 3.0) and Material Design Icons.</p>
+</main>
+<script src="icons.js"></script>
+<script src="sports.js"></script>
+<script src="model.js"></script>
+<script src="theme.js"></script>
+<script>
+{
+const SP = parseSports(RAW), by = Object.fromEntries(SP.map(s => [s.n, s]));
+const PICK = ['Ultramarathon','Road cycling','Pool swimming','Rowing','Powerlifting','Sumo','Artistic gymnastics','Bouldering','MMA','Football','Rifle shooting'];
+const card = (title, sub, icon, color, lv, fat, shirt, now) => {
+  const diff = SK.map(k => [k, lv[k] - DEMO_LEVELS[k]]).filter(d => d[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return `<article class="card${now ? ' now' : ''}"><div class="fig"><svg viewBox="0 0 200 330" role="img" aria-label="${esc(title)} body shape">${drawBody(bodyParams(lv, fat), shirt)}</svg></div>
+  <div class="hd">${icon ? `<span class="ic" style="color:${color}">${iconSvg(icon)}</span>` : ''}<div><b>${esc(title)}</b><small>${esc(sub)}</small></div></div>
+  <ul>${now ? `<li>Character level<em style="color:var(--acc2)">${Math.round(SK.reduce((a, k) => a + lv[k], 0) / 16)}</em></li><li>Strongest stat<em style="color:var(--acc2)">Aerobic 61</em></li><li>Weakest stat<em style="color:var(--acc2)">Precision 12</em></li>` : diff.map(([k, d]) => `<li>${STAT_BY[k].n}<em>+${d}</em></li>`).join('')}</ul></article>`;
+};
+document.getElementById('grid').innerHTML = card('Today', 'Made-up starting point', null, '', DEMO_LEVELS, DEMO_BODYFAT, getComputedStyle(document.documentElement).getPropertyValue('--badge').trim(), true) +
+  PICK.map(n => { const s = by[n], f = FAM[s.f]; return card(n, f.name, s.ic, f.color, projectLevels(DEMO_LEVELS, s), projectFat(DEMO_BODYFAT, s), f.color, false); }).join('');
+}
+</script>
+</body>
+</html>

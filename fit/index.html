@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physical Build · Skill map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;overflow:hidden}
+body{color:var(--text);font:15px/1.45 var(--ui);background:var(--bg-img)}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}
+svg#map{width:100%;height:100%;display:block}
+button{font:inherit;color:inherit}
+button:focus-visible,.n:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.panel{position:fixed;top:72px;bottom:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r1);overflow:auto;backdrop-filter:blur(10px);scrollbar-width:thin;scrollbar-color:var(--line) transparent;box-shadow:0 20px 50px -20px var(--shadow)}
+#sheet{left:16px;width:350px;padding:16px 18px 22px}
+#detail{right:16px;width:360px;padding:18px 20px 22px;display:none}
+body.sel #detail{display:block}
+header{position:fixed;left:16px;top:14px;right:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{font:800 28px/1 var(--hd);color:var(--text);letter-spacing:var(--hd-track);margin-right:8px}
+.brand small{display:block;font:500 12px var(--ui);color:var(--t3);margin-top:3px}
+.fbtn{min-height:42px;padding:8px 14px;border-radius:var(--pill);border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.fbtn b{background:var(--acc);color:var(--on-acc);border-radius:var(--pill);padding:0 7px;font-size:12px;display:none}
+.fbtn.act b{display:inline-block}
+.fbtn[aria-expanded=true]{border-color:var(--acc)}
+#count{font:700 15px var(--hd);color:var(--t2);letter-spacing:.02em}
+#count b{color:var(--acc2);font-size:20px}
+.pop{position:fixed;top:64px;z-index:5;background:var(--pop);border:1px solid var(--line);border-radius:var(--r1);padding:14px 16px;width:min(380px,calc(100vw - 24px));display:none;box-shadow:0 20px 40px -10px var(--shadow)}
+.pop.open{display:block}
+.pop h4{font:700 13px var(--ui);color:var(--t3);margin:10px 0 6px}.pop h4:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:6px 12px;border-radius:var(--pill);border:1px solid var(--line);background:var(--chip);color:var(--t2);font-weight:600;font-size:13px;cursor:pointer;text-align:left}
+.chip small{display:block;font-weight:500;font-size:11.5px;color:var(--t3)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}.chip[aria-pressed=true] small{color:var(--on-acc)}
+.clr{background:none;border:0;color:var(--acc);font-weight:700;font-size:13px;cursor:pointer;margin-top:10px;padding:6px 0}
+/* character sheet */
+.hero{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center}
+.fig{width:118px;height:190px;border-radius:var(--r1);background:var(--fig);border:1px solid var(--line)}
+.fig svg{width:100%;height:100%}
+.cls{font:700 15px var(--hd);letter-spacing:.02em}
+.clv{font:800 54px/0.9 var(--hd);color:var(--acc2);margin-top:2px}
+.clv small{font:700 16px var(--hd);color:var(--t2);margin-left:4px}
+.rank{display:inline-block;margin-top:6px;font:700 13px var(--hd);letter-spacing:.03em;padding:3px 10px;border-radius:var(--r3);background:var(--acc);color:var(--on-acc)}
+.cap{font-size:12.5px;color:var(--t3);margin-top:8px}
+.cap button{background:none;border:0;color:var(--acc);font-weight:700;cursor:pointer;padding:2px 0}
+.arch{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.arch button{flex:none;min-height:36px;padding:5px 11px;border-radius:var(--pill);border:1px solid var(--line);background:var(--chip);color:var(--t2);font-weight:600;font-size:13px;cursor:pointer}
+.arch button[aria-pressed=true]{color:var(--on-arch);border-color:transparent}
+.goal{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-size:13px;color:var(--t2)}
+.goal b{font:800 24px var(--hd);color:var(--text)}
+.gbar{height:10px;border-radius:var(--r3);background:var(--well);overflow:hidden;margin-top:6px}.gbar i{display:block;height:100%;border-radius:var(--r3)}
+.quest{margin-top:14px;padding:11px 13px;border-radius:var(--r2);background:var(--acc-soft);border:1px solid var(--acc-line);font-size:13.5px;line-height:1.45}
+.quest b{color:var(--acc2)}
+h3{font:700 16px var(--hd);letter-spacing:.01em;color:var(--t2);margin:18px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h3 small{text-align:right}
+h3 small{font:500 12px var(--ui);color:var(--t3);letter-spacing:0}
+.st{display:grid;grid-template-columns:30px 1fr 46px;gap:2px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line2)}
+.st .si{grid-row:span 2;width:30px;height:30px;border-radius:var(--r3);background:var(--tile);display:grid;place-items:center}
+.st .si svg{width:20px;height:20px;fill:var(--acc2)}
+.st .nm{font-weight:600;font-size:13.5px;display:flex;justify-content:space-between;gap:6px}
+.st .nm span{font-weight:500;font-size:11.5px;color:var(--t3);white-space:nowrap}
+.st .lv{grid-row:span 2;text-align:right;font:800 24px/1 var(--hd);color:var(--text)}
+.st .lv small{display:block;font:600 10px var(--ui);color:var(--t3)}
+.st .bars{position:relative;height:8px;border-radius:var(--r3);background:var(--well)}
+.st .bars i{position:absolute;inset:0 auto 0 0;border-radius:var(--r3);background:var(--xp)}
+.st .bars u{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:var(--r3);background:var(--chalk);text-decoration:none}
+.st .bars s{position:absolute;inset:0 auto 0 0;border-radius:var(--r3);background:var(--good);opacity:.5;text-decoration:none}
+.st.up .lv{color:var(--good)}
+.fitl button{display:grid;grid-template-columns:34px 1fr 48px;gap:10px;align-items:center;width:100%;padding:7px 6px;border:1px solid transparent;border-radius:var(--r2);background:none;cursor:pointer;text-align:left}
+.fitl button:hover{background:var(--tile);border-color:var(--line)}
+.ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;background:var(--node)}
+.ic svg{width:20px;height:20px;fill:currentColor}
+.fitl b{font-size:14px;font-weight:600;color:var(--text)}
+.fitl small{display:block;font-size:12px;color:var(--t3)}
+.fitl em{font:800 20px var(--hd);font-style:normal;color:var(--acc2);text-align:right}
+/* detail */
+.x{position:sticky;top:0;float:right;width:40px;height:40px;border-radius:var(--r2);border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:20px;color:var(--t2)}
+.dh{display:flex;gap:14px;align-items:center}
+.dh .ic{width:64px;height:64px;border-width:3px}.dh .ic svg{width:38px;height:38px}
+.dh h2{font:800 32px/1 var(--hd);color:var(--chalk)}
+.dh .fam{font-weight:700;font-size:13px;margin-top:4px}
+.kpi{display:flex;gap:18px;margin-top:14px}
+.kpi div b{display:block;font:800 30px/1 var(--hd);color:var(--acc2)}
+.kpi div span{font-size:12px;color:var(--t3)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:var(--r3);background:var(--tile);border:1px solid var(--line);color:var(--t2)}
+.tag b{color:var(--text)}
+.prof{display:grid;grid-template-columns:130px 1fr 36px;gap:6px 10px;align-items:center;font-size:13px}
+.prof span{color:var(--t2)}.prof em{font-style:normal;text-align:right;font-weight:700}
+.pb{height:7px;border-radius:var(--r3);background:var(--well);overflow:hidden}.pb i{display:block;height:100%;border-radius:var(--r3)}
+.pend{font-size:12px;font-weight:700;color:var(--on-warn);background:var(--warn);border-radius:var(--r3);padding:2px 8px}
+.skl{display:grid;grid-template-columns:1fr auto 70px;gap:4px 10px;align-items:center;font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--line2)}
+.skl span{color:var(--t3);font-size:12px}
+.pip{display:flex;gap:3px}.pip i{flex:1;height:7px;border-radius:var(--r3);background:var(--well)}.pip i.on{background:var(--acc)}
+.note{font-size:12px;color:var(--t3);margin-top:10px;line-height:1.5}
+.pv{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;width:100%;padding:8px 6px;border-radius:var(--r2);border:1px solid transparent;background:none;cursor:pointer;text-align:left}
+.pv:hover{background:var(--tile);border-color:var(--line)}
+.pv b{font-weight:600;font-size:14px;color:var(--text)}.pv small{display:block;font-size:12px;color:var(--t3)}
+.tier{font:700 11px var(--ui);padding:2px 6px;border-radius:var(--r3);margin-left:6px}
+.tA{background:var(--acc);color:var(--on-acc)}.tB{background:var(--acc-line);color:var(--acc2)}.tC{background:var(--chalk-soft);color:var(--chalk);border:1px dashed var(--chalk-line)}.tD{color:var(--t2);border:1px dotted var(--t3)}
+/* map */
+.lane{fill:none;stroke:var(--track);stroke-opacity:var(--track-o)}
+.chalk{fill:none;stroke:var(--chalk);stroke-opacity:.5}
+.lanet{font:700 15px var(--hd);letter-spacing:.06em;fill:var(--chalk);fill-opacity:.9}
+.famt{font:800 30px var(--hd);letter-spacing:.02em;paint-order:stroke;stroke:var(--halo);stroke-width:6px}
+.n{cursor:pointer;transition:opacity .2s}
+.n .d{fill:var(--node);stroke-width:2.5}
+.n.tr .d{stroke-width:3.5}
+.n .g{opacity:0}.n.tr .g{opacity:var(--glow-o)}
+.n text{font:600 12px var(--ui);fill:var(--chalk);paint-order:stroke;stroke:var(--halo);stroke-width:3.5px;pointer-events:none;display:none}
+.zoomed .n text{display:block}
+.n .badge text{display:block;font:800 13px var(--hd);fill:var(--on-badge);stroke:none}
+.n.off{opacity:.12}
+#map.focus .n:not(.hl){opacity:.14}
+#map.focus .n.hl text{display:block}
+.n:hover .d{stroke:var(--acc2)}
+.pvl{fill:none;stroke-width:3}
+.pvl.A{stroke:var(--acc);stroke-opacity:.95}.pvl.B{stroke:var(--acc2);stroke-opacity:.8}.pvl.C{stroke:var(--chalk);stroke-opacity:.7;stroke-dasharray:9 7}.pvl.D{stroke:var(--chalk);stroke-opacity:.55;stroke-dasharray:2 7;stroke-linecap:round}
+.sk circle{stroke-width:2}
+.sk text{font:600 11px var(--ui);fill:var(--chalk);paint-order:stroke;stroke:var(--halo);stroke-width:3px}
+.hub text{pointer-events:none}
+.zoom{position:fixed;right:16px;bottom:16px;display:flex;gap:6px}
+body.sel .zoom{right:392px}
+.zoom button{width:44px;height:44px;border-radius:var(--r2);border:1px solid var(--line);background:var(--panel);font:700 20px var(--ui);cursor:pointer}
+.credit{position:fixed;left:382px;bottom:14px;font-size:11.5px;color:var(--t3)}
+.tabs{display:none}
+.demo{display:none;vertical-align:middle;margin-left:6px;font:700 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--on-badge);background:var(--badge);padding:2px 6px;border-radius:var(--r3)}
+.frow{display:flex;gap:12px;align-items:center}
+.pages .sm{display:none}
+@media(max-width:860px){
+ .panel{top:auto;left:8px!important;right:8px!important;width:auto!important;height:52vh;bottom:8px}
+ #sheet{display:block}#detail{display:none}
+ body.tab-detail #sheet{display:none}body.tab-detail.sel #detail{display:block}
+ .tabs{display:flex;position:fixed;left:8px;right:8px;bottom:calc(52vh + 14px);gap:6px}
+ .tabs button{flex:1;min-height:40px;border-radius:var(--r2);border:1px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer}
+ .tabs button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+ .zoom,body.sel .zoom{right:12px;bottom:calc(52vh + 62px);flex-direction:column}
+ .credit{display:none}.brand small{display:none}
+ header{gap:8px;left:8px;right:8px;top:8px}
+ .frow{flex-basis:100%;overflow-x:auto;scrollbar-width:none}
+ .pop{top:100px}
+ .demo{display:inline-block}
+ .pages .lg{display:none}.pages .sm{display:inline}.pages a{padding:6px 10px;min-height:34px}
+ .brand{font-size:20px;flex:none;margin-right:2px}.fbtn{flex:none;min-height:38px;padding:6px 10px;font-size:13px;gap:5px}
+ #count{flex:none;font-size:12px;white-space:nowrap}
+ .panel{height:46vh}.tabs{bottom:calc(46vh + 14px)}.zoom,body.sel .zoom{bottom:calc(46vh + 62px)}
+}
+@media(prefers-reduced-motion:reduce){.n{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage"><svg id="map" role="img" aria-label="Sport skill map"></svg></div>
+<header>
+  <div class="brand">Physical Build<small>Prototype · made-up character and levels</small><span class="demo">Demo</span></div>
+  <nav class="pages" aria-label="Pages"><a href="./" aria-current="page">Skill map</a><a href="stats.html"><span class="lg">Stats &amp; levels</span><span class="sm">Stats</span></a><a href="bodies.html"><span class="lg">Body shapes</span><span class="sm">Bodies</span></a></nav>
+  <div class="frow">
+  <button class="fbtn" data-pop="p" aria-expanded="false">People <b>0</b></button>
+  <button class="fbtn" data-pop="c" aria-expanded="false">Conditions <b>0</b></button>
+  <button class="fbtn" data-pop="e" aria-expanded="false">Equipment <b>0</b></button>
+  <span id="count"></span>
+  </div>
+</header>
+<div class="pop" id="pop-p"></div><div class="pop" id="pop-c"></div><div class="pop" id="pop-e"></div>
+<aside class="panel" id="sheet" aria-label="Character sheet"></aside>
+<aside class="panel" id="detail" aria-live="polite"></aside>
+<div class="tabs"><button id="tabC" aria-pressed="true">Character</button><button id="tabS" aria-pressed="false">Sport</button></div>
+<div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zf" aria-label="Show whole map">⤢</button></div>
+<p class="credit">Icons: game-icons.net (CC BY 3.0) and Material Design Icons · skills and profiles drafted by Claude, pending review</p>
+<script src="icons.js"></script>
+<script src="sports.js"></script>
+<script src="model.js"></script>
+<script src="theme.js"></script>
+<script>
+{
+const SP = parseSports(RAW);
+const byName = Object.fromEntries(SP.map(s => [s.n, s]));
+const lv = {...DEMO_LEVELS};
+const xpOf = k => XP_AT[lv[k]] + Math.round((XP_AT[Math.min(100, lv[k] + 1)] - XP_AT[lv[k]]) * DEMO_FRAC[k]);
+let arch = ARCHETYPES[0], selected = null, projected = null;
+const MET = {'Walking':3.5,'Road running':9,'Hiking':6,'Trail running':9,'Calisthenics':5,'Ultramarathon':8,'Resistance-band training':3.5,'Yoga':3,'Shadowboxing':6,'Strength training':5,'MMA':10,'Pool swimming':8};
+const trained = Object.keys(DEMO_SPORT_LEVEL);
+const EQN = ['None','Minimal','Mandatory','Heavy'];
+const PEOPLE = {S:'Solo',D:'One-on-one',P:'Pairs',T:'3–5 a side',M:'6–11 a side',L:'12+ a side'}, SET = {I:'Indoor',O:'Outdoor'}, MED = {l:'Land',w:'Water',s:'Snow & ice',m:'Rock & mountain',a:'Air',u:'Urban'}, SEA = {S:'Summer',W:'Winter',A:'All year'};
+
+/* ---------- filters ---------- */
+const FG = {
+  p:[{h:'Players per side',o:Object.entries(PEOPLE),t:(s,v)=>s.p.includes(v)}],
+  c:[{h:'Setting',o:Object.entries(SET),t:(s,v)=>s.s.includes(v)},{h:'Medium',o:Object.entries(MED),t:(s,v)=>s.m.includes(v)},{h:'Season',o:Object.entries(SEA),t:(s,v)=>s.se===v}],
+  e:[{h:'Equipment level',o:[['0','None','body only: calisthenics, running'],['1','Minimal','a ball, shoes, gloves: football, boxing'],['2','Mandatory','no play without the kit: tennis, cycling, skiing, archery'],['3','Heavy','an animal, vehicle, aircraft or built track: riding, bobsleigh, skeleton']],t:(s,v)=>s.e===+v}]
+};
+const sel = {};
+for (const g in FG) FG[g].forEach((x, i) => sel[g + i] = new Set());
+for (const g in FG) document.getElementById('pop-' + g).innerHTML = FG[g].map((x, i) => `<h4>${x.h}</h4><div class="chips">${x.o.map(([v, l, sm]) => `<button class="chip" data-k="${g + i}" data-v="${v}" aria-pressed="false">${l}${sm ? `<small>${sm}</small>` : ''}</button>`).join('')}</div>`).join('') + `<button class="clr" data-clr="${g}">Clear</button>`;
+const match = s => Object.keys(FG).every(g => FG[g].every((x, i) => !sel[g + i].size || [...sel[g + i]].some(v => x.t(s, v))));
+document.querySelectorAll('.fbtn').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation(); const p = document.getElementById('pop-' + b.dataset.pop), open = !p.classList.contains('open');
+  document.querySelectorAll('.pop').forEach(x => x.classList.remove('open')); document.querySelectorAll('.fbtn').forEach(x => x.setAttribute('aria-expanded', 'false'));
+  if (open) { const r = b.getBoundingClientRect(); p.style.left = Math.max(12, Math.min(r.left, innerWidth - p.offsetWidth - 12, innerWidth - 392)) + 'px'; p.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+}));
+document.querySelectorAll('.pop').forEach(p => p.addEventListener('click', e => {
+  e.stopPropagation(); const c = e.target.closest('.chip'), clr = e.target.closest('[data-clr]');
+  if (c) { const s = sel[c.dataset.k]; s.has(c.dataset.v) ? s.delete(c.dataset.v) : s.add(c.dataset.v); c.setAttribute('aria-pressed', s.has(c.dataset.v)); }
+  if (clr) { Object.keys(sel).filter(k => k[0] === clr.dataset.clr).forEach(k => sel[k].clear()); p.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', 'false')); }
+  applyFilters();
+}));
+addEventListener('click', () => { document.querySelectorAll('.pop').forEach(x => x.classList.remove('open')); document.querySelectorAll('.fbtn').forEach(x => x.setAttribute('aria-expanded', 'false')); });
+function applyFilters() {
+  let n = 0; SP.forEach(s => { const m = match(s); n += m; s.g.classList.toggle('off', !m); });
+  document.getElementById('count').innerHTML = `<b>${n}</b> of ${SP.length} sports`;
+  document.querySelectorAll('.fbtn').forEach(b => { const c = Object.keys(sel).filter(k => k[0] === b.dataset.pop).reduce((a, k) => a + sel[k].size, 0); b.classList.toggle('act', c > 0); b.querySelector('b').textContent = c; });
+}
+
+/* ---------- layout: family sectors x equipment rings, packed tight ---------- */
+const NS = 'http://www.w3.org/2000/svg', el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+const svg = document.getElementById('map'), root = el('g', {}, svg);
+/* each equipment ring is packed column by column, families in a fixed order with one empty slot between them: no holes */
+const HUB = 150, SPC = 44, ROW = 44, LANE = 24;
+const rings = [], famArcs = []; let r = HUB + LANE;
+for (let e = 0; e < 4; e++) {
+  const seq = [];
+  FAMILIES.forEach(f => { const list = SP.filter(s => s.f === f.id && s.e === e).sort((a, b) => (DEMO_SPORT_LEVEL[b.n] || 0) - (DEMO_SPORT_LEVEL[a.n] || 0) || a.n.localeCompare(b.n)); if (list.length) { seq.push(...list); seq.push(null); } });
+  const start = r; let k = 1;
+  while (Math.ceil(seq.length / k) * SPC > 2 * Math.PI * (start + ROW / 2)) k++;
+  const C = Math.ceil(seq.length / k), step = 2 * Math.PI / C;
+  seq.forEach((s, i) => { if (!s) return; const c = Math.floor(i / k), j = i % k, a = -Math.PI / 2 + (c + .5) * step, rr = start + ROW / 2 + j * ROW; s.x = rr * Math.cos(a); s.y = rr * Math.sin(a); s.a = a; s.col = c; });
+  r = start + k * ROW; rings.push([start, r]);
+  FAMILIES.forEach(f => { const m = SP.filter(s => s.f === f.id && s.e === e); if (!m.length) return; const c0 = Math.min(...m.map(s => s.col)), c1 = Math.max(...m.map(s => s.col)); famArcs.push({f, R:r + 3, a0:-Math.PI / 2 + c0 * step + .01, a1:-Math.PI / 2 + (c1 + 1) * step - .01}); });
+  r += LANE;
+}
+const RMAX = r; let LABY = [-RMAX, RMAX];
+FAMILIES.forEach(f => { const m = SP.filter(s => s.f === f.id); f.am = Math.atan2(m.reduce((a, s) => a + Math.sin(s.a), 0), m.reduce((a, s) => a + Math.cos(s.a), 0)); });
+/* background: chalk circles and track lanes */
+const bg = el('g', {}, root);
+el('circle', {r:RMAX + 70, style:'fill:var(--field);fill-opacity:var(--field-o)'}, bg);
+const laneR = [HUB + LANE / 2, ...rings.slice(0, 3).map(x => x[1] + LANE / 2)];
+const LANES = ['No equipment', 'Minimal equipment', 'Mandatory equipment', 'Heavy equipment'];
+laneR.forEach((R, i) => {
+  el('circle', {class:'lane', r:R, 'stroke-width':LANE - 4}, bg);
+  el('circle', {class:'chalk', r:R - LANE / 2 + 2, 'stroke-width':1.5}, bg); el('circle', {class:'chalk', r:R + LANE / 2 - 2, 'stroke-width':1.5}, bg);
+  const id = 'lp' + i; el('path', {id, d:`M0,${R - 5} A${R - 5},${R - 5} 0 1,1 0,${-(R - 5)} A${R - 5},${R - 5} 0 1,1 0,${R - 5}`, fill:'none'}, bg);
+  [0, 25, 50, 75].forEach(o => { const t = el('text', {class:'lanet'}, bg); const tp = el('textPath', {href:'#' + id, startOffset:(o + 10) + '%'}, t); tp.textContent = LANES[i]; });
+});
+famArcs.forEach(({f, R, a0, a1}) => el('path', {d:`M${R * Math.cos(a0)},${R * Math.sin(a0)} A${R},${R} 0 ${a1 - a0 > Math.PI ? 1 : 0},1 ${R * Math.cos(a1)},${R * Math.sin(a1)}`, fill:'none', stroke:f.color, 'stroke-width':5, 'stroke-linecap':'round', 'stroke-opacity':.85}, bg));
+{ const labs = FAMILIES.map(f => { const R = RMAX + 30, c = Math.cos(f.am), side = c > .06 ? 1 : c < -.06 ? -1 : 0;
+    const t = el('text', {class:'famt', x:R * c, y:R * Math.sin(f.am) + 10, fill:f.color, 'text-anchor':side > 0 ? 'start' : side < 0 ? 'end' : 'middle'}, bg); t.textContent = f.name;
+    const b = t.getBBox(); return {t, x:b.x, y:b.y, w:b.width, h:b.height}; });
+  /* push overlapping labels apart vertically (outward from the centre line) until none overlap */
+  for (let it = 0; it < 200; it++) { let moved = false;
+    for (let i = 0; i < labs.length; i++) for (let j = i + 1; j < labs.length; j++) { const a = labs[i], b = labs[j], pad = 4;
+      const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) + pad, oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) + pad;
+      if (ox > 0 && oy > 0) { const [lo, hi] = a.y + a.h / 2 <= b.y + b.h / 2 ? [a, b] : [b, a]; const mid = (lo.y + hi.y + hi.h) / 2 > 0; if (mid) hi.y += oy; else lo.y -= oy; moved = true; } }
+    if (!moved) break; }
+  labs.forEach(l => l.t.setAttribute('y', +l.t.getAttribute('y') + (l.y - l.t.getBBox().y)));
+  LABY = [Math.min(...labs.map(l => l.y)), Math.max(...labs.map(l => l.y + l.h))]; }
+/* hub with the character */
+const hub = el('g', {class:'hub', tabindex:0, role:'button', 'aria-label':'Your character'}, root);
+el('circle', {r:HUB - 6, style:'fill:var(--hub);stroke:var(--acc)', 'stroke-width':3}, hub);
+el('circle', {r:HUB - 18, fill:'none', style:'stroke:var(--chalk);stroke-opacity:.25', 'stroke-dasharray':'3 7'}, hub);
+const hubFig = el('g', {transform:'translate(-62,-120) scale(.62)'}, hub);
+const hubLv = el('text', {y:HUB - 30, 'text-anchor':'middle', style:'font:800 24px var(--hd);fill:var(--acc2)'}, hub);
+hub.addEventListener('click', ev => { ev.stopPropagation(); closeSport(); });
+/* layers */
+const L_pv = el('g', {}, root), L_n = el('g', {}, root), L_bloom = el('g', {}, root);
+SP.forEach(s => {
+  const f = FAM[s.f], t = DEMO_SPORT_LEVEL[s.n];
+  const g = el('g', {class:'n' + (t ? ' tr' : ''), transform:`translate(${s.x.toFixed(1)},${s.y.toFixed(1)})`, tabindex:0, role:'button', 'aria-label':s.n + (t ? `, level ${t}` : '')}, L_n);
+  el('circle', {class:'g', r:26, fill:f.color, filter:'url(#glow)'}, g);
+  el('circle', {class:'d', r:20, stroke:f.color, style:t ? 'fill:var(--node-tr)' : 'fill:var(--node)'}, g);
+  const ic = ICONS[s.ic]; if (ic) { const sv = el('svg', {x:-13, y:-13, width:26, height:26, viewBox:ic[0], fill:f.color, style:t ? 'fill:var(--icon-tr)' : ''}, g); sv.innerHTML = ic[1]; }
+  if (t) { const b = el('g', {class:'badge', transform:'translate(17,-17)'}, g); el('circle', {r:11, style:'fill:var(--badge);stroke:var(--halo)', 'stroke-width':2.5}, b); const tx = el('text', {'text-anchor':'middle', y:4.5}, b); tx.textContent = t; }
+  const lt = el('text', {x:0, y:34, 'text-anchor':'middle'}, g); lt.textContent = s.n;
+  s.g = g;
+  g.addEventListener('click', ev => { ev.stopPropagation(); if (!moved) openSport(s); });
+  g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openSport(s); } });
+});
+const defs = el('defs', {}, svg); const fl = el('filter', {id:'glow', x:'-80%', y:'-80%', width:'260%', height:'260%'}, defs); el('feGaussianBlur', {stdDeviation:7}, fl);
+
+/* ---------- character sheet ---------- */
+const sheet = document.getElementById('sheet');
+let curBody = bodyParams(lv, DEMO_BODYFAT), anim = null;
+function setBody(target, shirt) {
+  const from = {...curBody}, t0 = performance.now(), D = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 650;
+  cancelAnimationFrame(anim);
+  const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - (1 - k) ** 3; curBody = lerpBody(from, target, e); paintBody(shirt); if (k < 1) anim = requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step);
+}
+function paintBody(shirt) { const m = drawBody(curBody, shirt); const f = document.getElementById('figsvg'); if (f) f.innerHTML = m; hubFig.innerHTML = m; }
+const charLevel = () => Math.round(SK.reduce((a, k) => a + lv[k], 0) / SK.length);
+function sessionsTo(k) {
+  const need = XP_AT[lv[k] + 1] - xpOf(k); let best = null;
+  trained.forEach(n => { const p = profileOf(byName[n])[k]; if (!p) return; const per = MET[n] * 60 * effortMult(6) * p / 100; const c = Math.ceil(need / per); if (!best || c < best.c) best = {c, n}; });
+  return best ? {...best, need} : null;
+}
+function renderSheet() {
+  const L = charLevel(), tgt = arch.t;
+  const goal = Math.round(SK.reduce((a, k) => a + Math.min(lv[k], tgt[k]), 0) / SK.reduce((a, k) => a + tgt[k], 0) * 100);
+  const quests = SK.map(k => ({k, ...(sessionsTo(k) || {c:1e9})})).filter(q => q.n).sort((a, b) => a.c - b.c);
+  const q = quests[0], gap = SK.map(k => ({k, d:tgt[k] - lv[k]})).sort((a, b) => b.d - a.d)[0];
+  const proj = projected ? projectLevels(lv, projected) : null;
+  const fits = SP.map(s => ({s, f:fitOf(s, lv)})).sort((a, b) => b.f - a.f).slice(0, 5);
+  sheet.innerHTML = `<div class="hero"><div class="fig"><svg id="figsvg" viewBox="0 0 200 330" role="img" aria-label="Your character"></svg></div>
+    <div><div class="cls" style="color:${arch.c}">${esc(arch.n)} in training</div><div class="clv">${L}<small>/ 100</small></div><span class="rank">${rankOf(L)}</span>
+    <p class="cap">${projected ? `Shown: an illustration of the shape after about 2 years focused on <b style="color:var(--text)">${esc(projected.n)}</b>. <button id="now">Back to now</button>` : 'Shown: your shape now. Pick a sport on the map to see where it takes your body.'}</p></div></div>
+    <div class="arch" role="group" aria-label="Archetype">${ARCHETYPES.map((a, i) => `<button data-a="${i}" aria-pressed="${a === arch}" style="${a === arch ? `background:${a.c}` : ''}">${esc(a.n)}</button>`).join('')}</div>
+    <div class="goal"><span>Progress to the ${esc(arch.n)} build</span><b>${goal}%</b></div><div class="gbar"><i style="width:${goal}%;background:${arch.c}"></i></div>
+    <div class="quest">Next level-up: <b>${STAT_BY[q.k].n} ${lv[q.k] + 1}</b> is about <b>${q.c} ${esc(q.n.toLowerCase())} session${q.c > 1 ? 's' : ''}</b> away.<br>Biggest gap to your build: <b>${STAT_BY[gap.k].n}</b>, ${lv[gap.k]} of ${tgt[gap.k]}.</div>
+    <h3>Stats <small>level 1–100 · white mark = ${esc(arch.n)} target${proj ? ' · green = projected' : ''}</small></h3>
+    ${STATS.map(s => { const k = s.k, x = xpOf(k), lo = XP_AT[lv[k]], hi = XP_AT[lv[k] + 1], pct = Math.round((x - lo) / (hi - lo) * 100); const pr = proj ? proj[k] : 0;
+      return `<div class="st${proj && pr > lv[k] ? ' up' : ''}" title="${esc(s.d)}"><span class="si">${iconSvg(STAT_ICON[s.n])}</span>
+      <div class="nm">${s.n}<span>${pct}% to ${lv[k] + 1} · ${(hi - x).toLocaleString('en-US')} XP</span></div>
+      <div class="lv">${proj && pr > lv[k] ? pr : lv[k]}<small>${proj && pr > lv[k] ? `+${pr - lv[k]}` : 'level'}</small></div>
+      <div class="bars">${proj ? `<s style="width:${pr}%"></s>` : ''}<i style="width:${lv[k] + pct / 100}%"></i><u style="left:${tgt[k]}%"></u></div></div>`; }).join('')}
+    <h3>Fits you best now <small>share of the sport's demands you already cover</small></h3>
+    <div class="fitl">${fits.map(({s, f}) => `<button data-go="${s.i}"><span class="ic" style="color:${FAM[s.f].color}">${iconSvg(s.ic)}</span><span><b>${esc(s.n)}</b><small>${FAM[s.f].name}</small></span><em>${f}%</em></button>`).join('')}</div>
+    <p class="note">Character level = average of the 16 stat levels. XP per session = MET (the activity's energy cost) × minutes × effort multiplier, split by the sport's stat profile. Levels follow a curve where level 92 needs half the XP of level 99.</p>`;
+  paintBody(projected ? FAM[projected.f].color : arch.c);
+  hubLv.textContent = `Level ${L} · ${rankOf(L)}`;
+  sheet.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { arch = ARCHETYPES[+b.dataset.a]; renderSheet(); });
+  sheet.querySelectorAll('[data-go]').forEach(b => b.onclick = () => openSport(SP[+b.dataset.go]));
+  const nb = document.getElementById('now'); if (nb) nb.onclick = closeSport;
+}
+
+/* ---------- sport detail + bloom ---------- */
+const detail = document.getElementById('detail');
+function openSport(s) {
+  selected = s; projected = s; document.body.classList.add('sel'); setTab('detail');
+  const f = FAM[s.f], t = DEMO_SPORT_LEVEL[s.n], prof = profileOf(s), sk = skillsOf(s), pv = pivotsOf(s, SP), fit = fitOf(s, lv);
+  /* map focus */
+  svg.classList.add('focus'); SP.forEach(o => o.g.classList.remove('hl')); s.g.classList.add('hl'); pv.forEach(p => p.o.g.classList.add('hl'));
+  L_pv.innerHTML = ''; L_bloom.innerHTML = '';
+  pv.forEach(p => { const o = p.o, mx = (s.x + o.x) / 2, my = (s.y + o.y) / 2; el('path', {class:'pvl ' + p.t, d:`M${s.x},${s.y} Q${mx * .72},${my * .72} ${o.x},${o.y}`}, L_pv); });
+  const n = sk.list.length, R1 = 92, R2 = 140, inner = Math.min(n, 9);
+  const ranks = sk.list.map((x, i) => t ? Math.max(0, Math.min(6, Math.round(t / 14 + ((i * 37) % 5) - 2))) : 0);
+  el('circle', {cx:s.x, cy:s.y, r:(n > 9 ? R2 : R1) + 34, style:'fill:var(--halo);fill-opacity:.88', stroke:f.color, 'stroke-opacity':.4, 'stroke-width':2}, L_bloom);
+  sk.list.forEach(([name, k], i) => {
+    const ring = i < inner ? 0 : 1, m = ring ? n - inner : inner, j = ring ? i - inner : i;
+    const a = -Math.PI / 2 + (j + (ring ? .5 : 0)) * 2 * Math.PI / m, R = ring ? R2 : R1, x = s.x + R * Math.cos(a), y = s.y + R * Math.sin(a);
+    el('line', {x1:s.x, y1:s.y, x2:x, y2:y, style:ranks[i] ? 'stroke:var(--acc);stroke-opacity:.9' : 'stroke:var(--chalk);stroke-opacity:.3', 'stroke-width':ranks[i] ? 3 : 1.5}, L_bloom);
+    const g = el('g', {class:'sk'}, L_bloom);
+    el('circle', {cx:x, cy:y, r:9, style:ranks[i] ? 'fill:var(--acc)' : 'fill:var(--node)', stroke:f.color}, g);
+    const tx = el('text', {x:x + (Math.cos(a) > .2 ? 13 : Math.cos(a) < -.2 ? -13 : 0), y:y + (Math.abs(Math.cos(a)) <= .2 ? (Math.sin(a) < 0 ? -14 : 22) : 4), 'text-anchor':Math.cos(a) > .2 ? 'start' : Math.cos(a) < -.2 ? 'end' : 'middle'}, g); tx.textContent = name;
+  });
+  L_bloom.appendChild(s.g.cloneNode(true)).classList.add('hl');
+  flyTo(s.x, s.y, (n > 9 ? R2 : R1) * 2 + 160);
+  /* panel */
+  const top = Object.entries(prof).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  detail.innerHTML = `<button class="x" id="cls" aria-label="Close sport">×</button>
+   <div class="dh"><span class="ic" style="color:${f.color}">${iconSvg(s.ic)}</span><div><h2>${esc(s.n)}</h2><div class="fam" style="color:${f.color}">${f.name}</div></div></div>
+   <div class="kpi">${t ? `<div><b>${t}</b><span>your level</span></div>` : `<div><b>0</b><span>not started</span></div>`}<div><b>${fit}%</b><span>of its demands you cover</span></div><div><b>${sk.list.length}</b><span>skills</span></div></div>
+   <div class="tags"><span class="tag">People <b>${s.p.map(x => PEOPLE[x]).join(', ')}</b></span><span class="tag"><b>${s.s.map(x => SET[x]).join(', ')}</b></span><span class="tag"><b>${s.m.map(x => MED[x]).join(', ')}</b></span><span class="tag"><b>${SEA[s.se]}</b></span><span class="tag">Equipment <b>${EQN[s.e]}</b></span></div>
+   <h3>Where its XP goes</h3><div class="prof">${top.map(([k, v]) => `<span>${STAT_BY[k].n}</span><div class="pb"><i style="width:${v / top[0][1] * 100}%;background:${f.color}"></i></div><em>${v}%</em>`).join('')}</div>
+   <h3>Skills <span class="pend">Pending review</span></h3>
+   ${sk.list.map(([name, k], i) => `<div class="skl"><div>${esc(name)}<br><span>${STAT_BY[k].n}</span></div><span>rank ${ranks[i]}/6</span><div class="pip">${Array.from({length:6}, (_, q) => `<i class="${q < ranks[i] ? 'on' : ''}"></i>`).join('')}</div></div>`).join('')}
+   <p class="note">${sk.template ? `Pending: these are the ${f.name.toLowerCase()} family skills. A ${esc(s.n.toLowerCase())}-specific list is still to be written.` : 'Drafted by Claude for this sport. Pending a source check (federation syllabus or coaching ladder).'}</p>
+   <h3>Pivot into · ${pv.length}</h3>
+   ${pv.map(p => `<button class="pv" data-go="${p.o.i}"><span class="ic" style="color:${FAM[p.o.f].color}">${iconSvg(p.o.ic)}</span><span><b>${esc(p.o.n)}<span class="tier t${p.t}">${p.t}</span></b><small>${esc(p.why)}</small></span><span style="font:800 18px var(--hd);color:var(--gold2)">${fitOf(p.o, lv)}%</span></button>`).join('')}
+   <p class="note">A = documented pathway, B = athlete-background statistics, C = similar demands in the same family, D = similar demands across families (estimate). The % is how much of that sport your build already covers.</p>`;
+  detail.scrollTop = 0;
+  document.getElementById('cls').onclick = closeSport;
+  detail.querySelectorAll('[data-go]').forEach(b => b.onclick = () => openSport(SP[+b.dataset.go]));
+  setBody(bodyParams(projectLevels(lv, s), projectFat(DEMO_BODYFAT, s)), f.color);
+  renderSheet();
+}
+function closeSport() {
+  if (!selected && !projected) return;
+  selected = null; projected = null; document.body.classList.remove('sel'); setTab('sheet');
+  svg.classList.remove('focus'); L_pv.innerHTML = ''; L_bloom.innerHTML = ''; SP.forEach(o => o.g.classList.remove('hl'));
+  renderSheet(); setBody(bodyParams(lv, DEMO_BODYFAT), arch.c);
+}
+function setTab(t) { document.body.classList.toggle('tab-detail', t === 'detail'); document.getElementById('tabC').setAttribute('aria-pressed', t !== 'detail'); document.getElementById('tabS').setAttribute('aria-pressed', t === 'detail'); }
+document.getElementById('tabC').onclick = () => setTab('sheet');
+document.getElementById('tabS').onclick = () => selected && setTab('detail');
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; const o = document.querySelector('.pop.open'); if (o) { o.classList.remove('open'); document.querySelectorAll('.fbtn').forEach(x => x.setAttribute('aria-expanded', 'false')); } else closeSport(); });
+
+/* ---------- pan & zoom ---------- */
+const stage = document.getElementById('stage'); let vb = {};
+const B = {x:-RMAX - 260, y:Math.min(-RMAX - 70, LABY[0] - 16), w:2 * RMAX + 520}; B.h = Math.max(RMAX + 70, LABY[1] + 16) - B.y;
+const mob = () => innerWidth <= 860;
+const area = () => mob() ? {l:0, r:0, t:104, b:innerHeight * .46 + 60} : {l:382, r:document.body.classList.contains('sel') ? 392 : 0, t:64, b:34};
+const setVB = () => { svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); svg.classList.toggle('zoomed', vb.w / innerWidth < 1.35); };
+function fit() { const A = area(), W = innerWidth - A.l - A.r, H = innerHeight - A.t - A.b, s = Math.min(W / B.w, H / B.h); vb.w = innerWidth / s; vb.h = innerHeight / s; vb.x = B.x + B.w / 2 - (A.l + W / 2) / s; vb.y = B.y + B.h / 2 - (A.t + H / 2) / s; setVB(); }
+function flyTo(x, y, size) {
+  const A = area(), W = innerWidth - A.l - A.r, H = innerHeight - A.t - A.b, s = Math.min(W, H) / size;
+  const to = {w:innerWidth / s, h:innerHeight / s, x:x - (A.l + W / 2) / s, y:y - (A.t + H / 2) / s}, from = {...vb}, t0 = performance.now(), D = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 650;
+  const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - (1 - k) ** 4; for (const q in to) vb[q] = from[q] + (to[q] - from[q]) * e; setVB(); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function zoom(px, py, k) { const s = vb.w / innerWidth, wx = vb.x + px * s, wy = vb.y + py * s, nw = Math.min(Math.max(vb.w * k, 380), B.w * 2.2), r = nw / vb.w; vb.x = wx - (wx - vb.x) * r; vb.y = wy - (wy - vb.y) * r; vb.w = nw; vb.h *= r; setVB(); }
+let last = null, moved = false; const pts = new Map();
+stage.addEventListener('pointerdown', e => { pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); last = {x:e.clientX, y:e.clientY}; moved = false; });
+stage.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return; const prev = pts.get(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pts.size === 1) { const dx = e.clientX - last.x, dy = e.clientY - last.y; if (!moved && Math.abs(dx) + Math.abs(dy) > 4) { moved = true; stage.classList.add('drag'); } if (moved) { const s = vb.w / innerWidth; vb.x -= dx * s; vb.y -= dy * s; setVB(); } last = {x:e.clientX, y:e.clientY}; }
+  else if (pts.size === 2) { moved = true; const o = [...pts.entries()].find(([k]) => k !== e.pointerId)[1], c = pts.get(e.pointerId); const d0 = Math.hypot(prev.x - o.x, prev.y - o.y), d1 = Math.hypot(c.x - o.x, c.y - o.y); if (d1 > 0) zoom((c.x + o.x) / 2, (c.y + o.y) / 2, d0 / d1); }
+});
+const up = e => { pts.delete(e.pointerId); stage.classList.remove('drag'); if (pts.size === 1) last = [...pts.values()][0]; };
+stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+stage.addEventListener('click', e => { if (!moved && !e.target.closest('.n') && !e.target.closest('.hub') && selected) closeSport(); });
+stage.addEventListener('wheel', e => { e.preventDefault(); zoom(e.clientX, e.clientY, Math.exp(e.deltaY * .0015)); }, {passive:false});
+document.getElementById('zi').onclick = () => zoom(innerWidth / 2, innerHeight / 2, .7);
+document.getElementById('zo').onclick = () => zoom(innerWidth / 2, innerHeight / 2, 1.4);
+document.getElementById('zf').onclick = () => { closeSport(); fit(); };
+addEventListener('resize', fit);
+renderSheet(); applyFilters(); fit();
+}
+</script>
+</body>
+</html>

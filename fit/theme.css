@@ -1,0 +1,24 @@
+/* Physical Build colours: direction 2 "Site night", chosen 19.12.2026. Built from the drdodea.com tokens (Professional/visual-preferences.md).
+   The other two directions are kept in Professional/brands/physical-build/02-directions/. */
+:root{
+  color-scheme:dark;
+  --bg-img:radial-gradient(70% 60% at 50% 42%,#13202f 0%,#0b0f14 70%),#0b0f14;
+  --panel:#10161ef2;--pop:#121a23;--line:#243140;--line2:#1a2430;--shadow:#0006;
+  --text:#f2f4f6;--t2:#b7c1cb;--t3:#8794a1;
+  --acc:#2f8fe8;--acc2:#7fb3e6;--on-acc:#ffffff;--acc-soft:#2f8fe81a;--acc-line:#2f8fe866;
+  --xp:linear-gradient(90deg,#0072ce,#4fa3f0);
+  --badge:#ffd617;--on-badge:#0b0c0c;--icon-tr:#ffd617;--on-arch:#0b0c0c;
+  --track:#0072ce;--track-o:.3;--chalk:#cfe2f5;--chalk-soft:#cfe2f522;--chalk-line:#cfe2f566;
+  --well:#1a2430;--tile:#16202b;--chip:#141c25;--node:#0e141b;--node-tr:#13263a;
+  --halo:#0b0f14;--field:#0e151d;--field-o:.6;--hub:#0e151d;--glow-o:.4;
+  --fig:radial-gradient(70% 55% at 50% 40%,#1b2f45,#0e151d);
+  --good:#4fd1a1;--warn:#ffb37a;--on-warn:#1d1503;
+  --r1:2px;--r2:2px;--r3:1px;--pill:2px;
+  --hd:"Inter Tight","Arial Narrow",sans-serif;--ui:"Inter",system-ui,sans-serif;--hd-track:-.02em;
+}
+/* shared page navigation */
+.pages{display:flex;gap:2px;padding:3px;border:1px solid var(--line);background:var(--panel);border-radius:var(--pill);flex:none}
+.pages a{display:flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:var(--pill);font:600 14px var(--ui);color:var(--t2);text-decoration:none;white-space:nowrap}
+.pages a:hover{color:var(--text)}
+.pages a[aria-current=page]{background:var(--acc);color:var(--on-acc)}
+.pages a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
