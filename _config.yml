@@ -2,3 +2,4 @@
 # Folders listed here stay in the repo but are not published.
 exclude:
   - gnl-funding
+  - meet-booking
