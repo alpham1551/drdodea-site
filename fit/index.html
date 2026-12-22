@@ -41,13 +41,15 @@ form{display:grid;gap:26px}
 .cta{min-height:52px;padding:0 28px;border-radius:26px;background:#f4f5f6;color:#0b0c0e;font-weight:600;transition:scale .12s}.cta:active{scale:.97}
 .link{min-height:44px;color:var(--t2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#4a4f57}.link:hover{color:#fff}
 /* first screen */
-.app{display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr) minmax(210px,240px);grid-template-rows:minmax(0,1fr) auto;height:100svh;min-height:760px;max-width:1560px;margin:auto;padding:28px 36px 22px;gap:0 28px}
-.stage{grid-area:1/1/3/4;position:relative;z-index:0;background:radial-gradient(closest-side,#262a31,transparent)}
+.app{display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr) minmax(210px,240px);grid-template-rows:minmax(0,1fr) auto auto;height:100svh;min-height:760px;max-width:1560px;margin:auto;padding:28px 36px 22px;gap:0 28px}
+.stage{grid-area:1/1/4/4;position:relative;z-index:0;background:radial-gradient(closest-side,#262a31,transparent)}
 #gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-4px}
 #gl:active{cursor:grabbing}
+@media(min-width:1081px){#gl.close{mask:linear-gradient(90deg,#0000 370px,#000 470px,#000 calc(100% - 370px),#0000 calc(100% - 270px)),linear-gradient(#0000,#000 90px,#000 calc(100% - 190px),#0000 calc(100% - 120px));mask-composite:intersect}}
 .left{grid-area:1/1;z-index:1;align-self:center;display:grid;gap:28px}
 .right{grid-area:1/3;z-index:1;align-self:center}
-.time{grid-area:2/1/3/4;z-index:1}
+.parts{grid-area:2/1/3/4;z-index:1;display:flex;justify-content:center;gap:6px;padding-bottom:14px;pointer-events:none}.parts .chip{pointer-events:auto}.parts #zo{margin-left:14px}.parts #zo,.parts #zi{font-size:18px;width:40px;padding:0}.chip:disabled{opacity:.4;cursor:default}
+.time{grid-area:3/1/4/4;z-index:1}
 h1{font-size:clamp(34px,3.3vw,50px);line-height:1.02;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
 .sub{color:var(--t2);margin-top:12px;font-size:15px;text-wrap:pretty}
 .ctl header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ctl label{font-weight:500}.ctl output{font-size:22px;font-weight:500;letter-spacing:-.02em}
@@ -108,6 +110,7 @@ footer{height:96px}
  .app{display:block;height:auto;min-height:0;padding:0 20px}
  .stage{position:sticky;top:0;height:54svh;z-index:2;background:radial-gradient(60% 60% at 50% 48%,#262a31,transparent),linear-gradient(var(--bg) 94%,transparent);margin:0 -20px}
  .right{position:relative;margin-top:28px}
+ .parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 0 8px}.parts .chip,.parts #zo,.parts #zi{width:auto;margin:0;padding:0 4px;min-height:40px}
  dl{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));column-gap:24px}
  .right .chips,.key{justify-content:flex-start}
  .left{padding-top:12px}.time{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:10px 0 12px;margin-top:20px}
@@ -115,29 +118,31 @@ footer{height:96px}
  .line{grid-template-columns:repeat(4,190px);overflow-x:auto;margin-inline:-20px;padding-inline:20px}
  .three,.how{grid-template-columns:minmax(0,1fr)}
 }
+@media(min-width:1081px) and (max-height:880px){dl div{padding:4px 0}dd{font-size:20px;line-height:1.25}dl p{line-height:1.3}.right .chips{margin-top:10px;gap:6px}.right .chip{min-height:32px}.key{margin-top:4px}.left{gap:16px}.app{padding-top:16px;padding-bottom:12px}}
 @media(max-width:520px){.fields{gap:16px 14px}.bar{grid-template-columns:1fr;gap:6px}.scale .opt{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main class="start" id="start">
-  <div><h1>Start with your tape measure</h1><p class="sub">Eight numbers build your body in 3D. Then change how you train and how much you eat, and watch it change. Your numbers are saved only in this browser and never sent anywhere.</p></div>
+<main class="start" id="start" hidden>
+  <div><h1>Use your own measurements</h1><p class="sub">Nine numbers and a tape measure build your body in 3D. Your numbers are saved only in this browser and never sent anywhere.</p></div>
   <form id="form" novalidate onsubmit="return false">
     <div class="seg" role="radiogroup" aria-label="Gender"><label><input type="radio" name="sex" value="male">Male</label><label><input type="radio" name="sex" value="female">Female</label></div>
     <p class="err" id="e-sex" style="color:#ff9b7a;font-size:14px;margin-top:-18px" hidden>Choose male or female.</p>
-    <div class="fields"><div class="f"><label for="i-height">Height</label><small id="s-height">Without shoes</small><div><input id="i-height" name="height" type="number" inputmode="decimal" step="any" data-min="130" data-max="220" aria-describedby="s-height e-height"><span>cm</span></div><p class="err" id="e-height"></p></div><div class="f"><label for="i-weight">Weight</label><small id="s-weight">In the morning</small><div><input id="i-weight" name="weight" type="number" inputmode="decimal" step="any" data-min="40" data-max="250" aria-describedby="s-weight e-weight"><span>kg</span></div><p class="err" id="e-weight"></p></div><div class="f"><label for="i-neck">Neck</label><small id="s-neck">Below the larynx</small><div><input id="i-neck" name="neck" type="number" inputmode="decimal" step="any" data-min="25" data-max="65" aria-describedby="s-neck e-neck"><span>cm</span></div><p class="err" id="e-neck"></p></div><div class="f"><label for="i-chest">Chest</label><small id="s-chest">Around the fullest part</small><div><input id="i-chest" name="chest" type="number" inputmode="decimal" step="any" data-min="65" data-max="190" aria-describedby="s-chest e-chest"><span>cm</span></div><p class="err" id="e-chest"></p></div><div class="f"><label for="i-arm">Upper arm</label><small id="s-arm">Around the thickest part</small><div><input id="i-arm" name="arm" type="number" inputmode="decimal" step="any" data-min="18" data-max="70" aria-describedby="s-arm e-arm"><span>cm</span></div><p class="err" id="e-arm"></p></div><div class="f"><label for="i-waist">Waist</label><small id="s-waist">At the navel, relaxed</small><div><input id="i-waist" name="waist" type="number" inputmode="decimal" step="any" data-min="50" data-max="220" aria-describedby="s-waist e-waist"><span>cm</span></div><p class="err" id="e-waist"></p></div><div class="f"><label for="i-hip">Hips</label><small id="s-hip">Around the widest part</small><div><input id="i-hip" name="hip" type="number" inputmode="decimal" step="any" data-min="65" data-max="220" aria-describedby="s-hip e-hip"><span>cm</span></div><p class="err" id="e-hip"></p></div><div class="f"><label for="i-thigh">Thigh</label><small id="s-thigh">Just below the glutes</small><div><input id="i-thigh" name="thigh" type="number" inputmode="decimal" step="any" data-min="35" data-max="120" aria-describedby="s-thigh e-thigh"><span>cm</span></div><p class="err" id="e-thigh"></p></div></div>
+    <div class="fields"><div class="f"><label for="i-age">Age</label><small id="s-age">18 or older</small><div><input id="i-age" name="age" type="number" inputmode="numeric" step="1" data-min="18" data-max="90" aria-describedby="s-age e-age"><span>years</span></div><p class="err" id="e-age"></p></div><div class="f"><label for="i-height">Height</label><small id="s-height">Without shoes</small><div><input id="i-height" name="height" type="number" inputmode="decimal" step="any" data-min="130" data-max="220" aria-describedby="s-height e-height"><span>cm</span></div><p class="err" id="e-height"></p></div><div class="f"><label for="i-weight">Weight</label><small id="s-weight">In the morning</small><div><input id="i-weight" name="weight" type="number" inputmode="decimal" step="any" data-min="40" data-max="250" aria-describedby="s-weight e-weight"><span>kg</span></div><p class="err" id="e-weight"></p></div><div class="f"><label for="i-neck">Neck</label><small id="s-neck">Below the larynx</small><div><input id="i-neck" name="neck" type="number" inputmode="decimal" step="any" data-min="25" data-max="65" aria-describedby="s-neck e-neck"><span>cm</span></div><p class="err" id="e-neck"></p></div><div class="f"><label for="i-chest">Chest</label><small id="s-chest">Around the fullest part</small><div><input id="i-chest" name="chest" type="number" inputmode="decimal" step="any" data-min="65" data-max="190" aria-describedby="s-chest e-chest"><span>cm</span></div><p class="err" id="e-chest"></p></div><div class="f"><label for="i-arm">Upper arm</label><small id="s-arm">Around the thickest part</small><div><input id="i-arm" name="arm" type="number" inputmode="decimal" step="any" data-min="18" data-max="70" aria-describedby="s-arm e-arm"><span>cm</span></div><p class="err" id="e-arm"></p></div><div class="f"><label for="i-waist">Waist</label><small id="s-waist">At the navel, relaxed</small><div><input id="i-waist" name="waist" type="number" inputmode="decimal" step="any" data-min="50" data-max="220" aria-describedby="s-waist e-waist"><span>cm</span></div><p class="err" id="e-waist"></p></div><div class="f"><label for="i-hip">Hips</label><small id="s-hip">Around the widest part</small><div><input id="i-hip" name="hip" type="number" inputmode="decimal" step="any" data-min="65" data-max="220" aria-describedby="s-hip e-hip"><span>cm</span></div><p class="err" id="e-hip"></p></div><div class="f"><label for="i-thigh">Thigh</label><small id="s-thigh">Just below the glutes</small><div><input id="i-thigh" name="thigh" type="number" inputmode="decimal" step="any" data-min="35" data-max="120" aria-describedby="s-thigh e-thigh"><span>cm</span></div><p class="err" id="e-thigh"></p></div></div>
     <p class="fine">For adults only. Not for use in pregnancy, or if you have or had an eating disorder. An illustration, not medical advice.</p>
-    <div class="go"><button class="cta">Build my body</button><button type="button" class="link" id="clear">Clear my numbers</button></div>
+    <div class="go"><button class="cta">Build my body</button><button type="button" class="link" id="back">Back</button><button type="button" class="link" id="clear">Clear my numbers</button></div>
   </form>
 </main>
-<div id="result" hidden>
+<div id="result">
 <main class="app">
-  <div class="stage"><canvas id="gl" tabindex="0" role="img" aria-label="3D model of your body. Drag or use the left and right arrow keys to turn it."></canvas></div>
+  <div class="stage"><canvas id="gl" tabindex="0" role="img" aria-label="3D model of the body. Drag or use the left and right arrow keys to turn it. Pinch, or press plus and minus, to zoom."></canvas></div>
+  <div class="parts" id="parts" role="group" aria-label="Look closer"></div>
   <div class="left">
     <div><h1 id="head"></h1><p class="sub" id="sub"></p></div>
     <div class="ctl split" id="splitBox"><header><b>Strength<span id="oS"></span></b><b>Running<span id="oR"></span></b></header><input type="range" id="split" min="0" max="100" step="1" aria-label="Share of workout time spent on strength training"></div>
     <div class="ctl"><header><label for="hours">Workouts per week</label><output id="oH"></output></header><input type="range" id="hours" min="0" max="14" step="0.5"></div>
-    <div class="ctl"><header><label for="deficit">Calorie deficit per day</label><output id="oD"></output></header><input type="range" id="deficit" min="0" max="1000" step="25"><p id="note"></p><p style="margin-top:8px">An estimate for an average adult. Changes can be off by about 25%.</p></div>
+    <div class="ctl"><header><label for="deficit">Calorie deficit per day</label><output id="oD"></output></header><input type="range" id="deficit" min="0" max="1000" step="25"><p id="note"></p><p style="margin-top:8px">An estimate for adults, not medical advice. Changes can be off by about 25%.</p></div>
   </div>
   <div class="right">
     <dl id="stats"></dl>
@@ -145,7 +150,7 @@ footer{height:96px}
     <p class="key" id="key">smaller <i></i> bigger</p>
   </div>
   <div class="time">
-    <button class="play" id="play" aria-label="Play 24 months"><svg viewBox="0 0 18 18"><path d="M4 2.2v13.6L15.5 9z"/></svg></button>
+    <button class="play" id="play" aria-label="Play 2 years"><svg viewBox="0 0 18 18"><path d="M4 2.2v13.6L15.5 9z"/></svg></button>
     <div><input type="range" id="month" min="0" max="24" step="0.1" aria-label="Months from now"><div class="scale" id="scale"></div></div>
   </div>
 </main>

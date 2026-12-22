@@ -23,7 +23,7 @@ function studio(canvas, keep) {
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 1, 300), spin = new T.Group(); sc.add(spin); sc.add(new T.HemisphereLight('#c3cbd8', '#201c19', .38));
   const L = (c, i, x, y, z) => { const d = new T.DirectionalLight(c, i); d.position.set(x, y, z); d.target.position.set(0, 9, 0); sc.add(d, d.target); return d; };
   const key = L('#fff1e0', 3.3, -15, 25, 13); L('#8ea6c8', .6, 15, 12, 9); const back = L('#ffffff', 2.4, 9, 20, -16);
-  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -11, right: 11, top: 13, bottom: -13, near: 5, far: 60 }); key.shadow.bias = -.0006; key.shadow.normalBias = .05; key.shadow.radius = 9; key.shadow.blurSamples = 14; key.shadow.intensity = .7;
+  key.castShadow = true; key.shadow.mapSize.set(keep ? 1024 : 2048, keep ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -11, right: 11, top: 13, bottom: -13, near: 5, far: 60 }); key.shadow.bias = -.0006; key.shadow.normalBias = .05; key.shadow.radius = keep ? 9 : 16; key.shadow.blurSamples = 16; key.shadow.intensity = .7;
   const floor = new T.Mesh(new T.CircleGeometry(40, 48), new T.ShadowMaterial({ opacity: .55 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; sc.add(floor);
   let body = null, shape = null;
   function use(s) {
