@@ -2,184 +2,135 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
 <title>Body futures</title>
-<meta name="description" content="See in 3D how strength training, running or no sport could change your body shape while you lose weight.">
+<meta name="description" content="See in 3D how strength training, running, no sport and what you eat could change your body shape.">
 <link rel="icon" href="/favicon.ico">
 <style>
 @font-face{font-family:Geist;font-weight:400;src:url(geist-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Geist;font-weight:500;src:url(geist-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Geist;font-weight:600;src:url(geist-latin-600-normal.woff2) format("woff2")}
-:root{color-scheme:dark;--bg:#08090b;--panel:#121417;--line:#24272c;--ink:#f4f5f6;--t2:#a7acb4;--t3:#858b94;--run:#e76624;--strength:#338ced;--none:#8b9098;--you:#f4f5f6}
+:root{color-scheme:dark;--bg:#08090b;--panel:#15181c;--line:#24272c;--ink:#f4f5f6;--t2:#a7acb4;--t3:#8b919a;--run:#e76624;--strength:#338ced;--bad:#ff9b7a}
 *{box-sizing:border-box;min-width:0}
-html{scrollbar-color:#33373d var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,Inter,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 Geist,Inter,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 ::selection{background:#fff;color:#000}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
-h1,h2,p{margin:0}
+h1,p{margin:0}[hidden]{display:none!important}
 
-[hidden]{display:none!important}
-/* start screen */
-.start{min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:40px 96px;align-items:center;max-width:1240px;margin:auto;padding:48px 36px}
-.start h1{font-size:clamp(40px,5vw,72px)}
-.start .sub{font-size:18px;max-width:36ch}
-form{display:grid;gap:26px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:16px;padding:4px}
-.seg label{position:relative;display:grid;place-items:center;min-height:48px;border-radius:12px;font-weight:500;color:var(--t2);cursor:pointer;transition:background .2s,color .2s}
-.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-.seg label:has(:checked){background:#f4f5f6;color:#0b0c0e}.seg label:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
-.f label{display:block;font-weight:500}.f small{display:block;font-size:14px;color:var(--t3);line-height:1.35}
-.f div{position:relative;margin-top:8px}
-.f input{width:100%;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 20px Geist,sans-serif;padding:0 46px 0 16px;transition:border-color .2s;appearance:textfield}
-.f input::-webkit-inner-spin-button{appearance:none}.f input:focus{outline:0;border-color:#fff}
-.f span{position:absolute;right:16px;top:0;line-height:52px;color:var(--t3);font-size:15px;pointer-events:none}
-.f .err{color:#ff9b7a;font-size:14px;margin-top:6px}.f:has(.err:not(:empty)) input{border-color:#ff9b7a}
-.fine{font-size:14px;color:var(--t2);max-width:60ch}
-.go{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
-.cta{min-height:52px;padding:0 28px;border-radius:26px;background:#f4f5f6;color:#0b0c0e;font-weight:600;transition:scale .12s}.cta:active{scale:.97}
-.link{min-height:44px;color:var(--t2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#4a4f57}.link:hover{color:#fff}
-/* first screen */
-.app{display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr) minmax(210px,240px);grid-template-rows:minmax(0,1fr) auto auto;height:100svh;min-height:760px;max-width:1560px;margin:auto;padding:28px 36px 22px;gap:0 28px}
-.stage{grid-area:1/1/4/4;position:relative;z-index:0;background:radial-gradient(closest-side,#262a31,transparent)}
-#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-4px}
-#gl:active{cursor:grabbing}
-@media(min-width:1081px){#gl.close{mask:linear-gradient(90deg,#0000 370px,#000 470px,#000 calc(100% - 370px),#0000 calc(100% - 270px)),linear-gradient(#0000,#000 90px,#000 calc(100% - 190px),#0000 calc(100% - 120px));mask-composite:intersect}}
-.left{grid-area:1/1;z-index:1;align-self:center;display:grid;gap:28px}
-.right{grid-area:1/3;z-index:1;align-self:center}
-.parts{grid-area:2/1/3/4;z-index:1;display:flex;justify-content:center;gap:6px;padding-bottom:14px;pointer-events:none}.parts .chip{pointer-events:auto}.parts #zo{margin-left:14px}.parts #zo,.parts #zi{font-size:18px;width:40px;padding:0}.chip:disabled{opacity:.4;cursor:default}
-.time{grid-area:3/1/4/4;z-index:1}
-h1{font-size:clamp(34px,3.3vw,50px);line-height:1.02;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
-.sub{color:var(--t2);margin-top:12px;font-size:15px;text-wrap:pretty}
-.ctl header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ctl label{font-weight:500}.ctl output{font-size:22px;font-weight:500;letter-spacing:-.02em}
-.ctl p{font-size:14px;color:var(--t3);line-height:1.4}
-.split header b{font-weight:500;display:grid;font-size:15px}.split header b span{font-size:26px;letter-spacing:-.02em}.split header b:last-child{text-align:right}
-.split.off{opacity:.4}
-input[type=range]{--c:#fff;--r:#2a2d32;--f:0%;appearance:none;width:100%;height:40px;background:none;margin:0;cursor:pointer;touch-action:pan-y}
-input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c) var(--f),var(--r) var(--f))}
+.app{position:fixed;inset:0 0 auto;height:var(--vh,100dvh);display:grid;grid-template:"head free body" auto "plan free body" auto "note free tog" 1fr "parts parts parts" auto "time time time" auto/330px minmax(0,1fr) 316px;gap:0 32px;padding:clamp(20px,5vh,64px) 40px 20px;max-width:1720px;margin:auto}
+.stage{position:fixed;inset:0;height:var(--vh,100dvh);background:radial-gradient(42% 52% at 50% 44%,#262a31,transparent)}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}#gl.on{cursor:grabbing}#gl.pan{cursor:move}
+.app{pointer-events:none}.app>*{position:relative}.app>div:not(.free){z-index:1;pointer-events:auto}.app>.head,.app>.note{pointer-events:none}
+.free{grid-area:free;pointer-events:none;margin-top:calc(-1*clamp(4px,3vh,44px))}
+.head{grid-area:head}.plan{grid-area:plan;display:grid;gap:clamp(8px,2.2vh,22px);margin-top:clamp(12px,3.4vh,34px)}.note{grid-area:note;margin-top:10px}.bodyp{grid-area:body;align-self:start}.tog{grid-area:tog}.parts{grid-area:parts}.time{grid-area:time}
+h1{font-size:clamp(34px,3.1vw,48px);line-height:1.03;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
+#sub{color:var(--t2);margin-top:12px;font-size:16px;line-height:1.45;text-wrap:pretty}
+.note p{font-size:14px;color:var(--t3);line-height:1.4}.note p+p{margin-top:6px}.warn{color:#ffb27a!important}
+#alert{display:none}
+/* sliders */
+.ctl header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ctl label{font-weight:500}.ctl output{font-size:20px;font-weight:500;letter-spacing:-.02em}.ctl output small{font-size:14px;color:var(--t2);font-weight:400;letter-spacing:0}
+.split header b{font-weight:500;display:flex;gap:8px;align-items:baseline}.split header span{font-size:20px;letter-spacing:-.02em}.split.off{opacity:.4}
+input[type=range]{--c:#fff;--r:#2a2d32;--a:0%;--b:0%;appearance:none;width:100%;height:38px;background:none;margin:0;cursor:pointer;touch-action:none;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--r) var(--a),var(--c) var(--a),var(--c) var(--b),var(--r) var(--b))}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--bg),0 4px 12px rgb(0 0 0/.6);transition:scale .15s}
 input[type=range]:active::-webkit-slider-thumb{scale:1.15}
-input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c) var(--f),var(--r) var(--f))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--r) var(--a),var(--c) var(--a),var(--c) var(--b),var(--r) var(--b))}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff}
 #split{--c:var(--strength);--r:var(--run)}
-.warn{color:#ffb27a!important}
+/* measurements */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:13px;padding:3px}
+.seg label{position:relative;display:grid;place-items:center;min-height:36px;border-radius:10px;font-weight:500;font-size:15px;color:var(--t2);transition:background .2s,color .2s}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.seg label:has(:checked){background:#f4f5f6;color:#0b0c0e}.seg label:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:0 10px;align-items:center;min-height:clamp(36px,5.1vh,46px)}
+.row.top{min-height:34px;color:var(--t3);font-size:14px}.row.top span+span{text-align:right}
+.row label,.row>b{font-weight:400;color:var(--t2);font-size:15px}
+.in{position:relative;display:block}
+.in input{width:100%;height:34px;border-radius:10px;border:1px solid #2b2f35;background:var(--panel);color:var(--ink);font:500 17px Geist,sans-serif;padding:0 34px 0 10px;text-align:right;appearance:textfield;font-variant-numeric:tabular-nums;transition:border-color .15s,background .15s}
+.in input::-webkit-inner-spin-button{appearance:none}.in input:hover{border-color:#4a4f57}.in input:focus{outline:0;border-color:#fff;background:#1d2126}.in input[aria-invalid=true]{border-color:var(--bad)}
+.in i,.fat i{font-style:normal;color:var(--t3);font-size:14px}.in i{position:absolute;right:10px;top:0;line-height:34px;pointer-events:none}
+.fat{text-align:right;font-weight:500;font-size:17px;padding-right:11px}
+.res{text-align:right;font-size:19px;font-weight:500;letter-spacing:-.02em;white-space:nowrap}.res small{font-size:14px;font-weight:400;color:var(--t3);letter-spacing:0;margin-left:6px}
+#err{color:var(--bad);font-size:14px;min-height:21px;margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:36px;padding:0 14px;border-radius:18px;background:#1b1e22;color:var(--t2);font-size:14px;font-weight:500;transition:background .2s,color .2s,scale .12s}
-.chip:hover{color:#fff}.chip:active{scale:.96}.chip[aria-pressed=true]{background:#f4f5f6;color:#0b0c0e}
-/* readouts */
-dl{margin:0;display:grid}
-dl div{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
-dt{color:var(--t2);font-size:15px}dd{margin:0;text-align:right;font-size:24px;font-weight:500;letter-spacing:-.02em}dd small{font-size:14px;color:var(--t3);letter-spacing:0;font-weight:400}
-dl p{grid-column:1/3;font-size:14px;color:var(--t3);text-align:right}
-.right .chips{margin-top:16px;justify-content:flex-end}
-.key{font-size:14px;color:var(--t2);margin-top:12px;display:flex;gap:8px;align-items:center;justify-content:flex-end;opacity:0;transition:opacity .25s}.key.on{opacity:1}
-.key i{width:64px;height:6px;border-radius:3px;background:linear-gradient(90deg,#23c9b0,#8d9096,#ff8a3c)}
+.chip:hover{color:#fff}.chip:active{scale:.96}.chip[aria-pressed=true]{background:#f4f5f6;color:#0b0c0e}.chip:disabled{opacity:.4}
+.tog{align-self:start}.key{font-size:14px;color:var(--t2);margin-top:8px;display:flex;gap:8px;align-items:center;visibility:hidden}.key.on{visibility:visible}.key i{width:64px;height:6px;border-radius:3px;background:linear-gradient(90deg,#23c9b0,#8d9096,#ff8a3c)}
+/* view controls */
+.parts{justify-self:center;display:flex;gap:6px;padding:10px 0 12px}
+.nav{position:absolute;right:0;top:0;display:grid;justify-items:center;gap:8px;pointer-events:auto}
+#axes{width:96px;height:96px;display:block;touch-action:none;cursor:grab;border-radius:50%;transition:background .2s}#axes:hover,#axes.on{background:#ffffff14}
+#axes text{font:600 11px Geist,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#0b0c0e;pointer-events:none}#axes g{cursor:pointer}
+#hand{width:36px;height:36px;border-radius:50%;background:#1b1e22;display:grid;place-items:center;touch-action:none;cursor:move}#hand:hover{background:#2a2e34}#hand svg{width:18px;height:18px;fill:none;stroke:#d5d8dc;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#hint{position:absolute;right:0;top:152px;text-align:right;font-size:14px;line-height:1.5;color:var(--t2);transition:opacity .4s}#hint.off{opacity:0}
+#hint .touch{display:none}
 /* time */
 .time{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:center}
-.play{width:48px;height:48px;border-radius:50%;background:#f4f5f6;color:#0b0c0e;display:grid;place-items:center;transition:scale .12s}.play:active{scale:.94}
-.play svg{width:18px;height:18px;fill:currentColor}
-.scale{position:relative;height:24px;margin:0 10px;font-size:14px;color:var(--t3)}
+.play{width:48px;height:48px;border-radius:50%;background:#f4f5f6;color:#0b0c0e;display:grid;place-items:center;transition:scale .12s}.play:active{scale:.94}.play svg{width:18px;height:18px;fill:currentColor}
+.scale{position:relative;height:22px;margin:0 10px;font-size:14px;color:var(--t3);line-height:22px}
 .scale button{position:absolute;translate:-50%;white-space:nowrap}.scale button:first-child{translate:0}.scale button:last-child{translate:-100%}.scale button:hover{color:#fff}
-/* below */
-section{max-width:1488px;margin:0 auto;padding:96px 36px 0}
-h2{font-size:clamp(28px,2.6vw,40px);line-height:1.08;letter-spacing:-.03em;font-weight:600;text-wrap:balance}
-section>p{color:var(--t2);margin-top:10px;max-width:66ch}
-.line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:20px}
-.line button{text-align:left;border-radius:22px;padding:0 18px 20px;transition:background .25s}
-.line button:hover{background:#101215}.line button[aria-pressed=true]{background:#17191d}
-.line canvas{width:100%;aspect-ratio:1/1.5;display:block}
-.line b{display:flex;gap:8px;align-items:center;font-weight:600;font-size:18px}.line b i{width:10px;height:10px;border-radius:50%;background:var(--c)}
-.line span{display:block;font-size:15px;color:var(--t2)}
-.bars{display:grid;gap:18px;margin-top:28px;max-width:1100px}
-.bar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
-.bar>span{font-weight:500}.bar div{display:flex;gap:2px;height:44px;border-radius:0 6px 6px 0}
-.bar i{font-style:normal;display:flex;align-items:center;padding-left:12px;font-size:15px;font-weight:500;white-space:nowrap;transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.bar .fat{background:#3f454e;color:#fff}.bar .mus{background:#f0b64a;border-radius:0 6px 6px 0}.bar em{font-style:normal;align-self:center;padding-left:10px;font-size:15px;color:#f0b64a;white-space:nowrap}
-.lg{display:flex;gap:22px;margin-top:18px;font-size:15px;color:var(--t2)}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;margin-top:28px}
-.three h3{font-size:22px;letter-spacing:-.02em;font-weight:600;margin:0 0 10px;display:flex;gap:10px;align-items:center}.three h3 i{width:11px;height:11px;border-radius:50%;background:var(--c)}
-.three p{color:var(--t2);max-width:48ch}.three p+p{margin-top:12px}.three strong{color:var(--ink);font-weight:500}
-.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 56px;margin-top:26px;color:var(--t2)}
-.how h3{font-size:18px;color:var(--ink);font-weight:600;margin:0 0 6px}.how p{max-width:62ch}
-.how ul{padding:0;margin:0;list-style:none;display:grid;gap:10px;font-size:15px}.how a{color:#9cc6f7;text-underline-offset:3px}
-.how table{width:100%;border-collapse:collapse;font-size:15px}.how th{text-align:left;font-weight:500;color:var(--t3)}.how td,.how th{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}.how td+td{color:var(--ink)}
-footer{height:96px}
+.tabs{display:none}
+@media(pointer:coarse){#hint .touch{display:inline}#hint .mouse{display:none}#hand{display:none}}
+
+/* laptop heights */
+@media(min-width:1081px) and (max-height:760px){.app{padding-top:16px;padding-bottom:10px}.row{min-height:33px}.in input{height:29px}.in i{line-height:29px}h1{font-size:34px}.parts{padding:4px 0}.tog .chip{min-height:30px}.ctl input{height:32px}.key{margin-top:4px}}
+/* phone and tablet: the result on top, the body in the middle, one drawer, the timeline and three tabs at the thumb */
 @media(max-width:1080px){
- .start{grid-template-columns:minmax(0,1fr);max-width:640px;padding:40px 20px;align-content:center}
- .app{display:block;height:auto;min-height:0;padding:0 20px}
- .stage{position:sticky;top:0;height:54svh;z-index:2;background:radial-gradient(60% 60% at 50% 48%,#262a31,transparent),linear-gradient(var(--bg) 94%,transparent);margin:0 -20px}
- .right{position:relative;margin-top:28px}
- .parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 0 8px}.parts .chip,.parts #zo,.parts #zi{width:auto;margin:0;padding:0 4px;min-height:40px}
- dl{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));column-gap:24px}
- .right .chips,.key{justify-content:flex-start}
- .left{padding-top:12px}.time{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:10px 0 12px;margin-top:20px}
- section{padding:72px 20px 0}
- .line{grid-template-columns:repeat(4,190px);overflow-x:auto;margin-inline:-20px;padding-inline:20px}
- .three,.how{grid-template-columns:minmax(0,1fr)}
+ .app{grid-template:"head" auto "free" minmax(0,1fr) "drawer" auto "time" auto "tabs" auto/minmax(0,1fr);gap:0;padding:max(12px,env(safe-area-inset-top)) 18px max(8px,env(safe-area-inset-bottom));max-width:760px}
+ h1{font-size:clamp(24px,7.4vw,38px);text-wrap:nowrap}#sub{margin-top:5px;font-size:15px;line-height:1.35;min-height:2.7em}#sub .more{display:none}
+ #alert{display:block;font-size:14px;line-height:1.35;margin-top:4px}#alert:empty{display:none}#note.warn{display:none}
+ .free{margin:0}.nav{top:4px;right:-6px}#axes{width:84px;height:84px}
+ .drawer{grid-area:drawer;display:none}
+ .app[data-tab=plan] .plan{display:grid}.app[data-tab=plan] .note,.app[data-tab=body] .bodyp,.app[data-tab=view] .tog{display:block}.app[data-tab=view] .parts{display:grid}
+ .plan{gap:2px;margin:0;padding-top:8px;padding-bottom:62px}.note{align-self:end;margin:0;padding-bottom:4px}.note p{font-size:14px;line-height:1.3}.note p+p{margin:0}.ctl output,.split header span{font-size:18px}input[type=range]{height:36px}
+ .bodyp{padding:8px 0 2px}.bodyp form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}.row.top{display:none}.seg{grid-column:1/3}.seg label{min-height:42px}
+ .row{display:grid;grid-template-columns:1fr auto;gap:2px 4px;min-height:0;align-content:end}.row label,.row>b{font-size:14px;line-height:1.3;white-space:nowrap}
+ .res{font-size:14px;line-height:1.3;color:var(--t2);letter-spacing:0}.res:not(:empty)::before{content:"→ ";color:var(--t3)}.res small{display:none}
+ .in,.fat{grid-column:1/3;grid-row:2}.in input{height:40px;font-size:17px;padding-right:32px}.in i{line-height:40px}.fat{line-height:24px;text-align:left;padding:0}
+ #f-bodyFat{order:-1}.seg{order:-2}#err{margin:2px 0 0;min-height:0}#err:empty{display:none}
+ .parts{grid-template-columns:repeat(5,minmax(0,1fr));justify-self:stretch;padding:8px 0 52px}.parts .chip{min-height:40px;padding:0 4px;border-radius:14px}
+ .tog{align-self:end;padding-bottom:6px}.tog .chips{display:grid;grid-template-columns:repeat(3,auto);gap:6px}.tog .chip{min-height:38px;padding:0 6px;border-radius:14px}.key{display:none}
+ .time{padding-top:6px;gap:12px}.scale{height:20px;line-height:18px}.time input{height:34px}
+ .tabs{grid-area:tabs;display:grid;grid-template-columns:1fr 1.35fr 1.1fr;gap:6px;margin-top:6px}
+ .tabs button{min-height:46px;border-radius:15px;background:var(--panel);color:var(--t2);font-weight:500;font-size:15px}.tabs button[aria-expanded=true]{background:#f4f5f6;color:#0b0c0e}
+ #hint{right:auto;left:0;top:8px;text-align:left}#axes{background:#08090b73}
 }
-@media(min-width:1081px) and (max-height:880px){dl div{padding:4px 0}dd{font-size:20px;line-height:1.25}dl p{line-height:1.3}.right .chips{margin-top:10px;gap:6px}.right .chip{min-height:32px}.key{margin-top:4px}.left{gap:16px}.app{padding-top:16px;padding-bottom:12px}}
-@media(max-width:520px){.fields{gap:16px 14px}.bar{grid-template-columns:1fr;gap:6px}.scale .opt{display:none}}
+@media(max-width:400px){.scale .opt{display:none}}
+/* typing on a phone: the keyboard takes half the screen, so only the result and the numbers stay */
+@media(max-width:1080px){.app.kb .time,.app.kb .tabs,.app.kb .nav,.app.kb #hint{display:none}.app.kb #sub{min-height:0}}
+/* phone on its side */
+@media(max-width:1080px) and (orientation:landscape) and (max-height:560px){
+ .app{grid-template:"head free" auto "drawer free" minmax(0,1fr) "time free" auto "tabs free" auto/minmax(300px,48%) minmax(0,1fr);gap:0 16px;max-width:none}
+ h1{font-size:24px}#sub{min-height:0;font-size:14px}.bodyp,.plan,.parts{overflow:auto;align-content:start}.note,.scale .opt{display:none!important}.plan{padding-bottom:0}.bodyp,.plan,.parts{touch-action:pan-y;scrollbar-width:none}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main class="start" id="start" hidden>
-  <div><h1>Use your own measurements</h1><p class="sub">Nine numbers and a tape measure build your body in 3D. Your numbers are saved only in this browser and never sent anywhere.</p></div>
-  <form id="form" novalidate onsubmit="return false">
-    <div class="seg" role="radiogroup" aria-label="Gender"><label><input type="radio" name="sex" value="male">Male</label><label><input type="radio" name="sex" value="female">Female</label></div>
-    <p class="err" id="e-sex" style="color:#ff9b7a;font-size:14px;margin-top:-18px" hidden>Choose male or female.</p>
-    <div class="fields"><div class="f"><label for="i-age">Age</label><small id="s-age">18 or older</small><div><input id="i-age" name="age" type="number" inputmode="numeric" step="1" data-min="18" data-max="90" aria-describedby="s-age e-age"><span>years</span></div><p class="err" id="e-age"></p></div><div class="f"><label for="i-height">Height</label><small id="s-height">Without shoes</small><div><input id="i-height" name="height" type="number" inputmode="decimal" step="any" data-min="130" data-max="220" aria-describedby="s-height e-height"><span>cm</span></div><p class="err" id="e-height"></p></div><div class="f"><label for="i-weight">Weight</label><small id="s-weight">In the morning</small><div><input id="i-weight" name="weight" type="number" inputmode="decimal" step="any" data-min="40" data-max="250" aria-describedby="s-weight e-weight"><span>kg</span></div><p class="err" id="e-weight"></p></div><div class="f"><label for="i-neck">Neck</label><small id="s-neck">Below the larynx</small><div><input id="i-neck" name="neck" type="number" inputmode="decimal" step="any" data-min="25" data-max="65" aria-describedby="s-neck e-neck"><span>cm</span></div><p class="err" id="e-neck"></p></div><div class="f"><label for="i-chest">Chest</label><small id="s-chest">Around the fullest part</small><div><input id="i-chest" name="chest" type="number" inputmode="decimal" step="any" data-min="65" data-max="190" aria-describedby="s-chest e-chest"><span>cm</span></div><p class="err" id="e-chest"></p></div><div class="f"><label for="i-arm">Upper arm</label><small id="s-arm">Around the thickest part</small><div><input id="i-arm" name="arm" type="number" inputmode="decimal" step="any" data-min="18" data-max="70" aria-describedby="s-arm e-arm"><span>cm</span></div><p class="err" id="e-arm"></p></div><div class="f"><label for="i-waist">Waist</label><small id="s-waist">At the navel, relaxed</small><div><input id="i-waist" name="waist" type="number" inputmode="decimal" step="any" data-min="50" data-max="220" aria-describedby="s-waist e-waist"><span>cm</span></div><p class="err" id="e-waist"></p></div><div class="f"><label for="i-hip">Hips</label><small id="s-hip">Around the widest part</small><div><input id="i-hip" name="hip" type="number" inputmode="decimal" step="any" data-min="65" data-max="220" aria-describedby="s-hip e-hip"><span>cm</span></div><p class="err" id="e-hip"></p></div><div class="f"><label for="i-thigh">Thigh</label><small id="s-thigh">Just below the glutes</small><div><input id="i-thigh" name="thigh" type="number" inputmode="decimal" step="any" data-min="35" data-max="120" aria-describedby="s-thigh e-thigh"><span>cm</span></div><p class="err" id="e-thigh"></p></div></div>
-    <p class="fine">For adults only. Not for use in pregnancy, or if you have or had an eating disorder. An illustration, not medical advice.</p>
-    <div class="go"><button class="cta">Build my body</button><button type="button" class="link" id="back">Back</button><button type="button" class="link" id="clear">Clear my numbers</button></div>
-  </form>
-</main>
-<div id="result">
-<main class="app">
-  <div class="stage"><canvas id="gl" tabindex="0" role="img" aria-label="3D model of the body. Drag or use the left and right arrow keys to turn it. Pinch, or press plus and minus, to zoom."></canvas></div>
-  <div class="parts" id="parts" role="group" aria-label="Look closer"></div>
-  <div class="left">
-    <div><h1 id="head"></h1><p class="sub" id="sub"></p></div>
-    <div class="ctl split" id="splitBox"><header><b>Strength<span id="oS"></span></b><b>Running<span id="oR"></span></b></header><input type="range" id="split" min="0" max="100" step="1" aria-label="Share of workout time spent on strength training"></div>
+<div class="stage" id="stage"><canvas id="gl" tabindex="0" role="img" aria-label="3D model of the body. Drag or use the arrow keys to turn it, Shift and the arrow keys to move it, plus and minus to zoom, Escape to reset."></canvas></div>
+<main class="app" id="app" data-tab="">
+  <div class="head" aria-live="off"><h1 id="head"></h1><p id="sub"></p><p class="warn" id="alert"></p></div>
+  <div class="free" id="free">
+    <div class="nav"><svg id="axes" viewBox="-48 -48 96 96" aria-hidden="true"></svg><button id="hand" aria-label="Drag to move the body"><svg viewBox="0 0 18 18"><path d="M9 1.5v15M1.5 9h15M6.8 3.7 9 1.5l2.2 2.2M6.8 14.3 9 16.5l2.2-2.2M3.7 6.8 1.5 9l2.2 2.2M14.3 6.8 16.5 9l-2.2 2.2"/></svg></button></div>
+    <p id="hint"><span class="mouse">Drag to turn<br>Right-drag to move<br>Scroll to zoom</span><span class="touch">Drag to turn<br>Two fingers move<br>Pinch to zoom</span></p>
+  </div>
+  <div class="plan drawer" id="p-plan">
+    <div class="ctl split" id="splitBox"><header><b>Strength <span id="oS"></span></b><b><span id="oR"></span> Running</b></header><input type="range" id="split" min="0" max="100" step="1" aria-label="Share of workout time spent on strength training"></div>
     <div class="ctl"><header><label for="hours">Workouts per week</label><output id="oH"></output></header><input type="range" id="hours" min="0" max="14" step="0.5"></div>
-    <div class="ctl"><header><label for="deficit">Calorie deficit per day</label><output id="oD"></output></header><input type="range" id="deficit" min="0" max="1000" step="25"><p id="note"></p><p style="margin-top:8px">An estimate for adults, not medical advice. Changes can be off by about 25%.</p></div>
+    <div class="ctl"><header><label for="kcal">Calories per day</label><output id="oD"></output></header><input type="range" id="kcal" min="-1000" max="2000" step="50"></div>
   </div>
-  <div class="right">
-    <dl id="stats"></dl>
-    <div class="chips"><button class="chip" id="ghostB" aria-pressed="true">Starting outline</button><button class="chip" id="heatB" aria-pressed="false">Show changes</button><button class="chip" id="edit">Edit measurements</button></div>
-    <p class="key" id="key">smaller <i></i> bigger</p>
-  </div>
+  <div class="note drawer"><p id="note"></p><p>For adults. An estimate, not medical advice. Changes can be off by about 25%.</p></div>
+  <div class="bodyp drawer" id="p-body"><form id="form" novalidate onsubmit="return false"></form><p id="err" role="status"></p></div>
+  <div class="tog drawer"><div class="chips"><button class="chip" id="ghostB" aria-pressed="true">Starting outline</button><button class="chip" id="heatB" aria-pressed="false">Show changes</button><button class="chip" id="reset">Reset numbers</button></div><p class="key" id="key">smaller <i></i> bigger</p></div>
+  <div class="parts drawer" id="parts" role="group" aria-label="Look closer"></div>
   <div class="time">
     <button class="play" id="play" aria-label="Play 2 years"><svg viewBox="0 0 18 18"><path d="M4 2.2v13.6L15.5 9z"/></svg></button>
     <div><input type="range" id="month" min="0" max="24" step="0.1" aria-label="Months from now"><div class="scale" id="scale"></div></div>
   </div>
+  <div class="tabs" id="tabs"><button data-t="plan" aria-expanded="false">Plan</button><button data-t="body" aria-expanded="false">Measurements</button><button data-t="view" aria-expanded="false">Look closer</button></div>
 </main>
-<section><h2>Same deficit, different body</h2><p id="lineP"></p><div class="chips" style="margin-top:18px;align-items:center"><button class="chip" id="diffB" aria-pressed="true">Colour the difference</button><span class="sub" style="margin:0" id="diffK">Orange is bigger than with no sport.</span></div><div class="line" id="line"></div></section>
-<section><h2>What the lost weight is made of</h2><p id="barP"></p><div class="lg"><span><i style="background:#3f454e"></i>Fat</span><span><i style="background:#f0b64a"></i>Muscle and other lean mass</span></div><div class="bars" id="bars"></div></section>
-<section><h2>What the research says about shape</h2><div class="three">
-<div><h3 style="--c:var(--none)"><i></i>No sport</h3><p>The waist shrinks most, about 0.9 cm per kg lost. Hips lose about 0.6 to 0.7 and thighs about 0.35.</p><p><strong>About a quarter of the lost weight is not fat.</strong> In one small trial, most of the limb muscle lost came from the legs. The result is a smaller version of the same shape, but softer.</p></div>
-<div><h3 style="--c:var(--run)"><i></i>Cardio</h3><p>It burns the most energy per hour. Compared with no training, it took about 2.3 cm off the waist in trials of 6 months or longer. For strength the figure was 1.1 cm, too uncertain to count as an effect.</p><p><strong>It protects muscle little or not at all.</strong> About 20 to 30% of the lost weight is lean. Arms, chest and shoulders shrink much as they do with diet alone.</p></div>
-<div><h3 style="--c:var(--strength)"><i></i>Strength</h3><p>The scale moves about the same as with diet alone, but more of the loss is fat: about 10 to 20% is lean.</p><p><strong>Shoulders, arms, glutes and thighs stay fuller around a similar waist.</strong> At a deficit of about 500 kcal a day, the average person stops gaining muscle. Above that, some is lost even with strength training.</p></div></div>
-<p style="margin-top:28px">In one study of 33 men who lost the same weight, cardio and strength took fat from the same places. Both took slightly more from the belly than from the hips and thighs, which diet alone did not clearly do. Most of the visible difference comes from the muscle that stays.</p></section>
-<section><h2>What this is based on</h2><div class="how">
-<div><h3>Checked against real trials</h3><table><thead><tr><th>Trial, change in lean mass</th><th>Real</th><th>This model</th></tr></thead><tbody id="bench"></tbody></table></div>
-<div><h3>Where it is weakest</h3><p>The model is kinder to strength training than the trials: over 18 months it shows a small gain in lean mass, while the real group lost 0.8 kg. It also shows less lean loss than all three 6-month groups. The two trials in the table were in older adults with obesity. The effect of extra weekly hours, and everything after month 18, is an estimate. Treat each centimetre as roughly plus or minus 25% of the change shown.</p></div>
-<div><h3>How the deficit works here</h3><p>The deficit is the gap between what you burn and what you eat, with workouts counted. It stays constant, so food goes down as you get lighter. It fades out near 12% body fat for men, 22% for women, or a BMI of 18.5. In real life most people drift off a diet after 6 to 8 months.</p></div>
-<div><h3>Assumptions</h3><p>Body fat comes from the US Navy tape formula, which can be about 4 points off. Age is taken as <span id="age"></span> and stays the same. Protein intake is assumed to be adequate. The lean share of lost weight is set at 25% without training, 20% with cardio and 10% with strength, and rises when the deficit is above 500 kcal a day. The face, hands and calves are generic. This is an illustration, not medical advice.</p></div>
-<div><h3>Sources</h3><ul>
-<li><a href="https://pubmed.ncbi.nlm.nih.gov/29086504/">Diet, diet with cardio, diet with strength</a>, 249 adults, 18 months, 2017</li>
-<li><a href="https://pubmed.ncbi.nlm.nih.gov/28514618/">Cardio, strength or both while dieting</a>, 160 adults, 2017</li>
-<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12406911/">Strength training during a diet</a>, 25 studies, 2025</li>
-<li><a href="https://pubmed.ncbi.nlm.nih.gov/34623696/">Calorie deficit and muscle gain</a>, meta-analysis, 2022</li>
-<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8244024/">Training types and waist in obesity</a>, 32 trials, 2021</li></ul></div>
-<div><h3>More sources</h3><ul>
-<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6282840">Waist, hip and thigh loss in men and women</a>, 2,020 adults, 2018</li>
-<li><a href="https://pubmed.ncbi.nlm.nih.gov/9018491/">Where fat leaves from, by training type</a>, 33 men, 1996</li>
-<li><a href="https://pubmed.ncbi.nlm.nih.gov/18580399/">Leg and arm muscle while dieting</a>, 30 adults, 2008</li>
-<li><a href="https://peerj.com/articles/19042">Muscle growth in women and men</a>, 29 studies, 2025</li>
-<li>3D body: MakeHuman (CC0). 3D library: three.js (MIT). Font: Geist (OFL). <a href="LICENSES.txt">Licences</a></li></ul></div></div></section>
-<footer></footer>
-</div>
 <script src="model.js"></script><script src="body-mesh.js"></script><script src="body.js"></script><script src="three.js"></script><script src="sculpt.js"></script>
 <script src="app.js"></script>
 </body>
