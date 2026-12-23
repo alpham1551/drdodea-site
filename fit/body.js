@@ -33,11 +33,40 @@ function make(sex) {
   const S = subdivide(n, view(Uint8Array, m.fc), view(Uint16Array, m.fi)), lb = view(Float32Array, m.lb), LM = {}; for (const k in m.lm) LM[k] = view(Float32Array, m.lm[k]);
   const loops = KEYS.map(k => m.loops[k]), tmp = new Float64Array(lb.length), cage = new Float32Array(n * 3);
   const near0 = new Uint32Array(n + 1), near = []; S.near.forEach((a, i) => { near.push(...a); near0[i + 1] = near.length; }); const NEAR = Uint16Array.from(near);
+  // The tape shapes above only move a narrow ring. These widen the whole part with it: chest up to the shoulders, waist, seat, whole leg, whole arm.
+  {
+    const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, cloth = view(Float32Array, m.cloth), up = y => (y - m.y[0]) / tall;
+    const at = {}; KEYS.forEach((k, j) => { const L = [...new Set(loops[j])], c = [0, 0, 0]; for (const i of L) for (let q = 0; q < 3; q++) c[q] += lb[i * 3 + q] / L.length; at[k] = { x: Math.abs(c[0]), z: c[2], u: up(c[1]) }; });
+    const path = (pts, u, f) => { if (u <= pts[0].u) return pts[0][f]; for (let i = 1; i < pts.length; i++) if (u <= pts[i].u) return pts[i - 1][f] + (pts[i][f] - pts[i - 1][f]) * (u - pts[i - 1].u) / (pts[i].u - pts[i - 1].u); return pts.at(-1)[f]; };
+    const trunk = [at.hip, at.waist, at.chest, at.neck], leg = [at.calf, at.thigh], bins = Array.from({ length: 24 }, (_, i) => ({ u: .4 + i * .02, x: 0, z: 0, n: 0 }));
+    const armOf = i => cloth[i] > 13.9 && up(POS[i * 3 + 1]) > .78 ? 0 : clamp((cloth[i] - POS[i * 3 + 1]) / 8, 0, 1); // cloth holds height + 8 on the arms
+    for (let i = 0; i < n; i++) if (armOf(i) > .9) { const b = bins[Math.round((up(POS[i * 3 + 1]) - .4) / .02)]; if (b) { b.x += Math.abs(POS[i * 3]); b.z += POS[i * 3 + 2]; b.n++; } }
+    const limb = bins.filter(b => b.n > 5).map(b => ({ u: b.u, x: b.x / b.n, z: b.z / b.n })), { hip, waist, chest, neck, thigh, calf, arm } = at, side = tall * .1;
+    const SIZE = {
+      chest: u => .12 * ss(waist.u - .01, chest.u - .02, u) * (1 - ss(chest.u + .08, neck.u - .01, u)),
+      waist: u => .12 * ss(hip.u - .01, waist.u - .02, u) * (1 - ss(waist.u + .03, chest.u + .02, u)),
+      hip: u => .09 * ss(thigh.u - .06, hip.u - .02, u) * (1 - ss(hip.u + .02, waist.u + .01, u)),
+      thigh: u => .13 * (1 - ss(thigh.u + .01, hip.u + .03, u)) * (.25 + .75 * ss(calf.u + .04, thigh.u - .03, u)) * ss(.04, calf.u - .03, u),
+      arm: u => .15 * (1 - .3 * ss(arm.u + .03, arm.u + .1, u)) * (.75 + .25 * ss(arm.u - .13, arm.u - .04, u)) * ss(arm.u - .23, arm.u - .16, u) };
+    const push = (k, x, y, z, a, o, j) => {
+      const u = up(y), g = x < 0 ? -1 : 1, near = 1 - ss(.005, .05, Math.abs(x) / tall), s = SIZE[k](u) * (k === 'hip' || k === 'thigh' ? 1 - near * (1 - ss(hip.u, hip.u + .04, u)) : 1); // the inside of the crotch and thighs stays put, or the legs would cross
+      if (k === 'arm') { o[j] = a * s * (x - g * path(limb, u, 'x')); o[j + 1] = 0; o[j + 2] = a * s * (z - path(limb, u, 'z')); return; }
+      const l = 1 - ss(thigh.u, hip.u, u), lx = g * path(leg, u, 'x'), rx = x - lx, move = k === 'chest' ? SIZE.chest(chest.u + .04) : k === 'waist' ? SIZE.waist(waist.u) * .4 : 0;
+      o[j] = (1 - a) * s * ((1 - l) * x + l * rx * (rx * g < 0 ? .5 : 1)) + a * g * side * move; o[j + 1] = 0; o[j + 2] = (1 - a) * s * (z - (1 - l) * path(trunk, u, 'z') - l * path(leg, u, 'z'));
+    };
+    for (const k in SIZE) {
+      const i = Uint16Array.from({ length: n }, (_, v) => v), d = new Float32Array(n * 3), L = new Float32Array(lb.length), inArm = new Set(loops[KEYS.indexOf('arm')]);
+      for (let v = 0; v < n; v++) push(k, POS[v * 3], POS[v * 3 + 1], POS[v * 3 + 2], armOf(v), d, v * 3);
+      for (let v = 0; v < lb.length / 3; v++) push(k, lb[v * 3], lb[v * 3 + 1], lb[v * 3 + 2], inArm.has(v) ? 1 : 0, L, v * 3);
+      for (let v = 0; v < d.length; v++) d[v] /= meta.q; M['whole-' + k] = { i, d }; LM['whole-' + k] = L;
+    }
+  }
   // p = [weight, muscle, waist, hip, chest, thigh, arm, neck, calf]
   function weights(p, x) {
     const o = {}, a = tri(clamp(p[1], 0, 1)), b = tri(clamp(p[0], 0, 1)), pair = (k, v) => { if (v) o[k + (v > 0 ? '-incr' : '-decr')] = Math.abs(v); };
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if ((i !== 1 || j !== 1) && a[i] * b[j]) o[NAME[i] + '-' + NAME[j]] = a[i] * b[j];
-    pair('waist-circ', p[2]); pair('hips-circ', p[3]); pair('bust-circ', p[4]); pair('underbust-circ', p[4] * (fem ? .4 : .7) + p[2] * .3); pair('thigh-circ', p[5]); pair('upperarm-circ', p[6]); pair('neck-circ', p[7]); pair('calf-circ', p[8]);
+    const R = .4; pair('waist-circ', p[2] * R); pair('hips-circ', p[3] * R); pair('bust-circ', p[4] * R); pair('underbust-circ', (p[4] * (fem ? .4 : .7) + p[2] * .3) * R); pair('thigh-circ', p[5] * R); pair('upperarm-circ', p[6] * R);
+    o['whole-waist'] = p[2]; o['whole-hip'] = p[3]; o['whole-chest'] = p[4]; o['whole-thigh'] = p[5]; o['whole-arm'] = p[6]; pair('neck-circ', p[7]); pair('calf-circ', p[8]);
     if (x.belly) o['belly-incr'] = x.belly; pair('tone', x.tone); pair('shoulder-dist', x.broad); if (x.define) o.define = x.define; return o;
   }
   function measure(w, cm) {
@@ -56,7 +85,8 @@ function make(sex) {
       g = measure(weights(p, x), cm); const J = [];
       for (let j = 0; j < N; j++) { const q = [...p], h = q[j] > .97 && j < 2 ? -.02 : .02; q[j] += h; J.push(measure(weights(q, x), cm).map((v, i) => (v - g[i]) / h / want[i])); }
       const A = [], b = []; for (let a = 0; a < N; a++) { A.push([]); for (let c = 0; c < N; c++) A[a].push(J[a].reduce((t, v, i) => t + v * J[c][i], 0) + (a === c ? LAM[a] : 0)); b.push(J[a].reduce((t, v, i) => t + v * (want[i] - g[i]) / want[i], 0) + LAM[a] * (prior[a] - p[a])); }
-      const d = solveLinear(A, b); for (let j = 0; j < N; j++) p[j] = clamp(p[j] + clamp(d[j], -.6, .6), j < 2 ? 0 : -2, j < 2 ? 1 : 2);
+      for (let j = 0; j < 2; j++) if ((p[j] >= 1 && b[j] > 0) || (p[j] <= 0 && b[j] < 0)) { for (let c = 0; c < N; c++) A[j][c] = A[c][j] = 0; A[j][j] = 1; b[j] = 0; } // at its limit: the others take over
+      const d = solveLinear(A, b); for (let j = 0; j < N; j++) p[j] = clamp(p[j] + clamp(d[j], -.6, .6), j < 2 ? 0 : -3.5, j < 2 ? 1 : 3.5);
     }
     return { p, w: weights(p, x), want, cm };
   }

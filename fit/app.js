@@ -14,12 +14,16 @@ form.innerHTML = '<div class="seg" role="radiogroup" aria-label="Gender"><label>
   + Object.entries(FIELDS).map(([k, [n, u]]) => row(k, `<label for="i-${k}">${n}</label>`, `<span class="in"><input id="i-${k}" name="${k}" type="number" inputmode="decimal" enterkeyhint="done" step="any" autocomplete="off"><i>${u}</i></span>`)).join('') + row('bodyFat', '<b>Body fat</b>', '<span class="fat"><span id="fat0"></span> <i>%</i></span>');
 const put = () => { for (const k in FIELDS) { form[k].value = B[k]; form[k].removeAttribute('aria-invalid'); } form.sex.value = B.sex; $('err').textContent = ''; };
 const wrong = (k, v) => { const [n, u, lo, hi] = FIELDS[k]; return !(v >= lo && v <= hi) ? `${n} can be ${lo} to ${hi}${u && ' ' + u}.` : k === 'waist' && v - B.neck < 15 || k === 'neck' && B.waist - v < 15 ? 'The waist must be at least 15 cm more than the neck.' : ''; };
-form.oninput = e => { const k = e.target.name, v = k === 'sex' ? form.sex.value : parseFloat(e.target.value); $('err').textContent = ''; if (k !== 'sex') { const bad = !!wrong(k, v); e.target.setAttribute('aria-invalid', bad); if (bad) return; } change({ ...B, [k]: v }); };
-form.addEventListener('focusout', e => { const k = e.target.name, m = FIELDS[k] && wrong(k, parseFloat(e.target.value)); if (!m) return; $('err').textContent = `${m} Kept ${B[k]}.`; e.target.value = B[k]; e.target.removeAttribute('aria-invalid'); });
+// A new weight moves the tape sizes with it, by the same rules as the simulation. Going back to the old weight gives the old sizes back.
+let anchor = null;
+const resize = kg => { anchor ||= { ...B }; const b = { ...B, weight: kg }, q = kg / anchor.weight; for (const k of REG) { const [, , lo, hi] = FIELDS[k]; b[k] = q === 1 ? anchor[k] : clamp(Math.round(anchor[k] * q ** MODEL.C.power[B.sex][k]), lo, hi); form[k].value = b[k]; } tell(q === 1 ? '' : `Tape sizes estimated for ${kg} kg. Type over any you have measured.`, true); return b; };
+const tell = (t, calm) => { $('err').textContent = t; $('err').classList.toggle('calm', !!calm); };
+form.oninput = e => { const k = e.target.name, v = k === 'sex' ? form.sex.value : parseFloat(e.target.value); tell(''); if (k !== 'sex') { const bad = !!wrong(k, v); e.target.setAttribute('aria-invalid', bad); if (bad) return; } if (k === 'weight') return change(resize(v)); anchor = null; change({ ...B, [k]: v }); };
+form.addEventListener('focusout', e => { const k = e.target.name, m = FIELDS[k] && wrong(k, parseFloat(e.target.value)); if (!m) return; tell(`${m} Kept ${B[k]}.`); e.target.value = B[k]; e.target.removeAttribute('aria-invalid'); });
 form.addEventListener('focusin', e => { if (e.target.type === 'number') e.target.select(); });
 form.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
-$('reset').onclick = () => { change({ ...DEFAULT }); put(); try { localStorage.removeItem('bf3.body'); } catch {} };
-function change(b) { const tall = b.height !== B.height, sex = b.sex !== B.sex; B = b; store('bf3.body', b); if (sex && W) { W.use(SHAPE.make(b.sex)); warm = warm0 = null; dirty = true; } outline = true; recompute(); if (tall) { settle(); if (eye.part) aim(eye.part); } }
+$('reset').onclick = () => { anchor = null; change({ ...DEFAULT }); put(); try { localStorage.removeItem('bf3.body'); } catch {} };
+function change(b) { const tall = b.height !== B.height, sex = b.sex !== B.sex; B = b; store('bf3.body', b); if (sex && W) { W.use(SHAPE.make(b.sex)); warm = warm0 = null; dirty = true; } if (tall || sex || S.month >= .5) outline = true; else edited = true; recompute(); if (tall) { settle(); if (eye.part) aim(eye.part); } }
 
 /* ---------- plan and numbers ---------- */
 $('scale').innerHTML = [[0, 'Today'], [6, '6 months', 'opt'], [12, '1 year'], [18, '1.5 years', 'opt'], [24, '2 years']].map(([m, t, c]) => `<button class="${c || ''}" data-m="${m}" style="left:${m / END * 100}%">${t}</button>`).join('');
@@ -49,9 +53,10 @@ function paint() {
     + (d > 0 && r.gap < d * .5 ? '<span class="more"> This is near the lower limit the model allows, so the deficit fades out.</span>' : '');
   $('fat0').textContent = Math.round(a.bodyFat);
 }
-$('split').oninput = e => { S.strength = +e.target.value / 100; if (!S.hours) S.hours = 3; recompute(); };
-$('hours').oninput = e => { S.hours = +e.target.value; recompute(); };
-$('kcal').oninput = e => { S.deficit = -e.target.value || 0; recompute(); };
+const ahead = () => { if (S.month < .5) { stopPlay(); S.month = 12; } }; // a plan cannot change today's body, so show it a year on
+$('split').oninput = e => { ahead(); S.strength = +e.target.value / 100; if (!S.hours) S.hours = 3; recompute(); };
+$('hours').oninput = e => { ahead(); S.hours = +e.target.value; recompute(); };
+$('kcal').oninput = e => { ahead(); S.deficit = -e.target.value || 0; recompute(); };
 const jump = m => { stopPlay(); S.month = m; target(); paint(); };
 $('month').oninput = e => jump(+e.target.value); $('scale').onclick = e => { const m = e.target.closest('button')?.dataset.m; if (m) jump(+m); };
 const toggles = () => { $('ghostB').setAttribute('aria-pressed', S.ghost); save(); wake(); };
@@ -65,9 +70,10 @@ function play(to = END, secs = 8) {
 $('play').onclick = () => $('play').getAttribute('aria-label') === 'Pause' ? stopPlay() : play();
 
 /* ---------- 3D. Springs run on the numbers; the body is rebuilt from them, so figures and shape always agree ---------- */
-const KEYS = [...REG, 'weight', 'bodyFat', 'muscle', 'built', 'height'], SHOW = ['weight', ...REG, 'bodyFat'], cur = {}, vel = {}, goal = {};
-let W = null, warm = null, warm0 = null, dirty = true, outline = true, live = false, last = 0;
-function target() { const r = at(run, S.month); r.height = B.height; for (const k of KEYS) { goal[k] = r[k]; if (!(k in cur)) { cur[k] = r[k]; vel[k] = 0; } } wake(); }
+const KEYS = [...REG, 'weight', 'bodyFat', 'muscle', 'built', 'height'], SHOW = ['weight', ...REG, 'bodyFat'], SEE = { neck: 2, chest: 1, arm: 2, waist: 1, hip: 1, thigh: 1.5 }, cur = {}, vel = {}, goal = {};
+let W = null, warm = null, warm0 = null, dirty = true, outline = true, edited = false, from = B, live = false, last = 0;
+// While today's numbers are edited the outline stays on the body from before the edit; moving in time sets it to the new starting body.
+function target() { if (edited && S.month >= .5) outline = true; const r = at(run, S.month); r.height = B.height; for (const k of KEYS) { goal[k] = r[k]; if (!(k in cur)) { cur[k] = r[k]; vel[k] = 0; } } wake(); }
 
 /* The view: the camera orbits a point on the body (x, y, z in 10 cm units) and zooms.
    view = what is drawn, eye = where it is going. #free is the part of the screen the panels leave open; the body is centred there. */
@@ -125,11 +131,11 @@ function wake() { if (W && !live) { live = true; last = performance.now(); reque
 function frame(t) {
   const dt = clamp((t - last) / 1000, .001, .2), w = 2 * PI / (still ? .08 : .5); last = t; let busy = !!hold;
   for (const k of KEYS) { const x = cur[k] - goal[k], q = (vel[k] + w * x) * dt, e = Math.exp(-w * dt); vel[k] = (vel[k] - w * q) * e; cur[k] = goal[k] + (x + q) * e; if (Math.abs(x) > .01) busy = dirty = true; }
-  if (outline) { const a = { ...run[0], height: B.height }; warm0 = W.pose(a, warm0, warm0 ? 3 : 12).p; warm ||= [...warm0]; W.remember(); outline = false; dirty = true; }
+  if (outline) { const a = { ...run[0], height: B.height }; warm0 = W.pose(a, warm0, 12).p; warm ||= [...warm0]; W.remember(); outline = edited = false; from = B; dirty = true; }
   if (dirty) { warm = W.pose(cur, warm, 2).p; dirty = false; const now = S.month < .5; for (const k of SHOW) { const v = Math.round(cur[k]), d = v - Math.round(run[0][k]); $('r-' + k).className = 'res' + (now || !d ? '' : d > 0 ? ' up' : ' down'); $('r-' + k).innerHTML = now ? '' : `${v}<small>${d ? (d > 0 ? '+' : '−') + Math.abs(d) : '='}</small>`; } }
   const near = (o, v, r, e = .004) => { const d = v - o; if (Math.abs(d) < e) return v; busy = true; return o + d * (1 - Math.exp(-dt * (still ? 60 : r))); };
-  W.ghost.value = near(W.ghost.value, S.ghost ? clamp((Math.abs(cur.waist - B.waist) + Math.abs(cur.arm - B.arm) * 2) / 5, 0, 1) : 0, 9);
-  W.inside.value = near(W.inside.value, S.ghost ? clamp((cur.waist - B.waist + (cur.arm - B.arm) * 2) / 5, 0, 1) : 0, 9); // how much of the outline now lies inside the body
+  W.ghost.value = near(W.ghost.value, S.ghost ? clamp(Math.max(...REG.map(k => Math.abs(cur[k] - from[k]) * SEE[k])) / 5, 0, 1) : 0, 9);
+  W.inside.value = near(W.inside.value, S.ghost ? clamp(Math.max(...REG.map(k => (cur[k] - from[k]) * SEE[k])) / 5, 0, 1) : 0, 9); // how much of the outline now lies inside the body
   if (!hold && (Math.abs(spin.yaw) > .01 || Math.abs(spin.pitch) > .01)) { eye.yaw = view.yaw += spin.yaw * dt; eye.pitch = view.pitch = upright(view.pitch + spin.pitch * dt); const e = Math.exp(-dt * 4); spin.yaw *= e; spin.pitch *= e; busy = true; }
   if (!view.fit) Object.assign(view, { cx: box.cx, cy: box.cy, fit: box.fit, x: eye.x, y: eye.y, z: eye.z });
   view.yaw = near(view.yaw, eye.yaw, 6, .001); view.pitch = near(view.pitch, eye.pitch, 6, .001); for (const k of ['x', 'y', 'z']) view[k] = near(view[k], eye[k], 9, .002); view.zoom = Math.exp(near(Math.log(view.zoom), Math.log(eye.zoom), 9, .001)); for (const k of ['cx', 'cy']) view[k] = near(view[k], box[k], 9, .3); view.fit = near(view.fit, box.fit, 9, .02);
