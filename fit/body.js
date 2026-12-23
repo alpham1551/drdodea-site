@@ -45,12 +45,12 @@ function make(sex) {
     return loops.map(L => { let s = 0; for (let i = 1; i < L.length; i++) { const a = L[i - 1] * 3, b = L[i] * 3; s += Math.hypot(tmp[a] - tmp[b], tmp[a + 1] - tmp[b + 1], tmp[a + 2] - tmp[b + 2]); } return s * cm; });
   }
   const LAM = [.004, .01, 2e-4, 2e-4, 2e-4, 2e-4, 2e-4, 2e-4, 2e-4];
-  // s: girths in cm, height, bodyFat %, muscle (kg gained or lost against the start)
+  // s: girths in cm, height, bodyFat %, muscle (kg gained or lost against the start), built (kg of new muscle)
   function fit(s, warm, rounds = 2) {
     const cm = s.height / tall, H = s.height / 180, want = KEYS.map(k => k === 'calf' ? (fem ? 36 : 38) * H + (s.thigh - 57 * H) * .3 : s[k]);
     const lo = fem ? 18 : 10, cut = clamp((lo + 20 - s.bodyFat) / 20, 0, 1), waistRef = (fem ? 84 : 98) * H;
-    const prior = [clamp((s.bodyFat - lo + 2) / 28, 0, 1), clamp(.06 + (fem ? .4 : .52) * cut + s.muscle * .04 * (.55 + .45 * cut), .02, .8), 0, 0, 0, 0, 0, 0, 0];
-    const x = { belly: clamp((s.waist - waistRef) / 30, 0, 1.3) * .5, tone: cut * .8 - .3 * (1 - cut), broad: clamp(s.muscle * .035, -.2, .32), define: clamp(cut * cut * (fem ? .55 : 1) * (.62 + s.muscle * .05) + Math.max(0, s.muscle) * .035, 0, .95) };
+    const prior = [clamp((s.bodyFat - lo + 2) / 28, 0, 1), clamp(.06 + (fem ? .4 : .52) * cut + s.muscle * .04 * (.55 + .45 * cut) + s.built * .06, .02, .8), 0, 0, 0, 0, 0, 0, 0];
+    const x = { belly: clamp((s.waist - waistRef) / 30, 0, 1.3) * .5, tone: clamp(cut * .8 - .3 * (1 - cut) + s.built * .13, -.3, .8), broad: clamp(s.muscle * .035, -.2, .32) + Math.min(s.built * .05, .4), define: clamp(cut * cut * (fem ? .55 : 1) * (.62 + s.muscle * .05) + Math.max(0, s.muscle) * .035 + s.built * .08, 0, .95) };
     const p = warm ? [...warm] : [...prior], N = p.length; let g;
     for (let it = 0; it < rounds; it++) {
       g = measure(weights(p, x), cm); const J = [];

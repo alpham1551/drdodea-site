@@ -5,7 +5,7 @@ const span = m => { m = Math.round(m); return m === 12 ? '1 year' : m && m % 6 =
 const load = k => { try { return JSON.parse(localStorage[k] || 'null'); } catch { return null; } }, store = (k, v) => { try { localStorage[k] = JSON.stringify(v); } catch {} };
 const FIELDS = { age: ['Age', 'yrs', 18, 90], height: ['Height', 'cm', 130, 220], weight: ['Weight', 'kg', 40, 250], neck: ['Neck', 'cm', 25, 65], chest: ['Chest', 'cm', 65, 190], arm: ['Upper arm', 'cm', 18, 70], waist: ['Waist', 'cm', 50, 220], hip: ['Hips', 'cm', 65, 220], thigh: ['Thigh', 'cm', 35, 120] };
 const DEFAULT = { sex: 'male', age: 28, height: 183, weight: 133, neck: 48, chest: 127, arm: 45, waist: 128, hip: 132, thigh: 72 };
-const S = { strength: .5, hours: 5, deficit: 500, ghost: true, heat: false, ...load('bf2.plan'), month: 0 };
+const S = { strength: .5, hours: 5, deficit: 500, ghost: true, ...load('bf2.plan'), month: 0 };
 let B = { ...DEFAULT, ...load('bf3.body') };
 
 /* ---------- measurements, edited in place ---------- */
@@ -26,7 +26,7 @@ $('scale').innerHTML = [[0, 'Today'], [6, '6 months', 'opt'], [12, '1 year'], [1
 const fill = (el, v, from = el.min) => { el.value = v; const p = x => (x - el.min) / (el.max - el.min) * 100; el.style.setProperty('--a', Math.min(p(v), p(from)) + '%'); el.style.setProperty('--b', Math.max(p(v), p(from)) + '%'); };
 const at = (run, m) => { const w = clamp(m * 52.18 / 12, 0, run.length - 1), i = Math.min(run.length - 2, Math.floor(w)), f = w - i, o = {}; for (const k in run[0]) o[k] = run[i][k] + (run[i + 1][k] - run[i][k]) * f; return o; };
 let run = [], stopPlay = () => {}, saveT;
-const save = () => { clearTimeout(saveT); saveT = setTimeout(() => store('bf2.plan', { strength: S.strength, hours: S.hours, deficit: S.deficit, ghost: S.ghost, heat: S.heat }), 300); };
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => store('bf2.plan', { strength: S.strength, hours: S.hours, deficit: S.deficit, ghost: S.ghost }), 300); };
 const recompute = () => { run = simulate(B, S); target(); paint(); save(); };
 function paint() {
   const s = Math.round(S.strength * 100), none = S.hours === 0, a = run[0], r = at(run, S.month), d = S.deficit;
@@ -54,8 +54,8 @@ $('hours').oninput = e => { S.hours = +e.target.value; recompute(); };
 $('kcal').oninput = e => { S.deficit = -e.target.value || 0; recompute(); };
 const jump = m => { stopPlay(); S.month = m; target(); paint(); };
 $('month').oninput = e => jump(+e.target.value); $('scale').onclick = e => { const m = e.target.closest('button')?.dataset.m; if (m) jump(+m); };
-const toggles = () => { $('ghostB').setAttribute('aria-pressed', S.ghost); $('heatB').setAttribute('aria-pressed', S.heat); $('key').classList.toggle('on', S.heat); save(); wake(); };
-$('ghostB').onclick = () => { S.ghost = !S.ghost; toggles(); }; $('heatB').onclick = () => { S.heat = !S.heat; toggles(); };
+const toggles = () => { $('ghostB').setAttribute('aria-pressed', S.ghost); save(); wake(); };
+$('ghostB').onclick = () => { S.ghost = !S.ghost; toggles(); };
 const ICON = { play: 'M4 2.2v13.6L15.5 9z', pause: 'M3.5 2.5h4v13h-4zM10.5 2.5h4v13h-4z' }, face = (i, t) => { $('play').querySelector('path').setAttribute('d', ICON[i]); $('play').setAttribute('aria-label', t); };
 function play(to = END, secs = 8) {
   if (S.month >= to - .05) S.month = 0; const from = S.month, t0 = performance.now(), len = secs * 1000 * (to - from) / END; let on = true; face('pause', 'Pause');
@@ -65,14 +65,15 @@ function play(to = END, secs = 8) {
 $('play').onclick = () => $('play').getAttribute('aria-label') === 'Pause' ? stopPlay() : play();
 
 /* ---------- 3D. Springs run on the numbers; the body is rebuilt from them, so figures and shape always agree ---------- */
-const KEYS = [...REG, 'weight', 'bodyFat', 'muscle', 'height'], SHOW = ['weight', ...REG, 'bodyFat'], cur = {}, vel = {}, goal = {}, HEAT = STUDIO.U.uHeat;
-let W = null, warm = null, warm0 = null, dirty = true, outline = true, heatOld = true, live = false, last = 0;
+const KEYS = [...REG, 'weight', 'bodyFat', 'muscle', 'built', 'height'], SHOW = ['weight', ...REG, 'bodyFat'], cur = {}, vel = {}, goal = {};
+let W = null, warm = null, warm0 = null, dirty = true, outline = true, live = false, last = 0;
 function target() { const r = at(run, S.month); r.height = B.height; for (const k of KEYS) { goal[k] = r[k]; if (!(k in cur)) { cur[k] = r[k]; vel[k] = 0; } } wake(); }
 
-/* The view, as in Blender: the camera orbits a point (x, y, z in 10 cm units, fixed to the body), slides across the screen and zooms.
+/* The view: the camera orbits a point on the body (x, y, z in 10 cm units) and zooms.
    view = what is drawn, eye = where it is going. #free is the part of the screen the panels leave open; the body is centred there. */
-const DIST = 62, HIGH = DIST * 2 * Math.tan(10 * PI / 180), TILT = .03, FAR = 12, box = { w: 1, h: 1, cx: 0, cy: 0, fit: 1, fw: 1, fh: 1 };
+const DIST = 62, HIGH = DIST * 2 * Math.tan(10 * PI / 180), TILT = .03, box = { w: 1, h: 1, cx: 0, cy: 0, fit: 1, fw: 1, fh: 1 };
 const eye = { yaw: .5, pitch: TILT, x: 0, y: 9, z: 0, zoom: 1, part: 'all' }, view = { ...eye, cx: 0, cy: 0, fit: 0 }, spin = { yaw: 0, pitch: 0 }; let hold = 0;
+const far = () => box.fw / (2 * box.fit * (1 + clamp(3.3 - eye.y / B.height * 10 / .15, 0, 1))); // closest zoom: 20 cm across, 40 cm at the legs so they never slip out on both sides
 const tall = () => Math.max(17.5, B.height / 10), PARTS = { all: ['Body'], chest: ['Chest', .75, 6.4, .3], arm: ['Arms', .7, 7, -.45], abs: ['Abs', .625, 6, .25], back: ['Back', .68, 8.4, PI + .3], glutes: ['Glutes', .49, 6.4, PI + .5], thigh: ['Thighs', .365, 7.4, .35], calf: ['Calves', .15, 6.6, PI + .5] };
 function settle() { // reads the open area after any layout change
   if (!W) return; const s = $('stage').getBoundingClientRect(), f = $('free').getBoundingClientRect(); if (!s.width) return;
@@ -80,29 +81,29 @@ function settle() { // reads the open area after any layout change
   Object.assign(box, { w, h, dpr, fw: f.width, fh: f.height, cx: f.left - s.left + f.width / 2, cy: f.top - s.top + f.height / 2, fit: Math.max(4, Math.min(f.height / (tall() + 1.3), f.width / 9.6)) });
   const st = $('gl').style, side = innerWidth > 1080, o = side ? 22 : 2, l = f.left - s.left, r = w - l - f.width, t = f.top - s.top, b = h - t - f.height, m = (a, z, d) => `linear-gradient(${d}#0000 ${a - o}px,#000 ${a + 40}px,#000 calc(100% - ${z + 40}px),#0000 calc(100% - ${z - o}px))`;
   st.mask = side ? `${m(l, r, '90deg,')},${m(0, b, '')}` : t > 20 ? m(t, b, '') : 'none'; st.maskComposite = 'intersect';
-  if (eye.part) aim(eye.part); wake();
+  if (eye.part) aim(eye.part); else keep(); wake();
 }
 function aim(k) { // moves the goal only; the frame loop glides there
   const [, f, see, yaw] = PARTS[k]; eye.part = k; let x = 0, y = B.height / 20, z = 0;
-  if (k !== 'all') { y = B.height / 10 * f; eye.zoom = clamp(Math.min(box.fh / see, box.fw / see / .8) / (B.height / 180) / box.fit, 1, FAR);
+  if (k !== 'all') { y = B.height / 10 * f; eye.zoom = clamp(Math.min(box.fh / see, box.fw / see / .8) / (B.height / 180) / box.fit, 1, 12);
     if (k === 'arm') { const p = W.body.geometry.attributes.position.array, c = W.body.geometry.attributes.cloth.array, H = cur.height / 10; let n = 0, X = 0, Y = 0, Z = 0; for (let i = 0, j = 0; i < c.length; i++, j += 3) if (c[i] > 11 && c[i] < 13.6 && p[j] > 0 && p[j + 1] > H * .62 && p[j + 1] < H * .78) { n++; X += p[j]; Y += p[j + 1]; Z += p[j + 2]; } if (n) { x = X / n * .9; y = Y / n; z = Z / n; } }
   } else eye.zoom = 1;
   Object.assign(eye, { x, y, z }); marks(); return yaw ?? .5;
 }
-const turnTo = (yaw, pitch = TILT) => { spin.yaw = spin.pitch = 0; eye.yaw = yaw + Math.round((view.yaw - yaw) / 2 / PI) * 2 * PI; eye.pitch = pitch; wake(); };
-const look = k => turnTo(aim(k));
+const look = k => { const yaw = aim(k); spin.yaw = spin.pitch = 0; eye.yaw = yaw + Math.round((view.yaw - yaw) / 2 / PI) * 2 * PI; eye.pitch = TILT; wake(); };
 function marks() { for (const b of $('parts').querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', b.dataset.p === eye.part); }
 const free = () => { if (eye.part) { eye.part = null; marks(); } $('hint').classList.add('off'); };
-function orbit(dx, dy) { free2(); eye.yaw = view.yaw += dx; eye.pitch = view.pitch = clamp(view.pitch + dy, -1.55, 1.55); wake(); }
-const free2 = () => $('hint').classList.add('off');
-function shift(o, right, up) { const c = Math.cos(view.yaw), s = Math.sin(view.yaw), dz = -up * Math.sin(view.pitch); o.x = clamp(o.x + right * c - dz * s, -9, 9); o.z = clamp(o.z + right * s + dz * c, -9, 9); o.y = clamp(o.y + up * Math.cos(view.pitch), -3, tall() + 3); }
-function pan(dx, dy) { free(); const k = 1 / (box.fit * eye.zoom); shift(eye, -dx * k, dy * k); Object.assign(view, { x: eye.x, y: eye.y, z: eye.z }); wake(); }
-function zoom(f, X, Y, now) { // keeps the spot under the pointer in place
-  free(); const old = eye.zoom, z = eye.zoom = clamp(old * f, .5, FAR), k = (1 / old - 1 / z) / box.fit; if (X !== undefined) shift(eye, (X - box.cx) * k, -(Y - box.cy) * k);
-  if (now) Object.assign(view, { x: eye.x, y: eye.y, z: eye.z, zoom: eye.zoom }); wake();
+const upright = p => clamp(p, -.3, .7), centre = () => { if (eye.x || eye.z) { free(); eye.x = eye.z = 0; } $('hint').classList.add('off'); };
+function orbit(dx, dy) { centre(); eye.yaw = view.yaw += dx; eye.pitch = view.pitch = upright(view.pitch + dy); wake(); }
+// The body turns around its own middle line and that line never leaves the centre. Only the height can move, and never past the head or the feet.
+function keep(now) { eye.zoom = Math.min(eye.zoom, far()); const H = B.height / 10, h = box.fh / (2 * box.fit * eye.zoom), lo = h - .65, hi = H + .65 - h; eye.y = lo < hi ? clamp(eye.y, lo, hi) : H / 2; if (now) Object.assign(view, { x: eye.x, y: eye.y, z: eye.z, zoom: eye.zoom }); wake(); }
+function slide(dy) { free(); eye.y += dy / (box.fit * eye.zoom) / Math.cos(view.pitch); keep(true); }
+function zoom(f, Y, now) { // goes toward the height under the pointer
+  free(); const old = eye.zoom, z = eye.zoom = clamp(old * f, .8, far()), s = old > 1 ? clamp((1 - 1 / z) / (1 - 1 / old), 0, 1) : 0; eye.x *= s; eye.z *= s;
+  if (Y !== undefined) eye.y -= (Y - box.cy) * (1 / old - 1 / z) / box.fit / Math.cos(view.pitch); keep(now);
 }
-$('parts').innerHTML = Object.entries(PARTS).map(([k, [n]]) => `<button class="chip" data-p="${k}">${n}</button>`).join('') + '<button class="chip" data-z=".667" aria-label="Zoom out">−</button><button class="chip" data-z="1.5" aria-label="Zoom in">+</button>';
-$('parts').onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.p ? look(b.dataset.p) : zoom(+b.dataset.z); };
+$('parts').innerHTML = Object.entries(PARTS).map(([k, [n]]) => `<button class="chip" data-p="${k}">${n}</button>`).join('');
+$('parts').onclick = e => { const b = e.target.closest('button'); if (b) look(b.dataset.p); };
 
 /* mouse and touch */
 { const c = $('gl'), P = new Map(); let mode = '', x = 0, y = 0, t = 0, gap = 0;
@@ -111,40 +112,29 @@ $('parts').onclick = e => { const b = e.target.closest('button'); if (b) b.datas
   c.onpointerdown = e => { if (e.button === 1) e.preventDefault(); if (document.activeElement?.form === form) document.activeElement.blur(); c.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); spin.yaw = spin.pitch = 0; Object.assign(eye, { yaw: view.yaw, pitch: view.pitch }); hold = 1;
     mode = P.size > 1 ? 'two' : e.shiftKey || e.button === 2 ? 'pan' : 'turn'; if (P.size === 2) [gap, x, y] = two(); else [x, y] = [e.clientX, e.clientY]; t = e.timeStamp; c.classList.add(mode === 'pan' ? 'pan' : 'on'); wake(); };
   c.onpointermove = e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (mode === 'two') { if (P.size < 2) return; const [g, mx, my] = two(); pan(mx - x, my - y); if (gap > 0) zoom(g / gap, mx, my, true); [gap, x, y] = [g, mx, my]; return; }
+    if (mode === 'two') { if (P.size < 2) return; const [g, mx, my] = two(); slide(my - y); if (gap > 0) zoom(g / gap, my, true); [gap, x, y] = [g, mx, my]; return; }
     const dx = e.clientX - x, dy = e.clientY - y, dt = Math.max(1, e.timeStamp - t) / 1000; if (!dx && !dy) return;
-    if (mode === 'pan') pan(dx, dy); else { const k = .009 / Math.sqrt(Math.max(1, view.zoom)); orbit(dx * k, dy * k * .65); spin.yaw = spin.yaw * .6 + dx * k / dt * .4; spin.pitch = spin.pitch * .6 + dy * k * .65 / dt * .4; } x = e.clientX; y = e.clientY; t = e.timeStamp; };
+    if (mode === 'pan') slide(dy); else { const k = .009 / Math.sqrt(Math.max(1, view.zoom)); orbit(dx * k, dy * k * .65); spin.yaw = spin.yaw * .6 + dx * k / dt * .4; spin.pitch = spin.pitch * .6 + dy * k * .65 / dt * .4; } x = e.clientX; y = e.clientY; t = e.timeStamp; };
   c.onpointerup = c.onpointercancel = e => { P.delete(e.pointerId); if (mode === 'two') { if (!P.size) { mode = ''; hold = 0; } spin.yaw = spin.pitch = 0; } else { hold = 0; if (mode !== 'turn' || e.timeStamp - t > 80 || still) spin.yaw = spin.pitch = 0; spin.yaw = clamp(spin.yaw, -8, 8); spin.pitch = clamp(spin.pitch, -3, 3); } if (!P.size) c.classList.remove('on', 'pan'); wake(); };
   c.ondblclick = () => look('all');
-  c.addEventListener('wheel', e => { e.preventDefault(); const d = clamp(e.deltaY * [1, 24, 400][e.deltaMode], -140, 140); if (d) zoom(Math.exp(-d * (e.ctrlKey ? .012 : .0022)), e.clientX, e.clientY - $('stage').getBoundingClientRect().top); }, { passive: false });
+  c.addEventListener('wheel', e => { e.preventDefault(); const d = clamp(e.deltaY * [1, 24, 400][e.deltaMode], -140, 140); if (d) zoom(Math.exp(-d * (e.ctrlKey ? .012 : .0022)), e.clientY - $('stage').getBoundingClientRect().top); }, { passive: false });
   c.onkeydown = e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const a = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (a) { e.preventDefault(); if (e.shiftKey) pan(a[0] * 24, a[1] * 24); else { free2(); spin.yaw = spin.pitch = 0; eye.yaw += a[0] * .26; eye.pitch = clamp(eye.pitch + a[1] * .2, -1.55, 1.55); wake(); } }
-    else if (/^[+=-]$/.test(e.key)) zoom(e.key === '-' ? .667 : 1.5); else if (e.key === 'Escape' || e.key === 'Home') look('all'); else if (e.key === '1') turnTo(0, 0); else if (e.key === '3') turnTo(-PI / 2, 0); else if (e.key === '7') turnTo(0, 1.55); }; }
-const grip = (el, move) => { let x = 0, y = 0, on = false, far = 0; el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); on = true; far = 0; x = e.clientX; y = e.clientY; spin.yaw = spin.pitch = 0; el.classList.add('on'); }); el.addEventListener('pointermove', e => { if (!on) return; const dx = e.clientX - x, dy = e.clientY - y; far += Math.abs(dx) + Math.abs(dy); if (far > 4) move(dx, dy); x = e.clientX; y = e.clientY; }); const up = () => { on = false; el.classList.remove('on'); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); return () => far > 4; };
-grip($('hand'), pan);
-
-/* the axis ball: X = across the body, Y = front to back, Z = up, coloured as in Blender. Drag it to turn, press an end to look from there */
-const AX = [['X', 1, 0, 0, '#ff4d5e', -PI / 2, 0], ['Y', 0, 0, -1, '#8fd32f', PI, 0], ['Z', 0, 1, 0, '#4b95ff', 0, 1.55], ['-X', -1, 0, 0, '#ff4d5e', PI / 2, 0], ['-Y', 0, 0, 1, '#8fd32f', 0, 0], ['-Z', 0, -1, 0, '#4b95ff', 0, -1.55]];
-$('axes').innerHTML = AX.map(([n, , , , c]) => n[0] === '-' ? `<g data-a="${n}"><circle r="8" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="1.5"/></g>` : `<g data-a="${n}"><line stroke="${c}" stroke-width="2.5"/><circle r="9.5" fill="${c}"/><text>${n}</text></g>`).join('');
-const balls = AX.map(a => ({ a, g: $('axes').querySelector(`[data-a="${a[0]}"]`) })); let order = '';
-const dragged = grip($('axes'), (dx, dy) => orbit(dx * .02, dy * .02)); let hit = null; $('axes').addEventListener('pointerdown', e => { hit = e.target.closest('g')?.dataset.a; }, true); $('axes').addEventListener('pointerup', () => { const a = !dragged() && AX.find(q => q[0] === hit); if (a) { free2(); turnTo(a[5], a[6]); } hit = null; });
-function drawAxes() { const c = Math.cos(view.yaw), s = Math.sin(view.yaw), C = Math.cos(view.pitch), Q = Math.sin(view.pitch);
-  const L = balls.map(o => { const [, x, y, z] = o.a, X = x * c + z * s, Zz = -x * s + z * c, sx = X * 35, sy = -(y * C - Zz * Q) * 35, d = y * Q + Zz * C; o.d = d; for (const q of o.g.children) if (q.tagName === 'line') { q.setAttribute('x2', sx); q.setAttribute('y2', sy); } else q.setAttribute('transform', `translate(${sx.toFixed(2)} ${sy.toFixed(2)})`); o.g.style.opacity = .62 + .38 * clamp(d + .6, 0, 1); return o; }).sort((a, b) => a.d - b.d), k = L.map(o => o.a[0]).join(); if (k !== order) { order = k; for (const o of L) $('axes').append(o.g); } }
-
+    if (a) { e.preventDefault(); if (e.shiftKey) slide(a[1] * 24); else { centre(); spin.yaw = spin.pitch = 0; eye.yaw += a[0] * .26; eye.pitch = upright(eye.pitch + a[1] * .2); wake(); } }
+    else if (/^[+=-]$/.test(e.key)) zoom(e.key === '-' ? .667 : 1.5); else if (e.key === 'Escape' || e.key === 'Home') look('all'); }; }
 function wake() { if (W && !live) { live = true; last = performance.now(); requestAnimationFrame(frame); } }
 function frame(t) {
   const dt = clamp((t - last) / 1000, .001, .2), w = 2 * PI / (still ? .08 : .5); last = t; let busy = !!hold;
   for (const k of KEYS) { const x = cur[k] - goal[k], q = (vel[k] + w * x) * dt, e = Math.exp(-w * dt); vel[k] = (vel[k] - w * q) * e; cur[k] = goal[k] + (x + q) * e; if (Math.abs(x) > .01) busy = dirty = true; }
-  if (outline) { const a = { ...run[0], height: B.height }; warm0 = W.pose(a, warm0, warm0 ? 3 : 12).p; warm ||= [...warm0]; W.remember(); outline = false; dirty = heatOld = true; }
-  if (dirty) { warm = W.pose(cur, warm, 2).p; dirty = false; heatOld = true; const now = S.month < .5; for (const k of SHOW) { const v = Math.round(cur[k]), d = v - Math.round(run[0][k]); $('r-' + k).innerHTML = now ? '' : `${v}<small>${d ? (d > 0 ? '+' : '−') + Math.abs(d) : '='}</small>`; } }
+  if (outline) { const a = { ...run[0], height: B.height }; warm0 = W.pose(a, warm0, warm0 ? 3 : 12).p; warm ||= [...warm0]; W.remember(); outline = false; dirty = true; }
+  if (dirty) { warm = W.pose(cur, warm, 2).p; dirty = false; const now = S.month < .5; for (const k of SHOW) { const v = Math.round(cur[k]), d = v - Math.round(run[0][k]); $('r-' + k).className = 'res' + (now || !d ? '' : d > 0 ? ' up' : ' down'); $('r-' + k).innerHTML = now ? '' : `${v}<small>${d ? (d > 0 ? '+' : '−') + Math.abs(d) : '='}</small>`; } }
   const near = (o, v, r, e = .004) => { const d = v - o; if (Math.abs(d) < e) return v; busy = true; return o + d * (1 - Math.exp(-dt * (still ? 60 : r))); };
-  HEAT.value = near(HEAT.value, S.heat ? 1 : 0, 9); W.ghost.value = near(W.ghost.value, S.ghost ? clamp((Math.abs(cur.waist - B.waist) + Math.abs(cur.arm - B.arm) * 2) / 5, 0, 1) : 0, 9);
-  if (HEAT.value > .01 && heatOld) { W.compare(); heatOld = false; }
-  if (!hold && (Math.abs(spin.yaw) > .01 || Math.abs(spin.pitch) > .01)) { eye.yaw = view.yaw += spin.yaw * dt; eye.pitch = view.pitch = clamp(view.pitch + spin.pitch * dt, -1.55, 1.55); const e = Math.exp(-dt * 4); spin.yaw *= e; spin.pitch *= e; busy = true; }
+  W.ghost.value = near(W.ghost.value, S.ghost ? clamp((Math.abs(cur.waist - B.waist) + Math.abs(cur.arm - B.arm) * 2) / 5, 0, 1) : 0, 9);
+  W.inside.value = near(W.inside.value, S.ghost ? clamp((cur.waist - B.waist + (cur.arm - B.arm) * 2) / 5, 0, 1) : 0, 9); // how much of the outline now lies inside the body
+  if (!hold && (Math.abs(spin.yaw) > .01 || Math.abs(spin.pitch) > .01)) { eye.yaw = view.yaw += spin.yaw * dt; eye.pitch = view.pitch = upright(view.pitch + spin.pitch * dt); const e = Math.exp(-dt * 4); spin.yaw *= e; spin.pitch *= e; busy = true; }
   if (!view.fit) Object.assign(view, { cx: box.cx, cy: box.cy, fit: box.fit, x: eye.x, y: eye.y, z: eye.z });
   view.yaw = near(view.yaw, eye.yaw, 6, .001); view.pitch = near(view.pitch, eye.pitch, 6, .001); for (const k of ['x', 'y', 'z']) view[k] = near(view[k], eye[k], 9, .002); view.zoom = Math.exp(near(Math.log(view.zoom), Math.log(eye.zoom), 9, .001)); for (const k of ['cx', 'cy']) view[k] = near(view[k], box[k], 9, .3); view.fit = near(view.fit, box.fit, 9, .02);
   { const c = Math.cos(view.yaw), s = Math.sin(view.yaw), x = view.x * c + view.z * s, z = -view.x * s + view.z * c, m = W.cam; m.aspect = box.w / box.h; m.position.set(x, view.y + DIST * Math.sin(view.pitch), z + DIST * Math.cos(view.pitch)); m.lookAt(x, view.y, z); m.zoom = view.fit * view.zoom * HIGH / box.h; m.setViewOffset(box.w, box.h, box.w / 2 - view.cx, box.h / 2 - view.cy, box.w, box.h); }
-  W.spin.rotation.y = view.yaw; W.draw(); drawAxes(); if (busy) requestAnimationFrame(frame); else live = false;
+  W.thick.value = 2.2 / (view.fit * view.zoom); W.spin.rotation.y = view.yaw; W.draw(); if (busy) requestAnimationFrame(frame); else live = false;
 }
 
 /* ---------- phone: one drawer at a time, and room for the keyboard ---------- */
