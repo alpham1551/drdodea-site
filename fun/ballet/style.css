@@ -1,0 +1,49 @@
+@font-face{font-family:Gloock;src:url(fonts/gloock.woff2);font-display:swap}
+@font-face{font-family:Hanken;src:url(fonts/hanken-grotesk.woff2);font-weight:100 900;font-display:swap}
+:root{--paper:#f8f4ec;--ink:#15110f;--soft:#6a5a53;--blush:#ead9d3;--deep:#a8483f}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;background:var(--paper);color:var(--ink);font:500 17px/1.45 Hanken,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#stage{position:absolute;inset:0;width:100%;height:100%}
+h1,h2{font:400 clamp(32px,3.5vw,58px)/1.04 Gloock,serif;letter-spacing:-.01em;text-wrap:balance}
+button{font:650 18px Hanken,sans-serif;color:var(--ink);border:0;background:none;cursor:pointer;touch-action:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--deep);outline-offset:4px}
+#play,#again{background:var(--ink);color:var(--paper);height:58px;padding:0 34px;border-radius:29px;white-space:nowrap;transition:transform .15s}
+#play:active,#again:active{transform:scale(.97)}#play:disabled{background:var(--soft);cursor:default}
+#intro{position:absolute;left:6vw;top:50%;transform:translateY(-50%);width:min(620px,42vw)}
+#intro>p{margin:20px 0 26px;color:var(--soft);max-width:42ch;text-wrap:pretty}
+#how{max-width:500px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:30px}
+#how div{text-align:center;font-size:15px;color:var(--soft)}#how canvas{width:100%;aspect-ratio:.86;display:block}#how b{display:block;font:400 25px/1.2 Gloock;color:var(--ink)}
+.go{display:flex;gap:22px;align-items:center}.go p{font-size:15px;color:var(--soft)}.go p b{color:var(--ink)}
+#track{position:absolute;left:50%;top:max(3.4vh,env(safe-area-inset-top));width:min(1000px,92vw);height:104px;transform:translateX(-50%);overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 5%,#000 90%,transparent)}
+.rail{position:absolute;left:0;right:0;top:37px;height:1.5px;background:var(--ink);opacity:.25}
+.ring{position:absolute;left:18%;top:2px;width:72px;height:72px;margin-left:-36px;border:2.5px solid var(--ink);border-radius:50%;transform:scale(var(--p,1))}
+.ring.hit{background:color-mix(in srgb,var(--deep) 20%,transparent);border-color:var(--deep)}
+#say{position:absolute;left:18%;top:79px;width:120px;margin-left:-60px;text-align:center;font-weight:700;font-size:15px;opacity:0}
+#notes{position:absolute;left:18%;top:11px}
+.n{position:absolute;left:0;top:0;will-change:transform}.n b{position:relative;display:grid;place-items:center;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:var(--ink);color:var(--paper);font:400 24px Gloock}
+.n span{position:absolute;top:68px;left:0;transform:translateX(-50%);font-size:15px;white-space:nowrap;color:var(--soft)}
+.n i{position:absolute;left:0;top:17px;height:20px;border-radius:10px;background:var(--deep);opacity:.42;transform-origin:left}
+.n.done b{opacity:0}.n.done span{opacity:0}.n.miss span{opacity:0}.n.miss b{background:none;color:var(--soft);box-shadow:inset 0 0 0 1.5px var(--soft)}
+#keys{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;padding:0 3vw 3.4vh;pointer-events:none}
+#keys>div{display:flex;gap:14px}#keys button{pointer-events:auto;width:76px;height:76px;border-radius:50%;border:1.5px solid var(--ink);font:400 25px/1 Gloock;position:relative;background:#fffdf9}
+#keys small{position:absolute;left:50%;bottom:-3px;transform:translate(-50%,100%);font:500 15px Hanken;color:var(--soft);white-space:nowrap}
+#keys button.on{background:var(--ink);color:var(--paper);transform:scale(.94)}#keys{padding-bottom:calc(3.4vh + 22px)}
+#end .move{position:absolute;left:6vw;top:17vh;width:min(400px,30vw)}#end .move p{margin-top:16px;color:var(--soft);font-size:18px;text-wrap:pretty}
+.result{position:absolute;left:0;right:0;bottom:5.5vh;display:flex;align-items:center;gap:26px;padding:0 6vw}.grade{font:400 30px/1 Gloock;white-space:nowrap}.grade b{font-size:96px;font-weight:400;letter-spacing:-.03em}.word{font-size:15px;color:var(--soft);margin-right:auto}.word b{font-size:19px;color:var(--ink)}
+footer{position:absolute;right:20px;top:16px;font-size:13px;color:var(--soft)}footer a{color:inherit}
+body:not([data-screen=start]) #intro,body:not([data-screen=start]) footer,body:not([data-screen=play]) #track,body:not([data-screen=play]) #keys,body:not([data-screen=end]) #end{visibility:hidden;opacity:0;pointer-events:none}
+#intro,#track,#keys,#end{transition:opacity .35s}
+@media (max-width:760px) and (orientation:portrait){
+ body{font-size:16px}#intro{left:22px;right:22px;width:auto;top:max(26px,env(safe-area-inset-top));bottom:66px;transform:none;display:flex;flex-direction:column}
+ h1{font-size:min(32px,8.4vw)}#intro>p{margin:10px 0 0}#how{margin:auto 0 16px;gap:4px}#how canvas{display:none}#how div{border-top:1.5px solid var(--ink);padding-top:6px}
+ .go{gap:16px}footer{top:auto;bottom:12px;left:22px;right:22px;font-size:12px}
+ #track{width:100vw;top:max(14px,env(safe-area-inset-top))}#keys{padding:0 16px calc(38px + env(safe-area-inset-bottom))}#keys>div{gap:8px}#keys button{width:min(74px,19vw);height:min(74px,19vw)}
+ #end .move{left:22px;right:22px;width:auto;top:max(26px,env(safe-area-inset-top))}#end .move p{font-size:16px;margin-top:8px}
+ .result{padding:0 22px;gap:14px;bottom:max(24px,env(safe-area-inset-bottom))}.grade b{font-size:68px}.grade{font-size:22px}.word{font-size:13px}.word b{font-size:16px}#again{padding:0 24px}}
+@media (max-height:520px){h1,h2{font-size:28px}#intro>p{margin:8px 0;font-size:15px}#how{display:none}#intro{width:46vw}#keys button{width:68px;height:68px}#keys small{display:none}#keys{padding-bottom:14px}.grade b{font-size:52px}#end .move p{font-size:15px;margin-top:6px}#end .move{top:20px;width:36vw}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#notesEnd p{position:absolute;left:0;top:0;width:max-content;max-width:210px;font-size:17px;line-height:1.28;font-weight:600;opacity:0;text-wrap:balance}body:not([data-screen=end]) #notesEnd{display:none}
+@media (max-width:760px) and (orientation:portrait){#notesEnd p{max-width:124px;font-size:14.5px}.n span{opacity:0}.n.next span{opacity:1}.n.done span,.n.miss span{opacity:0}}
+@media (max-height:520px){#notesEnd p{font-size:14px;max-width:170px}}
+.n span{transition:opacity .12s}.n.near span,.n.next.near span{opacity:0}
