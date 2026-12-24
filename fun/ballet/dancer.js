@@ -78,7 +78,7 @@ export function skeleton(p,x=0){const br=p.breath||0,c=Math.cos(p.yaw*D),s=Math.
  const cr=Math.cos(p.roll*D),sr=Math.sin(p.roll*D),X=[cr,sr,0],up=h=>{const a=(p.pitch-p.arch*lim((h-40)/190,0,1))*D;return[-sr*Math.cos(a),cr*Math.cos(a),Math.sin(a)]},fw=h=>{const a=(p.pitch-p.arch*lim((h-40)/190,0,1))*D;return[sr*Math.sin(a),-cr*Math.sin(a),Math.cos(a)]},sp=h=>{let v=[0,0,0],n=8;for(let i=0;i<n;i++)v=add(v,up(h*(i+.5)/n),h/n);return v};
  const chain=(o,d,l)=>{const J=[o];d.forEach((v,i)=>J.push(add(J[i],nrm(v),l[i])));return J},lift=a=>lim(a[0][1],0,1)*16;
  const l=chain(add(sp(-4),X,25),p.l,[215,200,72]),r=chain(add(sp(-4),X,-25),p.r,[215,200,72]),al=chain(add(add(sp(203),X,63),[0,lift(p.al)+5*br,0]),p.al,[112,102,62]),ar=chain(add(add(sp(203),X,-63),[0,lift(p.ar)+5*br,0]),p.ar,[112,102,62]);
- const lowest=J=>Math.min(J[3][1]-9*lim(1-Math.abs(J[3][1]-J[2][1])/72,0,1),J[2][1]-13),y=-Math.min(lowest(l),lowest(r))+p.air,tl=rot(l[3]),tr=rot(r[3]),ox=x-mx(tl[0],tr[0],p.sup)*(p.air>1?Math.max(0,1-p.air/60):1);
+ const lowest=J=>Math.min(J[3][1]-9*lim(1-Math.abs(J[3][1]-J[2][1])/72,0,1),J[2][1]-13),gy=-Math.min(lowest(l),lowest(r)),y=p.fly==null?gy+p.air:mx(gy,Math.max(gy,425+p.air),p.fly),tl=rot(l[3]),tr=rot(r[3]),ox=x-mx(tl[0],tr[0],p.sup)*(p.air>1?Math.max(0,1-p.air/60):1);
  const pr=v=>{const q=rot(v);return[q[0]+ox,q[1]+y-q[2]*.15,q[2]]};
  return{p,pr,rot,sp,up,fw,X,l,r,al,ar,pt:(h,phi,k=1)=>{const g=ring(h).map(v=>v*(1+.05*br*lim(1-Math.abs(h-160)/70,0,1))),S=Math.sin(phi*D),C=Math.cos(phi*D);return add(add(sp(h),X,g[0]*S*k),fw(h),(C>0?g[1]:g[2])*C*k)},out:(phi,h)=>rot(add(X.map(v=>v*Math.sin(phi*D)),fw(h),Math.cos(phi*D)))[2]}}
 const fwd=K=>K.fw(200);

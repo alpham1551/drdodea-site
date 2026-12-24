@@ -1,4 +1,4 @@
-import{POSES,LAG,arc,flip,flat,unflat,weaken,strokes,skeleton}from'./dancer.js';import{draw,grain,spline,rng}from'./ink.js';import{CUT,END,BEATS,CHART,MOVES,WORDS,PERFECT,WINDOW,grade,bodyAt,xAt}from'./dance.js';
+import{POSES,LAG,arc,flip,flat,unflat,weaken,strokes,skeleton}from'./dancer.js';import{draw,grain,spline,rng}from'./ink.js';import{CUT,END,BEATS,CHART,MOVES,WORDS,PERFECT,WINDOW,grade,bodyAt,xAt,leap}from'./dance.js';
 const $=s=>document.querySelector(s),body=document.body,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 const cv=$('#stage'),g=cv.getContext('2d'),ink=document.createElement('canvas'),ig=ink.getContext('2d');let W,H,d,k,floor,cx,phone;
 // ---- stage
@@ -13,7 +13,6 @@ const A={cur:flat(POSES.ready),vel:Array(N).fill(0),x:-150,xv:0,tau:CUT,push:0,w
 const loopOf=L=>u=>{const n=L.length,q=((u%n)+n)%n,i=Math.floor(q);return mixf(L[i],L[(i+1)%n],soft(q-i))};
 const IDLE=loopOf(['ready','rest2','ready','rest3'].map(n=>flat(POSES[n])));
 function spinAt(u){let a=0,head=null;CHART.forEach((c,i)=>{if(!c.spin||!A.spins[i]||u<c.t)return;const n=CHART[i+1],D=n.t-c.t,t0=c.t+(c.late?D*.22:D*.06),t1=n.t-(c.late?D*.04:D*.10),q=lim((u-t0)/(t1-t0),0,1),e=q<.12?q*q/.24*1.136:q>.88?1-(1-q)**2/.24*1.136:.0682+(q-.12)*1.1363;a+=360*e*c.side;if(q>0&&q<1)head=e*360});return{a,head}}
-function airAt(u){for(let i=0;i<CHART.length;i++){const c=CHART[i];if(!c.jump||u<c.t+.03)continue;const n=CHART[i+1].t,d=Math.min(.74,(n-c.t)*.94),q=(u-c.t-.03)/d;if(q<1)return c.jump*(A.airQ[i]??1)*4*q*(1-q)*(d>.6?1.1:.8)}return 0}
 function step(dt,now){let goal,gx;
  if(A.mode==='dance'){const t=song(),lead=.075,i=R.findIndex(r=>r.state==='wait'),gate=i<0?1e9:CHART[i].t+.045;A.push*=Math.exp(-dt*7);const want=Math.min(gate,t+lead+A.push),diff=want-A.tau;A.tau=Math.min(gate,A.tau+dt*lim(1+diff*8,0,2.2));
   goal=bodyAt(A.tau);gx=xAt(A.tau)[0]*(phone?.42:1.15);A.weak+=(A.weakTo-A.weak)*(1-Math.exp(-dt*11));A.weakTo*=Math.exp(-dt*1.5);if(A.weak>.02){const w=weaken(unflat(goal),A.weak);goal=mixf(goal,flat({...w,air:0}),1)}
@@ -27,7 +26,7 @@ function alive(p,now){const r=A.mode==='dance'?.55:1,b=Math.sin(now*1.75),b2=Mat
  const arm=(J,s,ph)=>{const u=Math.sin(now*1.1+ph);J[0][1]+=.045*b*r;J[1][1]+=(.06*b2+.04*u)*r;J[1][0]+=s*.03*u*r;J[2][1]+=(.13*b3+.09*Math.sin(now*1.1+ph-.8))*r;J[2][2]+=.07*Math.sin(now*.9+ph)*r};arm(p.al,1,0);arm(p.ar,-1,1.3);
  p.pitch+=(-1.5*b+.6*Math.sin(now*.7))*r;p.roll+=1.3*Math.sin(now*.62)*r+A.shiver*Math.sin(now*19);p.tilt+=(1.8*b2+2*Math.sin(now*.53))*r;p.yaw+=2.6*Math.sin(now*.41)*r}
 function pose(now){const p=unflat(A.cur);p.sup=lim(p.sup,0,1);p.air=0;p.head=lim(p.head*1.35,-1,1);
- if(A.mode==='dance'){const s=spinAt(A.tau);p.yaw+=s.a;p.air=airAt(A.tau);if(s.head!=null){const q=s.head%360;p.head=(p.head<0?-1:1)*(q<150?1:q<215?.2:1);p.nape=1}
+ if(A.mode==='dance'){const s=spinAt(A.tau);p.yaw+=s.a;Object.assign(p,leap(A.tau,i=>A.airQ[i]??1));if(s.head!=null){const q=s.head%360;p.head=(p.head<0?-1:1)*(q<150?1:q<215?.2:1);p.nape=1}
   if(A.patter){const f=now*46;for(const[L,s]of[[p.l,1],[p.r,-1]]){L[0][2]+=.07*s*Math.sin(f);L[1][2]-=.12*Math.max(0,s*Math.sin(f));L[0][0]+=.02*s*Math.cos(f)}}}
  else if(A.mode==='end'&&A.air)p.air=A.air+(calm?0:12*Math.sin(now*1.4));
  if(!calm)alive(p,now);else p.roll+=A.shiver*Math.sin(now*19);p.bob=lim(A.bob,-26,26);return p}

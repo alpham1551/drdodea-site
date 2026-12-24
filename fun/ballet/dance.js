@@ -5,11 +5,13 @@ export const CUT=7.80,END=46.6;
 const T=[7.97,8.54,9.09,9.63,10.17,10.71,11.25,11.78,12.33,12.86,13.41,13.94,14.49,15.00,15.54,16.06,16.60,17.14,17.67,18.22,18.78,19.30,19.84,20.40,20.94,21.45,22.01,22.52,23.05,23.58,24.14,24.65,25.18,25.72,26.27,26.80,27.34,27.87,28.43,28.97,29.52,30.09,30.65,31.19,31.75,32.28,32.83,33.36,33.88,34.41,34.94,35.46,35.98,36.52,37.06,37.60,38.15,38.68,39.20,39.74,40.29,40.82,41.36,41.92,42.47,43.03,43.57,44.10,44.63,45.18,45.72],at=i=>T[i-14];
 export const BEATS=T.filter((_,i)=>i%2===0);
 // every step: gather (the way in), hit (the accent on the beat), grow (the way it keeps moving)
+// a leap is carried by the hips: they rise from standing height and come back down as the legs close under her
+export function leap(u,q=()=>1){for(let i=0;i<CHART.length;i++){const c=CHART[i];if(!c.jump||u<c.t+.03)continue;const d=Math.min(.86,(CHART[i+1].t-c.t)*.94),p=(u-c.t-.03)/d,s=v=>{v=Math.min(1,v);return v*v*(3-2*v)};if(p<1)return{air:c.jump*4*p*(1-p)*q(i),fly:s(p/.2)*s((1-p)/.2)*q(i)}}return{air:0,fly:null}}
 const S={
  bourree:['Bourrée','releve1','bourree','bourree2',{run:1}],tendu:['Tendu','coupe','tendu','tendu2'],plie:['Plié','echappe','plie','plie2'],passe:['Passé','gather','passe1','passe2'],
  arabesque:['Arabesque','coupe','arabesque','arabesque2'],attitude:['Attitude','passe1','attitude','attitude2'],pirouette:['Pirouette','fourth','pirouette','pirouette2',{spin:1}],
  developpe:['Développé','passe1','developpe','developpe2'],releve:['Relevé','gather','releve1','releve2'],echappe:['Échappé','gather','echappe','echappe2'],battement:['Battement','coupe','battement','battement2'],
- pasdechat:['Pas de chat','gather','pasdechat','pasdechat2',{jump:140}],grandjete:['Grand jeté','lunge','grandjete','grandjete2',{jump:185}],fouette:['Fouetté','gather','fouette','pirouette',{spin:1,late:1}],
+ pasdechat:['Pas de chat','gather','pasdechat','pasdechat2',{jump:140}],grandjete:['Grand jeté','lunge','grandjete','grandjete2',{jump:165}],fouette:['Fouetté','gather','fouette','pirouette',{spin:1,late:1}],
  chaines:['Chaînés','releve1','releve1','releve1',{spin:1}],finale:['Finale','fourth','finale','finale2']};
 // [half-beat, key, step, stage position, side, hold until]
 const C=[[18,'W','bourree',-120,1],[20,'A','tendu',-150,1],[22,'S','plie',-120,1],[23,'W','releve',-90,1],[24,'A','arabesque',0,1],[26,'S','plie',20,1],[27,'W','passe',30,1],[28,'D','pirouette',30,1],[30,'A','developpe',20,1],[32,'S','plie',40,1],[33,'W','echappe',50,1],
@@ -21,6 +23,7 @@ const P=(n,side)=>flat(side<0?flip(POSES[n]):POSES[n]);
 // one key list for the whole solo; between two keys the body is always on its way
 export const KEYSET=(()=>{const K=[{t:CUT-3,v:P('ready',1),x:-150},{t:at(16),v:P('rest2',1),x:-150}];CHART.forEach((c,j)=>{const[,g,h,w]=S[c.step],n=CHART[j+1],stop=n?n.t:END,D=stop-c.t;
   K.push({t:c.t,v:P(g,c.side),x:null});K.push({t:c.t+(c.k==='A'?Math.min(.36,D*.5):Math.min(.24,D*.42)),v:P(h,c.side),x:c.run||c.jump||c.spin?null:c.x});
+  if(c.jump&&D>.8){K.push({t:c.t+.5,v:P(w,c.side),x:null});K.push({t:c.t+.86,v:P('landing',c.side),x:c.x});return}
   const gt=c.to?c.to-.05:stop-Math.min(.5,D*.46);if(gt-c.t>.3)K.push({t:gt,v:P(w,c.side),x:c.x});else K.at(-1).x??=c.x});
  K.push({t:END+1,v:P('finale2',1),x:0});return K})();
 function track(K,get){const I=K.filter(k=>get(k)!=null),t=I.map(k=>k.t),v=I.map(k=>[].concat(get(k))),n=I.length,s=v.map((a,i)=>a.map((q,c)=>{if(!i||i===n-1)return 0;const h0=t[i]-t[i-1],h1=t[i+1]-t[i],d0=(q-v[i-1][c])/h0,d1=(v[i+1][c]-q)/h1;return d0*d1<=0?0:3*(h0+h1)/((2*h1+h0)/d0+(h1+2*h0)/d1)}));
