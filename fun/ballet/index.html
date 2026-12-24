@@ -1,11 +1,11 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>On the beat: a ballet in 35 seconds</title><meta name="description" content="Play the timing, she does the hard part. A one-screen ballet game to Tchaikovsky."><meta name="theme-color" content="#f8f4ec"><link rel="stylesheet" href="style.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ballet</title><meta name="description" content="Play the timing, she does the hard part. A one-screen ballet game to Tchaikovsky."><meta name="theme-color" content="#f8f4ec"><link rel="stylesheet" href="style.css"></head>
 <body data-screen="start"><canvas id="stage" aria-hidden="true"></canvas>
 <div id="track" aria-hidden="true"><i class="rail"></i><div id="notes"></div><b class="ring"></b><p id="say"></p></div>
-<section id="intro"><h1>You keep time.<br>She does the hard part.</h1><p>Press each key as it reaches the ring. She dances on without stopping, so your timing and your key shape every move. Hold the long ones.</p>
+<section id="intro"><h1>You keep time.<br>She does the hard part.</h1><p>Press each arrow as it reaches the ring. She dances on without stopping, so your timing shapes every move. Hold the long ones. <span class="kb">On a keyboard, use the arrow keys or W, A, S, D.</span></p>
 <div id="how"></div>
 <div class="go"><button id="play" disabled>Loading music</button><p><b>Dance of the Sugar Plum Fairy</b><br>Tchaikovsky, 35 seconds</p></div></section>
 <div id="notesEnd"></div>
 <section id="end" aria-live="polite"><div class="move"><h2></h2><p></p></div><div class="result"><p class="grade"><b></b><span>/10</span></p><p class="word"><b></b><br>A game grade, for rhythm only</p><button id="again">Replay</button></div></section>
-<div id="keys"><div><button data-k="W" aria-label="W, rise">W<small>Rise</small></button><button data-k="A" aria-label="A, extend">A<small>Extend</small></button></div><div><button data-k="S" aria-label="S, bend">S<small>Bend</small></button><button data-k="D" aria-label="D, turn or jump">D<small>Turn, jump</small></button></div></div>
+<div id="keys"><div><button data-k="W" aria-label="Up: rise"><small>Rise</small></button><button data-k="S" aria-label="Down: bend"><small>Bend</small></button></div><div><button data-k="A" aria-label="Left: extend"><small>Extend</small></button><button data-k="D" aria-label="Right: turn or jump"><small>Turn, jump</small></button></div></div>
 <footer>Music: Kevin MacLeod, <a href="https://incompetech.com" rel="noopener">incompetech.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, excerpt, faded</footer>
 <script type="module" src="main.js"></script></body></html>

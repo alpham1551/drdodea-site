@@ -1,11 +1,14 @@
 import{POSES,LAG,arc,flip,flat,unflat,weaken,strokes,skeleton}from'./dancer.js';import{draw,grain,spline,rng}from'./ink.js';import{CUT,END,BEATS,CHART,MOVES,WORDS,PERFECT,WINDOW,grade,bodyAt,xAt,leap}from'./dance.js';
 const $=s=>document.querySelector(s),body=document.body,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,lim=(v,a,b)=>Math.min(b,Math.max(a,v));
-const cv=$('#stage'),g=cv.getContext('2d'),ink=document.createElement('canvas'),ig=ink.getContext('2d');let W,H,d,k,floor,cx,phone;
+const cv=$('#stage'),g=cv.getContext('2d'),ink=document.createElement('canvas'),ig=ink.getContext('2d');let W,H,d,k,floor,cx,phone,tall;
+// inside, the four controls keep the names W A S D; on screen they are always arrows
+const TURN={W:0,D:90,S:180,A:270},DIR={W:'up',A:'left',S:'down',D:'right'},arrow=q=>`<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(${TURN[q]} 12 12)" d="M12 21V3.5M4.8 10.7 12 3.5l7.2 7.2"/></svg>`;
+for(const b of document.querySelectorAll('#keys button'))b.insertAdjacentHTML('afterbegin',arrow(b.dataset.k));
 // ---- stage
 function blob(seed,rx,ry){const r=rng(seed),P=Array.from({length:9},(_,i)=>{const a=i/9*6.283,q=.9+.22*r();return[Math.cos(a)*rx*q,Math.sin(a)*ry*q]}),L=spline([...P,P[0],P[1],P[2]],.05),n=L.length,p=new Path2D();L.forEach((q,i)=>i?p.lineTo(...q):p.moveTo(...q));return p}
 const B1=blob(4,1,.92),B2=blob(9,1,.84);
-function size(){W=innerWidth;H=innerHeight;d=Math.min(2,devicePixelRatio||1);for(const c of[cv,ink]){c.width=W*d;c.height=H*d}phone=W<=760&&H>W;layout()}
-function layout(){const s=body.dataset.screen;if(phone){k=Math.min(H*(s==='play'?.56:s==='end'?.5:.44)/1010,W/1090);floor=H*(s==='play'?.79:s==='end'?.82:.74)}else{k=H*.74/1010;floor=H*.94}cx=phone?W/2:s==='play'?W/2:W*(s==='end'?.64:.7);if(!view.k)Object.assign(view,{k,floor,cx})}
+function size(){W=innerWidth;H=innerHeight;d=Math.min(2,devicePixelRatio||1);for(const c of[cv,ink]){c.width=W*d;c.height=H*d}phone=W<=760&&H>W;tall=H>W&&W<=1100;layout()}
+function layout(){const s=body.dataset.screen;if(tall&&s==='play'){floor=Math.min(H*.79,$('#keys').offsetTop-16);k=Math.min(H*.56/1010,W/1090,(floor-118)/1180)}else if(phone){k=Math.min(H*(s==='end'?.5:.44)/1010,W/1090);floor=H*(s==='end'?.82:.74);if(s==='start'){const i=$('#intro'),p=i.querySelector('p');floor=Math.min(floor,i.offsetTop+$('#how').offsetTop-12);k=Math.min(k,(floor-i.offsetTop-p.offsetTop-p.offsetHeight-8)/880)}}else{k=H*.74/1010;floor=H*.94}cx=phone?W/2:s==='play'?W/2:W*(s==='end'?.64:.7);if(!view.k)Object.assign(view,{k,floor,cx})}
 const view={};addEventListener('resize',size);
 // ---- dancer. A dance clock runs along one continuous curve; the player's presses hold it back or let it go.
 const mixf=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u),soft=u=>u*u*(3-2*u),N=LAG.length;
@@ -15,7 +18,7 @@ const IDLE=loopOf(['ready','rest2','ready','rest3'].map(n=>flat(POSES[n])));
 function spinAt(u){let a=0,head=null;CHART.forEach((c,i)=>{if(!c.spin||!A.spins[i]||u<c.t)return;const n=CHART[i+1],D=n.t-c.t,t0=c.t+(c.late?D*.22:D*.06),t1=n.t-(c.late?D*.04:D*.10),q=lim((u-t0)/(t1-t0),0,1),e=q<.12?q*q/.24*1.136:q>.88?1-(1-q)**2/.24*1.136:.0682+(q-.12)*1.1363;a+=360*e*c.side;if(q>0&&q<1)head=e*360});return{a,head}}
 function step(dt,now){let goal,gx;
  if(A.mode==='dance'){const t=song(),lead=.075,i=R.findIndex(r=>r.state==='wait'),gate=i<0?1e9:CHART[i].t+.045;A.push*=Math.exp(-dt*7);const want=Math.min(gate,t+lead+A.push),diff=want-A.tau;A.tau=Math.min(gate,A.tau+dt*lim(1+diff*8,0,2.2));
-  goal=bodyAt(A.tau);gx=xAt(A.tau)[0]*(phone?.42:1.15);A.weak+=(A.weakTo-A.weak)*(1-Math.exp(-dt*11));A.weakTo*=Math.exp(-dt*1.5);if(A.weak>.02){const w=weaken(unflat(goal),A.weak);goal=mixf(goal,flat({...w,air:0}),1)}
+  goal=bodyAt(A.tau);gx=xAt(A.tau)[0]*(tall?.42:1.15);A.weak+=(A.weakTo-A.weak)*(1-Math.exp(-dt*11));A.weakTo*=Math.exp(-dt*1.5);if(A.weak>.02){const w=weaken(unflat(goal),A.weak);goal=mixf(goal,flat({...w,air:0}),1)}
   const c=CHART.find((c,j)=>c.run&&A.tau>c.t&&A.tau<CHART[j+1].t);A.patter=c?1:0;
   if(A.over){const u=(now-A.over.t)/A.over.d;if(u>=1)A.over=null;else goal=mixf(goal,A.over.v,A.over.k*soft(Math.min(1,u/.28))*soft(Math.min(1,(1-u)/.6)))}}
  else if(A.mode==='idle'){goal=IDLE(now/2.6);gx=phone?0:-20;A.patter=0}else{goal=A.to;gx=A.endX;A.patter=0}
@@ -48,12 +51,12 @@ let R=[],stray=0,idx=0,held=null,pps=170;const els=[];
 async function start(){if(state==='loading')return;state='loading';ac||=new(window.AudioContext||window.webkitAudioContext)();await ac.resume();buf||=await ac.decodeAudioData(await music);srcNode?.stop();srcNode=ac.createBufferSource();srcNode.buffer=buf;srcNode.connect(ac.destination);t0=ac.currentTime+.9;srcNode.start(t0);
  R=CHART.map(c=>({err:null,hold:c.to?0:null,state:'wait'}));stray=0;held=null;petals.length=0;Object.assign(A,{shiver:0,weak:0,weakTo:0,push:0,over:null,tau:CUT-.9,spins:CHART.map(()=>true),airQ:CHART.map(()=>1)});$('#notesEnd').replaceChildren();screen('play');buildTrack();state='play';A.mode='dance'}
 function screen(s){body.dataset.screen=s;layout()}
-function buildTrack(){pps=phone?138:190;const N=$('#notes');N.replaceChildren();els.length=0;CHART.forEach((c,i)=>{const e=document.createElement('div');e.className='n';if(c.to){const h=document.createElement('i');h.style.width=(c.to-c.t)*pps+'px';e.append(h)}const b=document.createElement('b'),s=document.createElement('span');b.textContent=c.k;s.textContent=c.name;e.append(b,s);N.append(e);els.push(e)})}
+function buildTrack(){pps=phone?138:190;const N=$('#notes');N.replaceChildren();els.length=0;CHART.forEach((c,i)=>{const e=document.createElement('div');e.className='n';if(c.to){const h=document.createElement('i');h.style.width=(c.to-c.t)*pps+'px';e.append(h)}const b=document.createElement('b'),s=document.createElement('span');b.innerHTML=arrow(c.k);s.textContent=c.name;e.append(b,s);N.append(e);els.push(e)})}
 let sayT=0;function say(t,col){const s=$('#say');s.textContent=t;s.style.color=col||'';s.style.opacity=1;sayT=performance.now()}
 const WRONG={W:'releve2',A:'tendu',S:'plie',D:'pirouette'};
 function press(key){$(`#keys [data-k=${key}]`)?.classList.add('on');if(state!=='play'||held)return;const t=song(),i=R.findIndex(r=>r.state==='wait'),c=CHART[i];if(!c)return;const err=t-c.t,now=performance.now()/1e3;if(Math.abs(err)>WINDOW){stray++;return}
  // the wrong key: her body starts the move that key stands for, then has to catch up
- if(key!==c.k){if(err<-.12){stray++;return}lose(i,now,WRONG[key],.72,.55);say('That was '+key);return}
+ if(key!==c.k){if(err<-.12){stray++;return}lose(i,now,WRONG[key],.72,.55);say('That was '+DIR[key]);return}
  const good=Math.abs(err)<=PERFECT,off=lim((Math.abs(err)-PERFECT)/(WINDOW-PERFECT),0,1),u=good?0:.3+.5*off;R[i].err=err;R[i].state=c.to?'hold':'done';els[i].classList.add('done');A.weakTo=u;if(good)A.weak*=.4;A.airQ[i]=1-.5*u;if(err<0)A.push=Math.min(.16,-err*.9);if(!good)A.shiver=1.5+4*off;
  if(good){petals.push({t:now,x:A.x});pulse=1;const r=$('.ring');r.classList.add('hit');setTimeout(()=>r.classList.remove('hit'),150);say('Perfect','#a8483f')}else say(err<0?'Early':'Late');if(c.to)held={i,key,from:Math.max(t,c.t)}}
 function lose(i,now,p,k,d){R[i].state='miss';els[i].classList.add('miss');A.spins[i]=false;A.airQ[i]=.18;A.weakTo=.7;A.shiver=4;A.over={t:now,d,k,v:mixf(flat(CHART[i].side<0?flip(POSES[p]):POSES[p]),A.cur,0)}}
@@ -81,7 +84,7 @@ for(const b of document.querySelectorAll('#keys button')){b.addEventListener('po
 $('#play').onclick=$('#again').onclick=e=>{e.currentTarget.blur();start()};
 document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend():ac.resume()});addEventListener('blur',()=>{for(const q of'WASD')release(q)});
 // ---- the four keys, each with the move it makes
-for(const[q,p,n]of[['W','releve','Rise'],['A','arabesque','Extend'],['S','plie','Bend'],['D','pasdechat','Turn, jump']]){const e=document.createElement('div'),c=document.createElement('canvas'),b=document.createElement('b');b.textContent=q;c.width=258;c.height=300;const x=c.getContext('2d'),s=p==='arabesque'?.235:.27;x.setTransform(s,0,0,-s,p==='arabesque'?150:129,292);draw(x,strokes({...POSES[p],air:p==='pasdechat'?90:0},0).map(o=>o.erase?o:{...o,w:o.w*1.5}),2);e.append(c,b,n);$('#how').append(e)}
+for(const[q,p,n]of[['W','releve','Rise'],['S','plie','Bend'],['A','arabesque','Extend'],['D','pasdechat','Turn, jump']]){const e=document.createElement('div'),c=document.createElement('canvas'),b=document.createElement('b');b.innerHTML=arrow(q);c.width=258;c.height=300;const x=c.getContext('2d'),s=p==='arabesque'?.235:.27;x.setTransform(s,0,0,-s,p==='arabesque'?150:129,292);draw(x,strokes({...POSES[p],air:p==='pasdechat'?90:0},0).map(o=>o.erase?o:{...o,w:o.w*1.5}),2);e.append(c,b,n);$('#how').append(e)}
 let last=performance.now();function loop(ms){const dt=Math.min(.05,(ms-last)/1e3);last=ms;if(state==='play')tick(song(),ms/1e3);else pulse*=.95;const now=performance.now()/1e3;step(dt,now);render(now,dt);if(ms-sayT>420)$('#say').style.opacity=0;requestAnimationFrame(loop)}
-size();A.x=0;requestAnimationFrame(loop);
+size();document.fonts.ready.then(layout);A.x=0;requestAnimationFrame(loop);
 window.ballet={song,A,CHART,MOVES,get R(){return R},get state(){return state},show:(n,i)=>{state='end';$('#notesEnd').replaceChildren();show(n,i)},score:()=>grade(R,stray)};
