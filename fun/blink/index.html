@@ -8,38 +8,39 @@
 <meta name="theme-color" content="#1f4040">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d9534f'/%3E%3Ccircle cx='16' cy='17' r='7' fill='%23fff0c2'/%3E%3Cpath d='M0 19h32v13H0z' fill='%2333244f'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/national-park.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><script src="words.js"></script>
 </head>
 <body data-state="loading">
-<canvas id="view" aria-label="A quiet beach seen from one spot, with the sea ahead and a leaning tree on the right"></canvas>
+<canvas id="view" data-wl="reader.picture"></canvas>
 
 <main id="menu">
-  <h1>Blink</h1>
-  <p class="lead">One beach, one year. Every time you blink, time moves on.</p>
+  <h1 data-w="menu.title"></h1>
+  <p class="lead" data-w="menu.lead"></p>
   <ol>
-    <li>Allow the camera, so the game can see you blink.</li>
-    <li class="mouse">Move your mouse to look around.</li>
-    <li class="touch">Drag with a finger to look around.</li>
-    <li>Blink, and the next moment comes. You can’t go back.</li>
+    <li data-w="menu.step1"></li>
+    <li class="mouse" data-w="menu.step2"></li>
+    <li class="touch" data-w="menu.step2phone"></li>
+    <li data-w="menu.step3"></li>
   </ol>
   <div class="go">
-    <button id="start">Start</button>
-    <button id="nocam" class="plain">Play without a camera</button>
+    <button id="start" data-w="menu.start"></button>
+    <button id="nocam" class="plain" data-w="menu.noCamera"></button>
   </div>
-  <p class="small">The camera picture is read on your device. It is never saved or sent. Best with sound and light on your face.</p>
+  <p class="small" data-w="menu.small"></p>
 </main>
 
 <section id="check" aria-live="polite" hidden>
-  <p id="msg">Waking up the camera</p>
+  <p id="msg" data-w="camera.waking"></p>
   <div id="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="go"><button id="skip" class="plain">Play without a camera</button><button id="back" class="plain">Back</button></div>
+  <div class="go"><button id="skip" class="plain" data-w="menu.noCamera"></button><button id="back" class="plain" data-w="camera.back"></button></div>
 </section>
 
 <p id="hint" role="status"></p>
-<blockquote id="quote" aria-live="polite"><p class="sr">Tell me, what is it you plan to do with your one wild and precious life?</p><div id="art" aria-hidden="true"></div><footer>Mary Oliver, <cite>The Summer Day</cite></footer></blockquote>
+<blockquote id="quote" aria-live="polite"><p class="sr"></p><div id="art" aria-hidden="true"></div><footer><span data-w="quote.author"></span>, <cite data-w="quote.poem"></cite></footer></blockquote>
 
-<button id="mute" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><g class="on" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15.200 9.200a4 4 0 0 1 0 5.600"/><path d="M17.900 6.700a7.500 7.500 0 0 1 0 10.600"/></g><path class="off" d="M15.500 9.500l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg></button>
-<p id="credit">Music: “Gymnopedie No 1”, Kevin MacLeod (<a href="https://incompetech.com" rel="noopener">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, softened</p>
+<button id="mute" aria-pressed="false" data-wl="reader.sound"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><g class="on" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15.200 9.200a4 4 0 0 1 0 5.600"/><path d="M17.900 6.700a7.500 7.500 0 0 1 0 10.600"/></g><path class="off" d="M15.500 9.500l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg></button>
+<p id="credit"><span data-w="credit.before"></span> (<a href="https://incompetech.com" rel="noopener">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, <span data-w="credit.after"></span></p>
+<script>for(const e of document.querySelectorAll('[data-w]'))e.innerText=e.dataset.w.split('.').reduce((o,k)=>o[k],WORDS);for(const e of document.querySelectorAll('[data-wl]'))e.setAttribute('aria-label',e.dataset.wl.split('.').reduce((o,k)=>o[k],WORDS))</script>
 <script type="module" src="main.js"></script>
 </body>
 </html>

@@ -1,32 +1,33 @@
 {
+const say = (t, o) => t.replace(/\{(\w+)\}/g, (m, k) => k in o ? o[k] : m); // fills the { } in words.js
 const $ = id => document.getElementById(id), { REG, simulate } = MODEL, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), PI = Math.PI;
 const END = 24, still = matchMedia('(prefers-reduced-motion: reduce)').matches, num = n => Math.round(n).toLocaleString('en-GB');
-const span = m => { m = Math.round(m); return m === 12 ? '1 year' : m && m % 6 === 0 && m > 6 ? `${m / 12} years` : `${m} month${m === 1 ? '' : 's'}`; };
+const span = m => { m = Math.round(m); return m === 12 ? WORDS.time.year : m && m % 6 === 0 && m > 6 ? say(WORDS.time.years, { n: m / 12 }) : m === 1 ? WORDS.time.month : say(WORDS.time.months, { n: m }); };
 const load = k => { try { return JSON.parse(localStorage[k] || 'null'); } catch { return null; } }, store = (k, v) => { try { localStorage[k] = JSON.stringify(v); } catch {} };
-const FIELDS = { age: ['Age', 'yrs', 18, 90], height: ['Height', 'cm', 130, 220], weight: ['Weight', 'kg', 40, 250], neck: ['Neck', 'cm', 25, 65], chest: ['Chest', 'cm', 65, 190], arm: ['Upper arm', 'cm', 18, 70], waist: ['Waist', 'cm', 50, 220], hip: ['Hips', 'cm', 65, 220], thigh: ['Thigh', 'cm', 35, 120] };
+const FIELDS = { age: [WORDS.body.age, WORDS.body.years, 18, 90], height: [WORDS.body.height, 'cm', 130, 220], weight: [WORDS.body.weight, 'kg', 40, 250], neck: [WORDS.body.neck, 'cm', 25, 65], chest: [WORDS.body.chest, 'cm', 65, 190], arm: [WORDS.body.arm, 'cm', 18, 70], waist: [WORDS.body.waist, 'cm', 50, 220], hip: [WORDS.body.hip, 'cm', 65, 220], thigh: [WORDS.body.thigh, 'cm', 35, 120] };
 const DEFAULT = { sex: 'male', age: 28, height: 183, weight: 133, neck: 48, chest: 127, arm: 45, waist: 128, hip: 132, thigh: 72 };
 const S = { strength: .5, hours: 5, deficit: 500, ghost: true, ...load('bf2.plan'), month: 0 };
 let B = { ...DEFAULT, ...load('bf3.body') };
 
 /* ---------- measurements, edited in place ---------- */
 const form = $('form'), row = (k, l, mid) => `<div class="row" id="f-${k}">${l}${mid}<span class="res" id="r-${k}"></span></div>`;
-form.innerHTML = '<div class="seg" role="radiogroup" aria-label="Gender"><label><input type="radio" name="sex" value="male">Male</label><label><input type="radio" name="sex" value="female">Female</label></div><div class="row top"><span></span><span>Today</span><span id="when"></span></div>'
-  + Object.entries(FIELDS).map(([k, [n, u]]) => row(k, `<label for="i-${k}">${n}</label>`, `<span class="in"><input id="i-${k}" name="${k}" type="number" inputmode="decimal" enterkeyhint="done" step="any" autocomplete="off"><i>${u}</i></span>`)).join('') + row('bodyFat', '<b>Body fat</b>', '<span class="fat"><span id="fat0"></span> <i>%</i></span>');
+form.innerHTML = `<div class="seg" role="radiogroup" aria-label="${WORDS.reader.gender}"><label><input type="radio" name="sex" value="male">${WORDS.body.male}</label><label><input type="radio" name="sex" value="female">${WORDS.body.female}</label></div><div class="row top"><span></span><span>${WORDS.body.today}</span><span id="when"></span></div>`
+  + Object.entries(FIELDS).map(([k, [n, u]]) => row(k, `<label for="i-${k}">${n}</label>`, `<span class="in"><input id="i-${k}" name="${k}" type="number" inputmode="decimal" enterkeyhint="done" step="any" autocomplete="off"><i>${u}</i></span>`)).join('') + row('bodyFat', `<b>${WORDS.body.bodyFat}</b>`, '<span class="fat"><span id="fat0"></span> <i>%</i></span>');
 const put = () => { for (const k in FIELDS) { form[k].value = B[k]; form[k].removeAttribute('aria-invalid'); } form.sex.value = B.sex; $('err').textContent = ''; };
-const wrong = (k, v) => { const [n, u, lo, hi] = FIELDS[k]; return !(v >= lo && v <= hi) ? `${n} can be ${lo} to ${hi}${u && ' ' + u}.` : k === 'waist' && v - B.neck < 15 || k === 'neck' && B.waist - v < 15 ? 'The waist must be at least 15 cm more than the neck.' : ''; };
+const wrong = (k, v) => { const [n, u, lo, hi] = FIELDS[k]; return !(v >= lo && v <= hi) ? say(WORDS.body.range, { name: n, low: lo, high: hi, unit: u }) : k === 'waist' && v - B.neck < 15 || k === 'neck' && B.waist - v < 15 ? WORDS.body.waistNeck : ''; };
 // A new weight moves the tape sizes with it, by the same rules as the simulation. Going back to the old weight gives the old sizes back.
 let anchor = null;
-const resize = kg => { anchor ||= { ...B }; const b = { ...B, weight: kg }, q = kg / anchor.weight; for (const k of REG) { const [, , lo, hi] = FIELDS[k]; b[k] = q === 1 ? anchor[k] : clamp(Math.round(anchor[k] * q ** MODEL.C.power[B.sex][k]), lo, hi); form[k].value = b[k]; } tell(q === 1 ? '' : `Tape sizes estimated for ${kg} kg. Type over any you have measured.`, true); return b; };
+const resize = kg => { anchor ||= { ...B }; const b = { ...B, weight: kg }, q = kg / anchor.weight; for (const k of REG) { const [, , lo, hi] = FIELDS[k]; b[k] = q === 1 ? anchor[k] : clamp(Math.round(anchor[k] * q ** MODEL.C.power[B.sex][k]), lo, hi); form[k].value = b[k]; } tell(q === 1 ? '' : say(WORDS.body.estimated, { weight: kg }), true); return b; };
 const tell = (t, calm) => { $('err').textContent = t; $('err').classList.toggle('calm', !!calm); };
 form.oninput = e => { const k = e.target.name, v = k === 'sex' ? form.sex.value : parseFloat(e.target.value); tell(''); if (k !== 'sex') { const bad = !!wrong(k, v); e.target.setAttribute('aria-invalid', bad); if (bad) return; } if (k === 'weight') return change(resize(v)); anchor = null; change({ ...B, [k]: v }); };
-form.addEventListener('focusout', e => { const k = e.target.name, m = FIELDS[k] && wrong(k, parseFloat(e.target.value)); if (!m) return; tell(`${m} Kept ${B[k]}.`); e.target.value = B[k]; e.target.removeAttribute('aria-invalid'); });
+form.addEventListener('focusout', e => { const k = e.target.name, m = FIELDS[k] && wrong(k, parseFloat(e.target.value)); if (!m) return; tell(m + ' ' + say(WORDS.body.kept, { value: B[k] })); e.target.value = B[k]; e.target.removeAttribute('aria-invalid'); });
 form.addEventListener('focusin', e => { if (e.target.type === 'number') e.target.select(); });
 form.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } };
 $('reset').onclick = () => { anchor = null; change({ ...DEFAULT }); put(); try { localStorage.removeItem('bf3.body'); } catch {} };
 function change(b) { const tall = b.height !== B.height, sex = b.sex !== B.sex; B = b; store('bf3.body', b); if (sex && W) { W.use(SHAPE.make(b.sex)); warm = warm0 = null; dirty = true; } if (tall || sex || S.month >= .5) outline = true; else edited = true; recompute(); if (tall) { settle(); if (eye.part) aim(eye.part); } }
 
 /* ---------- plan and numbers ---------- */
-$('scale').innerHTML = [[0, 'Today'], [6, '6 months', 'opt'], [12, '1 year'], [18, '1.5 years', 'opt'], [24, '2 years']].map(([m, t, c]) => `<button class="${c || ''}" data-m="${m}" style="left:${m / END * 100}%">${t}</button>`).join('');
+$('scale').innerHTML = [[0, WORDS.timeline.today], [6, WORDS.timeline.month6, 'opt'], [12, WORDS.timeline.year1], [18, WORDS.timeline.month18, 'opt'], [24, WORDS.timeline.year2]].map(([m, t, c]) => `<button class="${c || ''}" data-m="${m}" style="left:${m / END * 100}%">${t}</button>`).join('');
 const fill = (el, v, from = el.min) => { el.value = v; const p = x => (x - el.min) / (el.max - el.min) * 100; el.style.setProperty('--a', Math.min(p(v), p(from)) + '%'); el.style.setProperty('--b', Math.max(p(v), p(from)) + '%'); };
 const at = (run, m) => { const w = clamp(m * 52.18 / 12, 0, run.length - 1), i = Math.min(run.length - 2, Math.floor(w)), f = w - i, o = {}; for (const k in run[0]) o[k] = run[i][k] + (run[i + 1][k] - run[i][k]) * f; return o; };
 let run = [], stopPlay = () => {}, saveT;
@@ -35,22 +36,21 @@ const recompute = () => { run = simulate(B, S); target(); paint(); save(); };
 function paint() {
   const s = Math.round(S.strength * 100), none = S.hours === 0, a = run[0], r = at(run, S.month), d = S.deficit;
   fill($('split'), s); $('oS').textContent = s + '%'; $('oR').textContent = 100 - s + '%'; $('splitBox').classList.toggle('off', none);
-  fill($('hours'), S.hours); $('oH').textContent = S.hours + ' h'; fill($('kcal'), -d, 0); fill($('month'), S.month);
-  $('oD').innerHTML = d ? `${num(Math.abs(d))} <small>kcal ${d > 0 ? 'under' : 'over'}</small>` : 'Maintenance'; $('kcal').setAttribute('aria-valuetext', d ? `${num(Math.abs(d))} kcal ${d > 0 ? 'under' : 'over'} maintenance` : 'Maintenance');
+  fill($('hours'), S.hours); $('oH').textContent = say(WORDS.plan.hours, { n: S.hours }); fill($('kcal'), -d, 0); fill($('month'), S.month);
+  const side = d > 0 ? WORDS.plan.under : WORDS.plan.over; $('oD').innerHTML = d ? `${num(Math.abs(d))} <small>${side}</small>` : WORDS.plan.maintenance; $('kcal').setAttribute('aria-valuetext', d ? say(WORDS.reader.calories, { number: num(Math.abs(d)), side }) : WORDS.plan.maintenance);
   const low = B.sex === 'male' ? 1500 : 1200, rate = (a.weight - run[4].weight) / 4 / a.weight * 100, bmi = a.weight / (B.height / 100) ** 2, least = Math.min(...run.map(x => x.food));
-  const warn = d <= 0 ? '' : bmi < 18.5 ? 'You are already underweight for your height. A deficit is not safe for you, so this model does not apply one. Please talk to a doctor.'
-    : a.gap < d * .5 ? 'You are already lean. This model does not apply the full deficit, and you should not either.'
-    : a.food < low ? `That leaves ${num(a.food)} kcal a day, below the usual minimum of ${num(low)}. Do not eat this little without a doctor.`
-    : least < low ? `Later this falls to about ${num(least)} kcal a day, below the usual minimum of ${num(low)}. Choose a smaller deficit.`
-    : rate > 1 ? `That is ${rate.toFixed(1)}% of your weight a week. Losing faster than about 1% is likely to cost more muscle.` : '';
-  $('note').textContent = warn || (d > 0 ? `You would eat about ${num(a.food)} kcal a day at the start.` : d < 0 ? `You would eat about ${num(a.food)} kcal every day.` : `You would eat what you burn, about ${num(a.food)} kcal a day.`); $('note').classList.toggle('warn', !!warn); $('alert').textContent = warn;
-  const m = Math.round(S.month), fat = r.fat - a.fat, lean = r.lean - a.lean, kg = x => Math.abs(x) < 3 ? Math.abs(x).toFixed(1) : Math.round(Math.abs(x)), T = 'muscle and other lean mass';
-  $('head').textContent = m < 1 ? 'Today' : `${Math.round(r.waist)} cm waist in ${span(m)}`; $('when').textContent = m < 1 ? 'Later' : `In ${span(m)}`;
+  const warn = d <= 0 ? '' : bmi < 18.5 ? WORDS.warning.underweight
+    : a.gap < d * .5 ? WORDS.warning.lean
+    : a.food < low ? say(WORDS.warning.tooLittle, { food: num(a.food), minimum: num(low) })
+    : least < low ? say(WORDS.warning.laterTooLittle, { food: num(least), minimum: num(low) })
+    : rate > 1 ? say(WORDS.warning.tooFast, { rate: rate.toFixed(1) }) : '';
+  $('note').textContent = warn || say(d > 0 ? WORDS.note.eatLess : d < 0 ? WORDS.note.eatMore : WORDS.note.eatSame, { food: num(a.food) }); $('note').classList.toggle('warn', !!warn); $('alert').textContent = warn;
+  const m = Math.round(S.month), fat = r.fat - a.fat, lean = r.lean - a.lean, kg = x => Math.abs(x) < 3 ? Math.abs(x).toFixed(1) : Math.round(Math.abs(x)), H = WORDS.head, way = x => x < 0 ? H.lose : H.gain;
+  $('head').textContent = m < 1 ? H.today : say(H.later, { waist: Math.round(r.waist), time: span(m) }); $('when').textContent = m < 1 ? WORDS.body.later : say(WORDS.body.inTime, { time: span(m) });
   const F = Math.abs(fat) >= .5, L = Math.abs(lean) >= .3, same = fat * lean > 0;
-  $('sub').innerHTML = m < 1 ? `${Math.round(a.weight)} kg and ${Math.round(a.bodyFat)}% body fat.` : (!F && !L ? 'Your weight holds. Your shape stays close to today.'
-    : F && L && same ? `You ${fat < 0 ? 'lose' : 'gain'} ${kg(fat)} kg of fat and ${kg(lean)} kg of ${T}.` : F && L ? `You ${fat < 0 ? 'lose' : 'gain'} ${kg(fat)} kg of fat and ${lean < 0 ? 'lose' : 'gain'} ${kg(lean)} kg of muscle.`
-    : F ? `You ${fat < 0 ? 'lose' : 'gain'} ${kg(fat)} kg of fat and ${fat < 0 ? 'almost no' : 'little'} muscle.` : `You ${lean < 0 ? 'lose' : 'gain'} ${kg(lean)} kg of ${T}.`)
-    + (d > 0 && r.gap < d * .5 ? '<span class="more"> This is near the lower limit the model allows, so the deficit fades out.</span>' : '');
+  const change = !F && !L ? H.noChange : F && L ? (same ? H.fatAndLean : H.fatAgainstLean) : F ? (fat < 0 ? H.fatDown : H.fatUp) : H.leanOnly;
+  $('sub').innerHTML = m < 1 ? say(H.todayText, { weight: Math.round(a.weight), fat: Math.round(a.bodyFat) })
+    : say(change, { lose: way(F ? fat : lean), lose2: way(lean), fat: kg(fat), lean: kg(lean) }) + (d > 0 && r.gap < d * .5 ? `<span class="more"> ${H.nearLimit}</span>` : '');
   $('fat0').textContent = Math.round(a.bodyFat);
 }
 const ahead = () => { if (S.month < .5) { stopPlay(); S.month = 12; } }; // a plan cannot change today's body, so show it a year on
@@ -63,11 +63,11 @@ const toggles = () => { $('ghostB').setAttribute('aria-pressed', S.ghost); save(
 $('ghostB').onclick = () => { S.ghost = !S.ghost; toggles(); };
 const ICON = { play: 'M4 2.2v13.6L15.5 9z', pause: 'M3.5 2.5h4v13h-4zM10.5 2.5h4v13h-4z' }, face = (i, t) => { $('play').querySelector('path').setAttribute('d', ICON[i]); $('play').setAttribute('aria-label', t); };
 function play(to = END, secs = 8) {
-  if (S.month >= to - .05) S.month = 0; const from = S.month, t0 = performance.now(), len = secs * 1000 * (to - from) / END; let on = true; face('pause', 'Pause');
-  stopPlay = () => { on = false; stopPlay = () => {}; face('play', 'Play 2 years'); };
+  if (S.month >= to - .05) S.month = 0; const from = S.month, t0 = performance.now(), len = secs * 1000 * (to - from) / END; let on = true; face('pause', WORDS.reader.pause);
+  stopPlay = () => { on = false; stopPlay = () => {}; face('play', WORDS.reader.play); };
   const f = t => { if (!on) return; S.month = from + (to - from) * clamp((t - t0) / len, 0, 1); target(); paint(); S.month >= to ? stopPlay() : requestAnimationFrame(f); }; requestAnimationFrame(f);
 }
-$('play').onclick = () => $('play').getAttribute('aria-label') === 'Pause' ? stopPlay() : play();
+$('play').onclick = () => $('play').getAttribute('aria-label') === WORDS.reader.pause ? stopPlay() : play();
 
 /* ---------- 3D. Springs run on the numbers; the body is rebuilt from them, so figures and shape always agree ---------- */
 const KEYS = [...REG, 'weight', 'bodyFat', 'muscle', 'built', 'height'], SHOW = ['weight', ...REG, 'bodyFat'], SEE = { neck: 2, chest: 1, arm: 2, waist: 1, hip: 1, thigh: 1.5 }, cur = {}, vel = {}, goal = {};
@@ -80,7 +80,7 @@ function target() { if (edited && S.month >= .5) outline = true; const r = at(ru
 const DIST = 62, HIGH = DIST * 2 * Math.tan(10 * PI / 180), TILT = .03, box = { w: 1, h: 1, cx: 0, cy: 0, fit: 1, fw: 1, fh: 1 };
 const eye = { yaw: .5, pitch: TILT, x: 0, y: 9, z: 0, zoom: 1, part: 'all' }, view = { ...eye, cx: 0, cy: 0, fit: 0 }, spin = { yaw: 0, pitch: 0 }; let hold = 0;
 const far = () => box.fw / (2 * box.fit * (1 + clamp(3.3 - eye.y / B.height * 10 / .15, 0, 1))); // closest zoom: 20 cm across, 40 cm at the legs so they never slip out on both sides
-const tall = () => Math.max(17.5, B.height / 10), PARTS = { all: ['Body'], chest: ['Chest', .75, 6.4, .3], arm: ['Arms', .7, 7, -.45], abs: ['Abs', .625, 6, .25], back: ['Back', .68, 8.4, PI + .3], glutes: ['Glutes', .49, 6.4, PI + .5], thigh: ['Thighs', .365, 7.4, .35], calf: ['Calves', .15, 6.6, PI + .5] };
+const tall = () => Math.max(17.5, B.height / 10), PARTS = { all: [], chest: [.75, 6.4, .3], arm: [.7, 7, -.45], abs: [.625, 6, .25], back: [.68, 8.4, PI + .3], glutes: [.49, 6.4, PI + .5], thigh: [.365, 7.4, .35], calf: [.15, 6.6, PI + .5] };
 function settle() { // reads the open area after any layout change
   if (!W) return; const s = $('stage').getBoundingClientRect(), f = $('free').getBoundingClientRect(); if (!s.width) return;
   const dpr = Math.min(devicePixelRatio, 2), w = Math.round(s.width), h = Math.round(s.height); if (w !== box.w || h !== box.h || dpr !== box.dpr) { W.r.setPixelRatio(dpr); W.r.setSize(w, h, false); }
@@ -90,7 +90,7 @@ function settle() { // reads the open area after any layout change
   if (eye.part) aim(eye.part); else keep(); wake();
 }
 function aim(k) { // moves the goal only; the frame loop glides there
-  const [, f, see, yaw] = PARTS[k]; eye.part = k; let x = 0, y = B.height / 20, z = 0;
+  const [f, see, yaw] = PARTS[k]; eye.part = k; let x = 0, y = B.height / 20, z = 0;
   if (k !== 'all') { y = B.height / 10 * f; eye.zoom = clamp(Math.min(box.fh / see, box.fw / see / .8) / (B.height / 180) / box.fit, 1, 12);
     if (k === 'arm') { const p = W.body.geometry.attributes.position.array, c = W.body.geometry.attributes.cloth.array, H = cur.height / 10; let n = 0, X = 0, Y = 0, Z = 0; for (let i = 0, j = 0; i < c.length; i++, j += 3) if (c[i] > 11 && c[i] < 13.6 && p[j] > 0 && p[j + 1] > H * .62 && p[j + 1] < H * .78) { n++; X += p[j]; Y += p[j + 1]; Z += p[j + 2]; } if (n) { x = X / n * .9; y = Y / n; z = Z / n; } }
   } else eye.zoom = 1;
@@ -108,7 +108,7 @@ function zoom(f, Y, now) { // goes toward the height under the pointer
   free(); const old = eye.zoom, z = eye.zoom = clamp(old * f, .8, far()), s = old > 1 ? clamp((1 - 1 / z) / (1 - 1 / old), 0, 1) : 0; eye.x *= s; eye.z *= s;
   if (Y !== undefined) eye.y -= (Y - box.cy) * (1 / old - 1 / z) / box.fit / Math.cos(view.pitch); keep(now);
 }
-$('parts').innerHTML = Object.entries(PARTS).map(([k, [n]]) => `<button class="chip" data-p="${k}">${n}</button>`).join('');
+$('parts').innerHTML = Object.keys(PARTS).map(k => `<button class="chip" data-p="${k}">${WORDS.buttons.parts[k]}</button>`).join('');
 $('parts').onclick = e => { const b = e.target.closest('button'); if (b) look(b.dataset.p); };
 
 /* mouse and touch */
@@ -153,6 +153,6 @@ new ResizeObserver(settle).observe($('free')); addEventListener('resize', settle
 
 /* ---------- open on the body ---------- */
 put(); run = simulate(B, S); target(); paint();
-try { W = STUDIO.studio($('gl')); } catch { $('head').textContent = 'No 3D here'; $('sub').textContent = 'This browser has 3D graphics (WebGL) switched off. The numbers still work.'; }
+try { W = STUDIO.studio($('gl')); } catch { $('head').textContent = WORDS.no3D.title; $('sub').textContent = WORDS.no3D.text; }
 if (W) { W.use(SHAPE.make(B.sex)); settle(); view.yaw = -.7; toggles(); if (still) jump(12); else setTimeout(() => { if (S.month === 0) play(12, 7); }, 1100); }
 }

@@ -7,6 +7,7 @@ import * as snd from './sound.js';
 import * as mus from './music.js';
 import { tell, openLog } from './lettering.js';
 import { pages } from './story.js';
+import * as text from './words.js';
 
 const $ = id => document.getElementById(id), cv = $('view'), C = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -118,9 +119,9 @@ function drawPage(c, i, dt, withHim) {
 }
 let pat; const pattern = c => pat ||= c.createPattern(grain, 'repeat');
 const words = (c, t, y, size, wide, weight = 900) => { c.textAlign = 'center'; c.textBaseline = 'alphabetic'; const set = z => { c.font = `${weight} ${z}px Anybody, sans-serif`; try { c.fontStretch = weight > 700 ? 'expanded' : 'normal'; } catch {} }; set(size); const m = c.measureText(t).width; if (m > wide) set(size * wide / m); c.fillText(t, 500, y); };
-function title(c) { c.fillStyle = cover.light; words(c, 'BETWEEN', 186, 132, 780); words(c, 'WAR AND', 304, 132, 780); words(c, 'PEACE', 422, 132, 780); }
-const CREDITS = ['Between War and Peace', 'Inspired by Vagabond, Samurai Jack, Limbo and Hamilton'];
-function credits(c) { c.fillStyle = back.light; words(c, CREDITS[0].toUpperCase(), 430, 74, 860); c.fillRect(440, 474, 120, 6); words(c, 'Inspired by', 566, 34, 860, 500); words(c, CREDITS[1].slice(12), 624, 44, 860, 700); }
+function title(c) { c.fillStyle = cover.light; text.title.forEach((t, i) => words(c, t.toUpperCase(), 186 + i * 118, 132, 780)); }
+const TITLE = text.title.join(' ');
+function credits(c) { c.fillStyle = back.light; words(c, TITLE.toUpperCase(), 430, 74, 860); c.fillRect(440, 474, 120, 6); words(c, text.credits[0], 566, 34, 860, 500); words(c, text.credits[1], 624, 44, 860, 700); }
 
 // ---------- page turn: the sheet is bent strip by strip, free edge first ----------
 let snap = null; const TURN = () => calm.matches ? .5 : 1.45; // seconds
@@ -281,7 +282,8 @@ const mark = () => document.body.dataset.at = turn ? 'turn' : pi < 0 ? 'cover' :
 const fresh = () => { [cover, back].forEach(S => S.reset()); Object.assign(w.mood, FRESH); pages.forEach(p => { p.scenes.forEach(S => S.reset()); p.texts.forEach(q => { q.t = -1; }); }); };
 function start() { pi = -1; si = 0; open.fill(0); shown.forEach(a => a.fill(0)); w.vp = w.hidden = 0; w.face = w.side = 1; w.tap = w.dark = w.scare = w.gale = 0; w.fall = w.climb = null; fresh(); drop(); stand(480); openLog(); }
 function home() { if (turn) { wantHome = turn.to >= 0; return; } if (pi < 0) return; cover.reset(); go(-1, -1, () => { start(); pages.forEach(p => { p.scenes.forEach(S => S.free()); p.texts.forEach(q => q.free()); }); place(); need(0); }); }
-$('again').onclick = $('home').onclick = e => { e.currentTarget.blur(); home(); }; $('credits').textContent = CREDITS.join('. ');
+$('again').onclick = $('home').onclick = e => { e.currentTarget.blur(); home(); }; $('credits').textContent = TITLE + '. ' + text.credits.join(' ');
+for (const [id, t] of [['name', TITLE], ['keys', text.help.computer], ['touch', text.help.phoneThen], ['tap', text.help.phoneFirst], ['again', text.help.back]]) $(id).textContent = t; $('home').setAttribute('aria-label', text.help.back); cv.setAttribute('aria-label', text.picture);
 const band = () => { if (snd.ctx()) mus.start(snd.ctx(), snd.bus(), { log: window.__notes }); };
 const wake = () => { if (snd.level() !== 'running') { snd.start(); band(); place(); } }; // browsers allow sound only after a key or a finger
 let quiet = false; const hush = () => { quiet = !quiet; snd.mute(quiet); $('sound').setAttribute('aria-pressed', String(!quiet)); }; $('sound').onclick = e => { hush(); if (e.detail) e.currentTarget.blur(); };
@@ -295,7 +297,7 @@ const drop = () => { held.clear(); aim(); }; addEventListener('blur', drop); doc
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(size, 120); });
 
 start(); mark();
-document.fonts.load('900 100px Anybody', 'BETWEEN WAR AND PEACE').catch(() => {}).then(() => { size(); document.body.classList.add('ready'); requestAnimationFrame(frame); (window.requestIdleCallback || setTimeout)(() => need(0)); document.title = 'Between War and Peace'; });
+document.fonts.load('900 100px Anybody', TITLE.toUpperCase()).catch(() => {}).then(() => { size(); document.body.classList.add('ready'); requestAnimationFrame(frame); (window.requestIdleCallback || setTimeout)(() => need(0)); document.title = TITLE; });
 
 // for the play-through test only
 window.__game = { w, HERO, get box() { return { x: ox, y: oy, k }; }, cover, back, places: { gustAt, fallAt }, pages, open, hold: s => { drop(); s && press('test', s); }, get drawn() { return drawn; }, get T() { return T; }, get at() { return { pi, si, turn: !!turn, at: document.body.dataset.at }; }, pause: v => stop = v, step(n, dt = 1 / 30) { for (let i = 0; i < n; i++) update(dt); }, render, home, jump(p, s, u = .5) { turn = null; fresh(); pi = p; si = s; need(p); if (pages[p]) { for (let j = 0; j <= s; j++) shown[p][j] = 1; open[p] = Math.max(open[p], s + 1); enter(s); { const S = cur(), D = S.dock, x = S.from + S.len * u; if (D) S.over = +(x >= D.V); for (const q of pages.flatMap((P, i) => i < p ? P.scenes : i === p ? P.scenes.slice(0, s) : [])) if (q.def.wakes !== undefined) q.woke = 1; if (S.def.wakes !== undefined) S.woke = u > .5 ? 1 : -1; stand(S.def.wakes !== undefined && u <= .5 ? first(S) : D && !D.off && !S.over ? Math.min(S.len * u, D.F - S.from) : D && D.off && S.over ? Math.max(S.len * u, D.F - S.from) : S.len * u); w.dark = w.scare = 0; w.side = 1; } for (const q of ['hunch', 'fear']) w.mood[q] = cur().def.mood?.[q] || 0; } w.vp = w.hidden = 0; for (const q of textsOf(p)) q.t = q.at <= s ? 99 : -1; mark(); }, all(p) { if (pages[p]) { open[p] = pages[p].scenes.length; shown[p].fill(1); textsOf(p).forEach(q => { q.t = 99; }); } } };

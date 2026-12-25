@@ -7,6 +7,7 @@
 <title>Body model</title>
 <meta name="description" content="See in 3D how strength training, running, no sport and what you eat could change your body shape.">
 <link rel="icon" href="/favicon.ico">
+<script src="words.js"></script>
 <style>
 @font-face{font-family:Geist;font-weight:400;src:url(geist-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Geist;font-weight:500;src:url(geist-latin-500-normal.woff2) format("woff2")}
@@ -32,7 +33,7 @@ h1{font-size:clamp(34px,3.1vw,48px);line-height:1.03;letter-spacing:-.035em;font
 #alert{display:none}
 /* sliders */
 .ctl header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ctl label{font-weight:500}.ctl output{font-size:20px;font-weight:500;letter-spacing:-.02em}.ctl output small{font-size:14px;color:var(--t2);font-weight:400;letter-spacing:0}
-.split header b{font-weight:500;display:flex;gap:8px;align-items:baseline}.split header span{font-size:20px;letter-spacing:-.02em}.split.off{opacity:.4}
+.split header i{font-style:normal}.split header b{font-weight:500;display:flex;gap:8px;align-items:baseline}.split header span{font-size:20px;letter-spacing:-.02em}.split.off{opacity:.4}
 input[type=range]{--c:#fff;--r:#2a2d32;--a:0%;--b:0%;appearance:none;width:100%;height:38px;background:none;margin:0;cursor:pointer;touch-action:none;display:block}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--r) var(--a),var(--c) var(--a),var(--c) var(--b),var(--r) var(--b))}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--bg),0 4px 12px rgb(0 0 0/.6);transition:scale .15s}
@@ -105,27 +106,28 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </style>
 </head>
 <body>
-<div class="stage" id="stage"><canvas id="gl" tabindex="0" role="img" aria-label="3D model of the body. Drag or use the arrow keys to turn it, Shift and the up and down keys to move along it, plus and minus to zoom, Escape to reset."></canvas></div>
+<div class="stage" id="stage"><canvas id="gl" tabindex="0" role="img" data-wl="reader.model"></canvas></div>
 <main class="app" id="app" data-tab="">
   <div class="head" aria-live="off"><h1 id="head"></h1><p id="sub"></p><p class="warn" id="alert"></p></div>
   <div class="free" id="free">
-    <p id="hint"><span class="mouse">Drag to turn<br>Scroll to zoom</span><span class="touch">Drag to turn<br>Pinch to zoom</span></p>
+    <p id="hint"><span class="mouse" data-w="hint.mouse"></span><span class="touch" data-w="hint.touch"></span></p>
   </div>
   <div class="plan drawer" id="p-plan">
-    <div class="ctl split" id="splitBox"><header><b>Strength <span id="oS"></span></b><b><span id="oR"></span> Running</b></header><input type="range" id="split" min="0" max="100" step="1" aria-label="Share of workout time spent on strength training"></div>
-    <div class="ctl"><header><label for="hours">Workouts per week</label><output id="oH"></output></header><input type="range" id="hours" min="0" max="14" step="0.5"></div>
-    <div class="ctl"><header><label for="kcal">Calories per day</label><output id="oD"></output></header><input type="range" id="kcal" min="-1000" max="2000" step="50"></div>
+    <div class="ctl split" id="splitBox"><header><b><i data-w="plan.strength"></i> <span id="oS"></span></b><b><span id="oR"></span> <i data-w="plan.running"></i></b></header><input type="range" id="split" min="0" max="100" step="1" data-wl="reader.split"></div>
+    <div class="ctl"><header><label for="hours" data-w="plan.workouts"></label><output id="oH"></output></header><input type="range" id="hours" min="0" max="14" step="0.5"></div>
+    <div class="ctl"><header><label for="kcal" data-w="plan.calories"></label><output id="oD"></output></header><input type="range" id="kcal" min="-1000" max="2000" step="50"></div>
   </div>
-  <div class="note drawer"><p id="note"></p><p>For adults. An estimate, not medical advice. Changes can be off by about 25%.</p></div>
+  <div class="note drawer"><p id="note"></p><p data-w="note.small"></p></div>
   <div class="bodyp drawer" id="p-body"><form id="form" novalidate onsubmit="return false"></form><p id="err" role="status"></p></div>
-  <div class="tog drawer"><div class="chips"><button class="chip" id="ghostB" aria-pressed="true">Starting outline</button><button class="chip" id="reset">Reset numbers</button></div></div>
-  <div class="parts drawer" id="parts" role="group" aria-label="Look closer"></div>
+  <div class="tog drawer"><div class="chips"><button class="chip" id="ghostB" aria-pressed="true" data-w="buttons.outline"></button><button class="chip" id="reset" data-w="buttons.reset"></button></div></div>
+  <div class="parts drawer" id="parts" role="group" data-wl="reader.parts"></div>
   <div class="time">
-    <button class="play" id="play" aria-label="Play 2 years"><svg viewBox="0 0 18 18"><path d="M4 2.2v13.6L15.5 9z"/></svg></button>
-    <div><input type="range" id="month" min="0" max="24" step="0.1" aria-label="Months from now"><div class="scale" id="scale"></div></div>
+    <button class="play" id="play" data-wl="reader.play"><svg viewBox="0 0 18 18"><path d="M4 2.2v13.6L15.5 9z"/></svg></button>
+    <div><input type="range" id="month" min="0" max="24" step="0.1" data-wl="reader.months"><div class="scale" id="scale"></div></div>
   </div>
-  <div class="tabs" id="tabs"><button data-t="plan" aria-expanded="false">Plan</button><button data-t="body" aria-expanded="false">Measurements</button><button data-t="view" aria-expanded="false">Look closer</button></div>
+  <div class="tabs" id="tabs"><button data-t="plan" aria-expanded="false" data-w="buttons.tabs.plan"></button><button data-t="body" aria-expanded="false" data-w="buttons.tabs.body"></button><button data-t="view" aria-expanded="false" data-w="buttons.tabs.view"></button></div>
 </main>
+<script>for(const e of document.querySelectorAll('[data-w]'))e.innerText=e.dataset.w.split('.').reduce((o,k)=>o[k],WORDS);for(const e of document.querySelectorAll('[data-wl]'))e.setAttribute('aria-label',e.dataset.wl.split('.').reduce((o,k)=>o[k],WORDS))</script>
 <script src="model.js"></script><script src="body-mesh.js"></script><script src="body.js"></script><script src="three.js"></script><script src="sculpt.js"></script>
 <script src="app.js"></script>
 </body>

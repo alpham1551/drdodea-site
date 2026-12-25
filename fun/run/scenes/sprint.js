@@ -44,7 +44,7 @@ const paper=(()=>{const n=S.small()?420:900,g=new T.InstancedBufferGeometry(),q=
 // ---- things that belong to the 100 m only ----
 const race=new T.Group();scene.add(race);bar(race,0);bar(race,100,.12);
 const dark=S.std(0x0c0d10,{roughness:.55}),BX=-7.4;race.add(S.box(.12,.96,260,dark,BX,.5,-70));
-for(let d=10;d<=100;d+=10){const n=S.sign(d===100?'100 FINISH':String(d),.56,'#f1f2ee',{stretch:72});n.rotation.y=Math.PI/2;n.position.set(BX+.075,.5,-d-n.geometry.parameters.width/2-.14);race.add(n);race.add(S.box(.02,.96,.05,new T.MeshBasicMaterial({color:0xf1f2ee,toneMapped:false}),BX+.07,.5,-d))}
+for(let d=10;d<=100;d+=10){const n=S.sign(d===100?WORDS.signs.finish:String(d),.56,'#f1f2ee',{stretch:72});n.rotation.y=Math.PI/2;n.position.set(BX+.075,.5,-d-n.geometry.parameters.width/2-.14);race.add(n);race.add(S.box(.02,.96,.05,new T.MeshBasicMaterial({color:0xf1f2ee,toneMapped:false}),BX+.07,.5,-d))}
 const trail=S.box(.03,.05,1,new T.MeshBasicMaterial({color:S.VOLT,toneMapped:false}),BX+.075,1.0,0);race.add(trail); // light strip that follows the leader along the board
 for(const x of[-5.45,5.45])race.add(S.box(.045,1.2,.045,S.std(0xe6e6e2,{roughness:.5}),x,.6,-100));
 

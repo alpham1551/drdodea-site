@@ -2,6 +2,7 @@
 // 8 the shore, the burned wood, a far patrol, the first green   9 lamps that light as he passes, the war far behind him   10 the temple, only peace
 import { INK, rng, lerp, clamp, smooth, mix, alpha, poly, taper, ridge, firs, peaks, cloudSea, hall, pine, rock, torii } from './art.js';
 import { row, panel, text, flat, slope, stairs, hill } from './layout.js';
+import { pages as words } from './words.js';
 import { gust } from './scene.js';
 import * as K from './danger.js';
 import { ashSky, ashFall, burnedHouse, burningTown, embers, kabuto, spear } from './war.js';
@@ -117,21 +118,21 @@ const r10 = { yard: row(44, 956, 44, 44, 330, 330), door: row(44, 956, 348, 348,
 
 export const defs = [
   // 8. He wakes. Peace is only the first panel and the last; between them the wood is still black and the soldiers are still there
-  { paper: '#eceadb', panels: [r8.shore[0], text(r8.mid[0], { big: '?!', small: 'Where am I?', tone: 'quiet' }), r8.mid[1], r8.far[0], r8.green[0]], defs: [
+  { paper: '#eceadb', panels: [r8.shore[0], text(r8.mid[0], { ...words[8], tone: 'quiet' }), r8.mid[1], r8.far[0], r8.green[0]], defs: [
     panel('reed', 'grass', { water: .6, birds: .5 }, flat(.84, .004), S => { K.waterfallBelow(S, { u: .24, wide: .3 }); K.riverShore(S, { to: .46 }); S.deer(0, 118, 1, { nudge: true }); S.walker(); S.mist(.7, 4, .35); }, { wakes: .52, mood: { fear: .06 } }),
     panel('ash', 'grass', { wind: .5 }, flat(.86, .008), S => { ashSky(S); K.burnedForest(S, 0, { n: 5 }); { const c = S.layer(.3); burnedHouse(c, S.X(.2), S.g(S.X(.2)) + 8, 250, { col: K.tone(S, 1.1) }); S.cur = null; } S.ground(); limb(S, .7); S.walker(); dust(S); ashFall(S, 18); }, { mood: { fear: .55 } }),
     panel('smoke', 'grass', { wind: .5 }, flat(.89, .004), S => { S.sky(); const [, g] = hill(S, t => .53 - .05 * sin(t * 5 + .6), .5, .1); quietPatrol(S, .84, -.1, 8, { far: 1, g, torches: 2, wait: .3, speed: 54, d: .8 }); S.ground((c, g) => { const x = S.X(.84); c.fillStyle = INK; kabuto(c, x, g(x) + 5, 40); spear(c, S.X(.89), g(S.X(.89)) + 4, 110, .3); }); K.hideRoots(S, .46, { d: .9 }); hare(S, .57); S.walker(); }, { mood: { fear: .8 } }),
     panel('leaf', 'grass', { birds: 1 }, slope(.88, .82), S => { S.sky(); S.sun(.52, .34, .1); const f = K.burnedForest(S, w => .15 + .85 * w.p / S.len, { n: 6, from: .1 }); S.ground(); f.floor(); S.deer(.62, 118, -1); S.walker(); flowers(S, 26, ['#fff6df', '#f6b8c4', '#ffd873']); S.flutter(3); }),
   ] },
   // 9. Evening, uphill. Slanted lines that climb to the right on dark paper; the war is one narrow window behind him
-  { paper: '#d9cfe4', panels: [r9.foot[0], text(r9.foot[1], { big: 'light', small: 'It turned on when I walked by.', tone: 'quiet' }), r9.climb[0], r9.last[0], r9.last[1]], defs: [
+  { paper: '#d9cfe4', panels: [r9.foot[0], text(r9.foot[1], { ...words[9], tone: 'quiet' }), r9.climb[0], r9.last[0], r9.last[1]], defs: [
     panel('coral', 'grass', { night: .3, wind: .2 }, slope(.9, .85), S => { S.sky(); S.sun(.2, .62, .13); S.far(ridge(S.B, 901, .82, .2), .3); S.far(firs(S.B, 902, .86, .4, 9), .6); S.mist(.78, 4, .4); S.ground(); K.lanternPath(S, .62, .62, 1, { s: S.man * 1.72 }); S.walker(); S.grass(1.2, 30); fireflies(S, 9, .34); }, { mood: { fear: .1 } }),
     panel('plum', 'stone', { night: .7 }, stairs(.93, .5, 9, .06, .97), S => { S.sky(); S.far(peaks(S.B, 911, 4, .8, .2, .5), .2); S.far(firs(S.B, 912, .84, .4, 13), .42); S.mist(.66, 5, .35); S.ground(c => { pine(c, S.X(.045), S.g(S.X(.045)) + 34, 470, 1, 5, 2); }); K.lanternPath(S, .17, .93, 6); owl(S, S.X(.045) + 330, S.g(S.X(.045)) - 306, 62); S.walker(); S.grass(.5, 20, 0, .1); fireflies(S, 9); }),
     panel('burning', 'stone', { wind: .5, fire: .15, crow: .15 }, slope(.9, .86), S => { S.sky(); burningTown(S, { v: .56, s: .055, n: 8, u0: .02, u1: .98, smoke: 2 }); const m = S.keep('b3 behind', () => ({ q: 0 })); S.live({ draw: (c, t, w, dt) => { if (w.here) m.q = max(m.q, clamp(w.p / S.len)); const a = .72 * smooth(m.q); c.fillStyle = alpha('#2b2348', a); c.fillRect(...S.box()); } }); S.far(ridge(S.B, 921, .8, .12), .75); S.mist(.74, 4, .3, '#5a4a78'); S.ground(); K.lanternPath(S, .84, .84, 1); S.walker(); embers(S, 7); }, { mood: { fear: .3 }, moments: [{ at: .46, act: 'look', min: 1.7, firm: .7, free: 1 }] }),
     panel('frost', 'stone', { night: .5, wind: .2 }, slope(.86, .78), S => { S.sky(); S.live({ draw: (c, t) => { for (let k = 0; k < 26; k++) { const a = (k * .618) % 1, b = (k * .377) % 1; c.fillStyle = alpha('#ffffff', .35 + .4 * sin(t * 1.3 + k * 2) ** 2); c.beginPath(); c.arc(S.X(a), S.Y(b * .4), 1.6 + (k % 3), 0, TAU); c.fill(); } } }); S.sun(.24, .2, .06); S.far(peaks(S.B, 931, 4, .74, .12, .3), .2); farTemple(S, .66, .4, 150); S.far(cloudSea(S.B, 932, .72, .07, 9), .06); S.mist(.68, 5, .6); S.ground(c => { rock(c, S.X(.95), S.g(S.X(.95)) + 4, 110, 80, 4); }); S.walker(); fireflies(S, 11); S.fall('snow', 16); }),
   ] },
   // 10. Only peace. Straight, still panels; the only warm light in the book that is not a fire
-  { paper: '#fbf2e2', panels: [r10.yard[0], r10.door[0], r10.door[1], text(r10.words[0], { big: 'safe', small: '"You\'re safe now. Come, eat. The rice is warm."', tone: 'quiet' }), r10.room[0]], defs: [
+  { paper: '#fbf2e2', panels: [r10.yard[0], r10.door[0], r10.door[1], text(r10.words[0], { ...words[10], tone: 'quiet' }), r10.room[0]], defs: [
     panel('snow', 'snow', { wind: .15 }, flat(.88, .004), S => { S.sky(); S.far(firs(S.B, 941, .86, .5, 9), .3); bigTemple(S, .7, 620, 330); snowGround(S); S.ink(c => { torii(c, S.X(.13), S.g(S.X(.13)) + 4, 250, S.g); }); cat(S, .34); S.walker(); S.fall('snow', 34); }),
     panel('frost', 'wood', { night: .3 }, flat(.89, 0), S => { const d = openDoor(S, .66, 252); snowGround(S, 9); d.glow(); S.live({ draw: c => sandals(c, S.X(.17), S.g(S.X(.17)) - 2, 62, '#c79a5c', '#7b2f2a') }); S.walker(); S.fall('snow', 12); }, { end: .66 }),
     panel('ember', 'wood', {}, flat(.9, 0), S => { shadowWall(S, .75); S.ground(); S.walker(); }),

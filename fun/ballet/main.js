@@ -1,8 +1,8 @@
-import{POSES,LAG,arc,flip,flat,unflat,weaken,strokes,skeleton}from'./dancer.js';import{draw,grain,spline,rng}from'./ink.js';import{CUT,END,BEATS,CHART,MOVES,WORDS,PERFECT,WINDOW,grade,bodyAt,xAt,leap}from'./dance.js';
+import{POSES,LAG,arc,flip,flat,unflat,weaken,strokes,skeleton}from'./dancer.js';import{draw,grain,spline,rng}from'./ink.js';import{CUT,END,BEATS,CHART,MOVES,PERFECT,WINDOW,grade,bodyAt,xAt,leap}from'./dance.js';
 const $=s=>document.querySelector(s),body=document.body,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 const cv=$('#stage'),g=cv.getContext('2d'),ink=document.createElement('canvas'),ig=ink.getContext('2d');let W,H,d,k,floor,cx,phone,tall;
 // inside, the four controls keep the names W A S D; on screen they are always arrows
-const TURN={W:0,D:90,S:180,A:270},DIR={W:'up',A:'left',S:'down',D:'right'},arrow=q=>`<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(${TURN[q]} 12 12)" d="M12 21V3.5M4.8 10.7 12 3.5l7.2 7.2"/></svg>`;
+const TURN={W:0,D:90,S:180,A:270},DIR={W:'up',A:'left',S:'down',D:'right'},SAY=WORDS.play,arrow=q=>`<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(${TURN[q]} 12 12)" d="M12 21V3.5M4.8 10.7 12 3.5l7.2 7.2"/></svg>`;
 for(const b of document.querySelectorAll('#keys button'))b.insertAdjacentHTML('afterbegin',arrow(b.dataset.k));
 // ---- stage
 function blob(seed,rx,ry){const r=rng(seed),P=Array.from({length:9},(_,i)=>{const a=i/9*6.283,q=.9+.22*r();return[Math.cos(a)*rx*q,Math.sin(a)*ry*q]}),L=spline([...P,P[0],P[1],P[2]],.05),n=L.length,p=new Path2D();L.forEach((q,i)=>i?p.lineTo(...q):p.moveTo(...q));return p}
@@ -44,7 +44,7 @@ function render(now,dt){for(const q of['k','floor','cx'])view[q]+=(({k,floor,cx}
  const seed=calm?1:Math.floor(now/.165)%4+1;ig.setTransform(1,0,0,1,0,0);ig.clearRect(0,0,ink.width,ink.height);ig.setTransform(d*K,0,0,-d*K,view.cx*d,view.floor*d);
  const p=pose(now),SK=skeleton(p,A.x),hy=SK.pr(SK.sp(20))[1];A.sk=SK;if(dt>0){const v=lim((hy-A.lastY)/dt,-900,900);A.lastY=hy;const sp=lim(Math.abs(A.vel[0])*.02,0,8);A.bobV+=((-v*.045+sp-A.bob)*260-A.bobV*17)*dt;A.bob+=A.bobV*dt}draw(ig,strokes(p,A.x),seed,calm?0:1);const bx=boxOf(SK,d*K);grain(ig,bx,seed,d);g.setTransform(1,0,0,1,0,0);if(bx[2]>0&&bx[3]>0)g.drawImage(ink,...bx,...bx);if(state==='end')notes(SK,now,seed)}
 // ---- music
-let ac,buf,srcNode,t0=0,state='start';const music=fetch('music/sugar-plum.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});music.then(()=>{const b=$('#play');b.disabled=false;b.textContent='Play'}).catch(()=>{$('#play').textContent='Music did not load'});
+let ac,buf,srcNode,t0=0,state='start';const music=fetch('music/sugar-plum.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});music.then(()=>{const b=$('#play');b.disabled=false;b.textContent=WORDS.intro.play}).catch(()=>{$('#play').textContent=WORDS.intro.failed});
 const song=()=>ac?ac.currentTime-t0+CUT-Math.min(.25,ac.outputLatency||ac.baseLatency||0):0;
 // ---- round
 let R=[],stray=0,idx=0,held=null,pps=170;const els=[];
@@ -56,22 +56,22 @@ let sayT=0;function say(t,col){const s=$('#say');s.textContent=t;s.style.color=c
 const WRONG={W:'releve2',A:'tendu',S:'plie',D:'pirouette'};
 function press(key){$(`#keys [data-k=${key}]`)?.classList.add('on');if(state!=='play'||held)return;const t=song(),i=R.findIndex(r=>r.state==='wait'),c=CHART[i];if(!c)return;const err=t-c.t,now=performance.now()/1e3;if(Math.abs(err)>WINDOW){stray++;return}
  // the wrong key: her body starts the move that key stands for, then has to catch up
- if(key!==c.k){if(err<-.12){stray++;return}lose(i,now,WRONG[key],.72,.55);say('That was '+DIR[key]);return}
+ if(key!==c.k){if(err<-.12){stray++;return}lose(i,now,WRONG[key],.72,.55);say(SAY.wrong.replace('{arrow}',SAY.arrows[DIR[key]]));return}
  const good=Math.abs(err)<=PERFECT,off=lim((Math.abs(err)-PERFECT)/(WINDOW-PERFECT),0,1),u=good?0:.3+.5*off;R[i].err=err;R[i].state=c.to?'hold':'done';els[i].classList.add('done');A.weakTo=u;if(good)A.weak*=.4;A.airQ[i]=1-.5*u;if(err<0)A.push=Math.min(.16,-err*.9);if(!good)A.shiver=1.5+4*off;
- if(good){petals.push({t:now,x:A.x});pulse=1;const r=$('.ring');r.classList.add('hit');setTimeout(()=>r.classList.remove('hit'),150);say('Perfect','#a8483f')}else say(err<0?'Early':'Late');if(c.to)held={i,key,from:Math.max(t,c.t)}}
+ if(good){petals.push({t:now,x:A.x});pulse=1;const r=$('.ring');r.classList.add('hit');setTimeout(()=>r.classList.remove('hit'),150);say(SAY.perfect,'#a8483f')}else say(err<0?SAY.early:SAY.late);if(c.to)held={i,key,from:Math.max(t,c.t)}}
 function lose(i,now,p,k,d){R[i].state='miss';els[i].classList.add('miss');A.spins[i]=false;A.airQ[i]=.18;A.weakTo=.7;A.shiver=4;A.over={t:now,d,k,v:mixf(flat(CHART[i].side<0?flip(POSES[p]):POSES[p]),A.cur,0)}}
 function release(key){$(`#keys [data-k=${key}]`)?.classList.remove('on');if(held&&held.key===key)letGo(song())}
-function letGo(t){const c=CHART[held.i],r=R[held.i];r.hold=lim((Math.min(t,c.to)-held.from)/(c.to-c.t-.15),0,1);r.state='done';els[held.i].querySelector('i').style.opacity=.12;if(r.hold<.85){A.weakTo=.85;A.shiver=5;say('Hold longer')}else say('Held','#a8483f');held=null}
+function letGo(t){const c=CHART[held.i],r=R[held.i];r.hold=lim((Math.min(t,c.to)-held.from)/(c.to-c.t-.15),0,1);r.state='done';els[held.i].querySelector('i').style.opacity=.12;if(r.hold<.85){A.weakTo=.85;A.shiver=5;say(SAY.holdLonger)}else say(SAY.held,'#a8483f');held=null}
 function tick(t,now){let beat=0;for(const b of BEATS)if(t>=b&&t<b+.4)beat=1-(t-b)/.4;pulse=Math.max(pulse*.93,beat*.6);$('.ring').style.setProperty('--p',calm?1:1+.07*beat);const nx=R.findIndex(r=>r.state==='wait');
  CHART.forEach((c,i)=>{const r=R[i],x=(c.t-t)*pps,e=els[i];if(x>W+300&&e.style.opacity==='0')return;e.style.transform=`translate3d(${r.state==='hold'?0:x}px,0,0)`;e.classList.toggle('next',i===nx);e.classList.toggle('near',r.state==='wait'&&x<(phone?46:84));if(r.state==='hold')e.querySelector('i').style.transform=`scaleX(${lim((c.to-t)/(c.to-c.t),0,1)})`;e.style.opacity=x<-80&&!c.to||x<-400||x>W+200?0:1;
-  if(r.state==='wait'&&t>c.t+WINDOW){lose(i,now,'stumble',.8,.6);say('Missed')}});
+  if(r.state==='wait'&&t>c.t+WINDOW){lose(i,now,'stumble',.8,.6);say(SAY.missed)}});
  if(held&&t>=CHART[held.i].to)letGo(t);if(t>END)finish()}
 // a different explanation every time: all ten come round before any repeats
 function nextMove(){let bag=[];try{bag=JSON.parse(localStorage.getItem('ballet-bag')||'[]')}catch{}if(!Array.isArray(bag))bag=[];bag=bag.filter(i=>i>=0&&i<MOVES.length);let last=-1;try{last=+(localStorage.getItem('ballet-last')??-1)}catch{}if(!bag.length){bag=MOVES.map((_,i)=>i);for(let i=9;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag.at(-1)===last)bag.reverse()}const n=bag.pop();try{localStorage.setItem('ballet-bag',JSON.stringify(bag));localStorage.setItem('ballet-last',n)}catch{}return n}
 function finish(){state='end';held=null;show(grade(R,stray).grade,nextMove())}
 let move=null,shown=0;const tags=[];
 function show(n,i){move=MOVES[i];const s=A.cur[0];A.mode='end';A.over=null;A.shiver=0;A.to=flat({...POSES[move.p],air:0});A.air=move.air||0;A.cur[0]=((s+180)%360+360)%360-180;const xs=move.a.length&&{arabesque2:70,developpe2:-70,fouette:-90,tendu:-50}[move.p]||0;A.endX=xs*(phone?.9:1);
- $('.move h2').textContent=move.name;$('.move p').textContent=move.text;$('.grade b').textContent=n;$('.word b').textContent=WORDS[n-1];const box=$('#notesEnd');box.replaceChildren();tags.length=0;for(const[,t]of move.a){const e=document.createElement('p');e.textContent=t;box.append(e);tags.push(e)}shown=performance.now()/1e3;screen('end');setTimeout(()=>$('#again').focus({preventScroll:true}),500)}
+ $('.move h2').textContent=move.name;$('.move p').textContent=move.text;$('.grade b').textContent=n;$('.word b').textContent=WORDS.grades[n-1];const box=$('#notesEnd');box.replaceChildren();tags.length=0;for(const[,t]of move.a){const e=document.createElement('p');e.textContent=t;box.append(e);tags.push(e)}shown=performance.now()/1e3;screen('end');setTimeout(()=>$('#again').focus({preventScroll:true}),500)}
 // arrows: brushed like the dancer, from the note to the place to look at; they follow her as she breathes
 function notes(K,now,seed){const side=v=>v==='L'?'l':'r',part=n=>{const J=K[side(n.at(-1))],b=n.slice(0,-1),mid=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);if(n==='head')return K.pr(K.sp(330));if(n==='chest')return K.pr(K.pt(165,move.p==='arabesque2'?180:move.p==='grandjete'?180:-60,.8));if(n==='back')return K.pr(K.pt(90,-90,.8));if(b==='hand')return K.pr(K[n==='handL'?'al':'ar'][3]);return K.pr({hip:mid(J[0],J[1],.12),thigh:mid(J[0],J[1],.5),knee:J[1],calf:mid(J[1],J[2],.35),ankle:J[2],heel:mid(J[2],J[3],.15),toe:J[3]}[b])};
  const s=view.k,ox=view.cx,oy=view.floor;move.a.forEach(([n,,lx,ly0,lp],i)=>{const e=tags[i];if(phone&&lp===null){e.style.opacity=0;return}const ly=phone?lp??ly0:ly0,u=lim((now-shown-.9-i*.35)/.5,0,1);e.style.opacity=u;const w=e.offsetWidth,h=e.offsetHeight,q=part(n),tx=ox+q[0]*s,ty=oy-q[1]*s,right=lx>0;let x=right?ox+(lx+A.endX*.5)*s:ox+(lx+A.endX*.5)*s-w,y=oy-ly*s-h/2;const M=phone?12:20,L=phone?M:W*.36;x=phone?(right?W-w-M:M):lim(x,L,W-w-M);y=lim(y,phone?0:20,H-(phone?120:150)-h);e.style.transform=`translate(${x}px,${y}px)`;if(u<=0)return;
@@ -84,7 +84,7 @@ for(const b of document.querySelectorAll('#keys button')){b.addEventListener('po
 $('#play').onclick=$('#again').onclick=e=>{e.currentTarget.blur();start()};
 document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend():ac.resume()});addEventListener('blur',()=>{for(const q of'WASD')release(q)});
 // ---- the four keys, each with the move it makes
-for(const[q,p,n]of[['W','releve','Rise'],['S','plie','Bend'],['A','arabesque','Extend'],['D','pasdechat','Turn, jump']]){const e=document.createElement('div'),c=document.createElement('canvas'),b=document.createElement('b');b.innerHTML=arrow(q);c.width=258;c.height=300;const x=c.getContext('2d'),s=p==='arabesque'?.235:.27;x.setTransform(s,0,0,-s,p==='arabesque'?150:129,292);draw(x,strokes({...POSES[p],air:p==='pasdechat'?90:0},0).map(o=>o.erase?o:{...o,w:o.w*1.5}),2);e.append(c,b,n);$('#how').append(e)}
+for(const[q,p]of[['W','releve'],['S','plie'],['A','arabesque'],['D','pasdechat']]){const e=document.createElement('div'),c=document.createElement('canvas'),b=document.createElement('b');b.innerHTML=arrow(q);c.width=258;c.height=300;const x=c.getContext('2d'),s=p==='arabesque'?.235:.27;x.setTransform(s,0,0,-s,p==='arabesque'?150:129,292);draw(x,strokes({...POSES[p],air:p==='pasdechat'?90:0},0).map(o=>o.erase?o:{...o,w:o.w*1.5}),2);e.append(c,b,WORDS.keys[DIR[q]]);$('#how').append(e)}
 let last=performance.now();function loop(ms){const dt=Math.min(.05,(ms-last)/1e3);last=ms;if(state==='play')tick(song(),ms/1e3);else pulse*=.95;const now=performance.now()/1e3;step(dt,now);render(now,dt);if(ms-sayT>420)$('#say').style.opacity=0;requestAnimationFrame(loop)}
 size();document.fonts.ready.then(layout);A.x=0;requestAnimationFrame(loop);
 window.ballet={song,A,CHART,MOVES,get R(){return R},get state(){return state},show:(n,i)=>{state='end';$('#notesEnd').replaceChildren();show(n,i)},score:()=>grade(R,stray)};

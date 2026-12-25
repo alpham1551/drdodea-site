@@ -4,7 +4,7 @@ const V=createView($('#view'),{mobile:touch,still:Q.has('still')}),MAX=[65*RAD,3
 const HOLD=Q.has('fast')?560:2000; // each moment stays for two seconds before a blink can end it
 let lost=false,lock=null,state='loading',i=0,cam=false,count=0,shut=false,want=null,busy=false,shutAt=0,openAt=0,gateUntil=0,going=false,ty=0,tp=0,drag=null,hintT=0,run=0;
 const go=s=>{state=s;B.dataset.state=s},hint=(t,ms=5200)=>{const h=$('#hint');clearTimeout(hintT);if(t)h.textContent=t;h.classList.toggle('on',!!t);if(t&&ms)hintT=setTimeout(()=>h.classList.remove('on'),ms)};
-if(!V){go('menu');$('.lead').textContent='This browser cannot draw the beach. Please try the latest Chrome, Edge, Firefox or Safari.';$('ol').remove();$('.go').remove();throw Error('no webgl2')}
+if(!V){go('menu');$('.lead').textContent=WORDS.menu.noGraphics;$('ol').remove();$('.go').remove();throw Error('no webgl2')}
 
 /* ---- the blink: lids fall fast, the world changes in the dark, lids lift slowly from blur to sharp ---- */
 let lidFrom=0,lidTo=0,lidT=-9e9,lidD=1;const ease=u=>1-Math.pow(1-u,3);
@@ -21,17 +21,17 @@ const pulse=()=>{if(state==='check')return;close();setTimeout(open,140)}; // spa
 
 // keep a phone's screen on while nobody touches it
 const awake=async v=>{try{if(v)lock=await navigator.wakeLock.request('screen');else{lock?.release();lock=null}}catch{}};
-async function begin(){awake(true);$('#check').hidden=true;go('play');await enter(0);snd.musicOn();hint(cam?(touch?'Drag to look around':'Move your mouse to look around'):(touch?'Tap to blink, drag to look around':'Space or click to blink, move to look around'))}
+async function begin(){awake(true);$('#check').hidden=true;go('play');await enter(0);snd.musicOn();hint(cam?(touch?WORDS.hints.cameraPhone:WORDS.hints.camera):(touch?WORDS.hints.noCameraPhone:WORDS.hints.noCamera))}
 async function enter(k){i=k;await V.show(k);snd.scene(k);if(k<11)setTimeout(()=>V.prepare(k+1),60);if(k===9)words.ready()}
 async function quote(){V.st.dark=1;words.play();go('quote');snd.quiet(1);gateUntil=performance.now()+(Q.has('fast')?900:5200)}
 async function home(){going=true;run++;words.stop();shut=false;lost=false;awake(false);eyes.stop();cam=false;count=0;hint('');await V.show(0);V.st.dark=0;ty=tp=0;V.st.yaw=V.st.pitch=0;snd.scene(0);snd.musicOff(.6);go('menu');V.st.lid=1;lids(1,1);setTimeout(()=>V.prepare(1),900);$('#start').focus({preventScroll:true});going=false}
 
-const eyes=createEyes({onclose:()=>{if(cam)close()},onopen:()=>{if(cam)open()},onface(ok){lost=!ok;if(!ok&&shut)open();if(state==='check'){if(ok)say('Blink three times','blink');else say('I can’t see your eyes. Face the camera, with light on your face','wait')}else if(state==='play'){if(!ok)hint(touch?'I can’t see your eyes. Tap to blink instead':'I can’t see your eyes. Press space to blink instead',0);else hint('')}}});
+const eyes=createEyes({onclose:()=>{if(cam)close()},onopen:()=>{if(cam)open()},onface(ok){lost=!ok;if(!ok&&shut)open();if(state==='check'){if(ok)say(WORDS.camera.blink,'blink');else say(WORDS.camera.noEyes,'wait')}else if(state==='play'){if(!ok)hint(touch?WORDS.hints.lostEyesPhone:WORDS.hints.lostEyes,0);else hint('')}}});
 const say=(t,s)=>{$('#msg').textContent=t;B.dataset.check=s};
-async function withCam(){snd.start();snd.scene(0);count=0;[...$('#dots').children].forEach(d=>d.classList.remove('on'));$('#check').hidden=false;go('check');say('Waking up the camera','wait');const r=++run;
- const slow=setTimeout(()=>{if(r===run&&state==='check'&&!cam)say('Getting ready to see your eyes. The first time takes a few seconds','wait')},3500);
- try{if(!await eyes.start()||r!==run)return;cam=true;gateUntil=performance.now()+500;say('Look at the screen','wait')}
- catch(e){if(r!==run)return;cam=false;eyes.stop();const k=e&&e.name;say(k==='NotAllowedError'||k==='SecurityError'?'The camera is blocked. You can allow it in the address bar, or play without it':k==='NotFoundError'?'No camera found. You can play without one':'The camera did not start. You can play without it','wait');$('#skip').focus()}
+async function withCam(){snd.start();snd.scene(0);count=0;[...$('#dots').children].forEach(d=>d.classList.remove('on'));$('#check').hidden=false;go('check');say(WORDS.camera.waking,'wait');const r=++run;
+ const slow=setTimeout(()=>{if(r===run&&state==='check'&&!cam)say(WORDS.camera.slow,'wait')},3500);
+ try{if(!await eyes.start()||r!==run)return;cam=true;gateUntil=performance.now()+500;say(WORDS.camera.look,'wait')}
+ catch(e){if(r!==run)return;cam=false;eyes.stop();const k=e&&e.name;say(k==='NotAllowedError'||k==='SecurityError'?WORDS.camera.blocked:k==='NotFoundError'?WORDS.camera.notFound:WORDS.camera.failed,'wait');$('#skip').focus()}
  finally{clearTimeout(slow)}}
 function without(){snd.start();run++;cam=false;eyes.stop();shut=true;shutAt=performance.now();lids(1,200);snd.eyelid(true);change(async()=>{await n(140);await begin()});setTimeout(open,360)}
 $('#start').onclick=withCam;$('#nocam').onclick=$('#skip').onclick=e=>{e.stopPropagation();without()};

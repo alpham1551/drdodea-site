@@ -1,6 +1,6 @@
 // The last page: stars gather into the words, over a dark sea that carries them back.
-const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,box=$('#quote');let raf=0,playing=false,skip=0;
-function build(){const c=document.createElement('canvas'),art=$('#art');art.replaceChildren(c);const d=Math.min(2,devicePixelRatio||1),W=c.width=innerWidth*d,H=c.height=innerHeight*d,g=c.getContext('2d'),hz=H*.74,m=innerWidth/innerHeight<.85,L=m?['Tell me,','what is it you','plan to do with','your one wild','and precious','life?']:['Tell me, what is it','you plan to do with your','one wild and precious life?'];
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,box=$('#quote');let raf=0,playing=false,skip=0;$('#quote .sr').textContent=WORDS.quote.wide.join(' ');
+function build(){const c=document.createElement('canvas'),art=$('#art');art.replaceChildren(c);const d=Math.min(2,devicePixelRatio||1),W=c.width=innerWidth*d,H=c.height=innerHeight*d,g=c.getContext('2d'),hz=H*.74,m=innerWidth/innerHeight<.85,L=m?WORDS.quote.phone:WORDS.quote.wide;
  let f=100;const face=s=>`${s}px Gloock,Georgia,serif`;g.font=face(f);const w=Math.max(...L.map(t=>g.measureText(t).width));f=Math.min(100*W*(m?.84:.76)/w,H*.135);const lh=f*1.22,y0=hz*(m?.47:.45)-(L.length-1)*lh/2;$('#quote footer').style.top=(y0+(L.length-1)*lh+f*(m?1.15:1.05))/d+'px';
  const T=document.createElement('canvas');T.width=W;T.height=hz;const x=T.getContext('2d',{willReadFrequently:true});x.font=face(f);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';L.forEach((t,i)=>x.fillText(t,W/2,y0+i*lh));
  const px=x.getImageData(0,0,W,hz).data,pts=[],st=Math.max(2,Math.round(f/17));for(let y=0;y<hz;y+=st)for(let q=0;q<W;q+=st)if(px[((y|0)*W+q)*4+3]>140)pts.push([q,y]);
@@ -14,7 +14,7 @@ function build(){const c=document.createElement('canvas'),art=$('#art');art.repl
   // the sea carries the words back in broken strips
   const step=3*d;for(let y=0;y<H-hz;y+=step){const k=y/(H-hz),sy=hz-y*2.1;if(sy<=step*2)break;g.globalAlpha=on*.5*(1-k)**.8*(.7+.3*Math.sin(y*.21/d-t*2.3));g.drawImage(T,0,sy-step*2.1,W,step*2.1,Math.sin(y*.09/d+t*1.6)*(2+k*22)*d,hz+y,W,step*.8)}
   g.globalAlpha=.5;g.fillStyle='#6d80b4';g.fillRect(0,hz-.5*d,W,d);if(playing&&!calm)raf=requestAnimationFrame(draw)};playing=true;draw(performance.now())}
-export const ready=()=>document.fonts.load('40px Gloock','Tell me').catch(()=>{});
+export const ready=()=>document.fonts.load('40px Gloock',WORDS.quote.wide[0]).catch(()=>{});
 export function play(){stop();build();box.classList.add('go')}
 export function stop(){playing=false;cancelAnimationFrame(raf);box.classList.remove('go')}
 // after a turn of the phone the words are simply there again

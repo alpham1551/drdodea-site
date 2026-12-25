@@ -1,6 +1,7 @@
-// Pages 5 to 7 of the book: speed, the storm, the fall. The words are those of story.md.
+// Pages 5 to 7 of the book: speed, the storm, the fall. The words are in words.js.
 import { PAL, INK, rng, lerp, clamp, smooth, mix, alpha, poly, taper, ridge, peaks } from './art.js';
 import { row, panel, text, flat } from './layout.js';
+import { pages as words } from './words.js';
 import { gust } from './scene.js';
 import { horse, HORSE_CYCLE } from './rides.js';
 import { ashSky, ashFall, embers, smokeColumn, arrow } from './war.js';
@@ -131,7 +132,7 @@ const p7 = row(-6, 1006, -6, -6, 1318, 1256), p7t = row(-6, 1006, 1336, 1274, 14
 
 export const defs = [
   // 5. Speed. Wide slanted strips, fire, yellow heat
-  { paper: '#fff3cf', panels: [p5a[0], p5b[0], text(p5b[1], { big: 'FASTER!', small: 'It was scared too.' }), p5c[0], p5d[0]], defs: [
+  { paper: '#fff3cf', panels: [p5a[0], p5b[0], text(p5b[1], words[5]), p5c[0], p5d[0]], defs: [
     panel('heat', 'grass', { wind: .8, fire: .8 }, ground(p5a[0], 46, 40), S => { S.sky(); S.sun(.8, .3, .13); smokeColumn(S, .05, .9, S.h * .9, { par: .1 }); smokeColumn(S, .3, .9, S.h * .6, { par: .1 }); S.far(ridge(S.B, 512, .8, .16), .35); wheat(S, -.02, 1.02, 120, { h: 105, d: .75, y: x => S.g(x) - 26 }); catching(S, 'far', -.02, .5, 7, { h: 170, lit: .1, lead: 1.1 }); S.ground(); tether(S, .8); S.walker(); wheat(S, 0, 1, 60, { h: 40, d: 1.25, y: x => S.g(x) + 14 }); embers(S, 18); }, { ride: 'horse', board: .6, ...scared(.9) }),
     panel('heat', 'grass', { wind: 1.2, fire: 1 }, ground(p5b[0], 40, 40), S => { S.sky(.6); S.far(ridge(S.B, 522, .7, .2), .3); land(S, x => S.g(x) - 50, .75, 0); catching(S, 'wall', -.05, 1.05, 7, { h: 210, lit: 1.2, y: x => S.g(x) - 46, d: .25, glow: .3 }); horsemen(S, 'chase', { n: 3, man: 182, y: x => S.g(x) - 14, d: 1.05, top_: 340, speed: (s, w) => w.here || s.on ? (s.on = true, 395) : 0 }); S.ground(); shotAt(S, [.16, .34, .55, .78]); rush(S, 20, -.05); S.walker(); catching(S, 'near', 0, 1, 9, { h: 62, lit: 1.2, y: x => S.g(x) + 36, glow: 0 }); embers(S, 16); }, { ride: 'horse', pace: 1.2, ...scared(1) }),
     panel('heat', 'wood', { wind: 1.4, fire: 1 }, ground(p5c[0], 148, 158, 4), S => { S.sky(); S.sun(.62, .2, .1); S.far(peaks(S.B, 531, 5, .8, .2, .45), .2); S.mist(.7, 5, .5);
@@ -143,14 +144,14 @@ export const defs = [
       { const x = S.X(.36), a = S.meet('hide', x, 3, () => {}, { gap: [0, 0] }); a.cover = { x, r: S.man * .5, h: S.man }; } S.walker(); ashSteps(S); ashFall(S, 20); }, { ride: 'horse', alight: .36, ...scared(.8) }),
   ] },
   // 6. The storm. He hardly gets forward: a wide climb, a steep narrow one, a figure that is no help, the hat
-  { paper: '#e3e4d6', panels: [p6a[0], p6b[0], p6b[1], p6c[0], text(p6c[1], { big: 'NO!', small: 'Even the wind takes things from me.' })], defs: [
+  { paper: '#e3e4d6', panels: [p6a[0], p6b[0], p6b[1], p6c[0], text(p6c[1], words[6])], defs: [
     panel('gale', 'stone', { wind: 1.8 }, ground(p6a[0], 62, 46, 6), S => { ashSky(S, { low: .3 }); lightning(S, .34, .72, .56); const y = above(S, .72, .16, 4.4, 2); land(S, y, .72, 0); army(S, y, 18, 62, 1); S.mist(.8, 5, .45); S.ground(); streaks(S, 9); S.walker(); S.grass(1.6, 34, 0, 1, 1.9); chaff(S, 14); }, { pace: 1.7, ...scared(.9, .75) }),
     panel('gale', 'stone', { wind: 1.6 }, ground(p6b[0], 60, 250, 7), S => { S.sky(1.2); S.far(peaks(S.B, 621, 3, .9, .4, .75), .25); S.mist(.5, 4, .5); streaks(S, 6); S.ground((c, g) => { for (const [u, w, h] of [[.12, 60, 30], [.55, 74, 40], [.93, 66, 60]]) { const x = S.X(u), y = g(x); c.fill(poly([[x - w * .6, y + 26], [x - w * .4, y - h * .5], [x - w * .05, y - h * .36], [x + w * .2, y - h * .2], [x + w * .6, y + 10]])); } }); S.walker(); scree(S); }, { pace: 1.5, ...scared(.6, .9) }),
     panel('gale', 'grass', { wind: 1.8 }, ground(p6b[1], 52, 60, 6), S => { S.sky(); S.sun(.7, .6, .15); S.far(ridge(S.B, 631, .84, .2), .3); S.mist(.74, 4, .5); S.ground(); scarecrow(S, .62); streaks(S, 8); S.walker(); S.grass(1.8, 40, 0, 1, 2); chaff(S, 10); }, { pace: 1.7, ...scared(.5, .75) }),
     panel('gale', 'stone', { wind: 2 }, t => .86 - .075 * smooth(t * 1.25) + .004 * sin(t * 11), S => { S.sky(); whirl(S, .62, .3, S.h * .52); S.far(peaks(S.B, 641, 4, .96, .1, .26), .5); S.mist(.86, 4, .5); S.ground(); deadTree(S, .74, 380); streaks(S, 14); S.walker(); S.grass(1.6, 36, 0, 1, 2); chaff(S, 20); }, { gust: .42, pace: 1.5, ...scared(.7, .85) }),
   ] },
   // 7. The fall
-  { paper: '#dfe8e4', panels: [p7[0], text(p7t[0], { big: 'OH NO!' })], defs: [
+  { paper: '#dfe8e4', panels: [p7[0], text(p7t[0], words[7])], defs: [
     panel('abyss', 'stone', { water: 1.4, wind: .8 }, fallGround(F), S => { const q = waterfall(S, F); nests(S, [[.8, .4, 3, 1], [.83, .57, 2, 1]]); crumble(S, F); S.walker(); q.front(); depths(S, F); }, { fall: { at: .305, land: F.pool + .005, to: .47, time: 2.1, sink: 3.2 }, ...scared(.8, .3) }),
   ] },
 ];

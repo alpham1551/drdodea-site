@@ -11,15 +11,16 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-at="cover">
-<canvas id="view" role="img" aria-label="A small, scared child in a big hat and a red scarf runs through the panels of a manga book"></canvas>
+<canvas id="view" role="img"></canvas>
 <main>
-  <h1>Between War and Peace</h1>
-  <p id="how"><span class="keys">Walk with the arrow keys <kbd>←</kbd> <kbd>→</kbd></span><span class="touch">Hold the right side to walk</span><span class="tap">Tap to begin</span></p>
+  <h1 id="name"></h1>
+  <!-- the words are in words.js -->
+  <p id="how"><span class="keys"><span id="keys"></span> <kbd>←</kbd> <kbd>→</kbd></span><span class="touch" id="touch"></span><span class="tap" id="tap"></span></p>
   <p id="credits"></p>
 </main>
-<button id="again">Back to the cover</button>
+<button id="again"></button>
 <nav>
-  <button id="home" aria-label="Back to the cover"><svg viewBox="0 0 24 24"><path d="M5 4.5h11.5a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2zM5 17.5a2 2 0 0 1 2-2h11.5"/></svg></button>
+  <button id="home"><svg viewBox="0 0 24 24"><path d="M5 4.5h11.5a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2zM5 17.5a2 2 0 0 1 2-2h11.5"/></svg></button>
   <button id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
 </nav>
 <div id="sides" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>

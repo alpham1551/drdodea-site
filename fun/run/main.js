@@ -1,13 +1,13 @@
 // Scroll position -> one scene at a time. Scenes live in ./scenes and follow the contract in ./scenes/README.md
-import*as S from'./stage.js';import{CARDS,SOURCES}from'./story.js';import*as snd from'./sound.js';
+import*as S from'./stage.js';import{CARDS}from'./story.js';import*as snd from'./sound.js';
 const{T,lerp,clamp,span}=S,$=q=>document.querySelector(q),Q=new URLSearchParams(location.search),phone=()=>innerWidth<760;
 // the run, in screens of scrolling
 const PARTS=[['start',1.7,'track'],['track',5,'track'],['baton',2.6,'track'],['mount',3.9,'mountain'],['torch',1.8,'mountain'],['road',12,'marathon'],['tunnel',1.5,'marathon'],['race',3.6,'sprint'],['pace',6.4,'sprint'],['finish',2,'sprint']];
 const SEG={},OWN={};let TOTAL=0;for(const[k,l,f]of PARTS){SEG[k]=[TOTAL,TOTAL+l];OWN[k]=f;TOTAL+=l}
 const at=(k,u)=>lerp(SEG[k][0],SEG[k][1],u),U=(k,t)=>span(t,...SEG[k]);
-const CHAP=[['Start line','start',0],['Track','track',.02],['Mountain','mount',.05],['Marathon','road',.02],['Sprint','race',.05],['Two hours','pace',.05],['Finish','finish',1]];
-$('#sources ul').innerHTML=SOURCES.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('');
-const cards=CARDS.map(c=>{const e=document.createElement('section');e.className='card '+c.side;e.innerHTML=`<h2${c.big.length>7?' class="long"':''}>${c.big}</h2><h3>${c.h}</h3><p>${c.p}</p>`;$('#cards').append(e);const m=at(c.seg,c.at);return{e,c,a:m-.62,b:m+(c.len||.62)}});
+const CHAP=[['start',0],['track',.02],['mount',.05],['road',.02],['race',.05],['pace',.05],['finish',1]].map((c,i)=>[WORDS.parts[i],...c]);
+$('#sources ul').innerHTML=WORDS.sources.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('');
+const cards=CARDS.map(c=>{const e=document.createElement('section');e.className='card '+c.side;e.innerHTML=`<h2${c.big.length>7?' class="long"':''}>${c.big}</h2><h3>${c.title}</h3><p>${c.text}</p>`;$('#cards').append(e);const m=at(c.seg,c.at);return{e,c,a:m-.62,b:m+(c.len||.62)}});
 $('#src').onclick=e=>{e.preventDefault();$('#sources').showModal()};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches||Q.has('calm');let gl;
 if(!calm)try{gl=new T.WebGLRenderer({canvas:$('#view'),antialias:true,powerPreference:'high-performance'})}catch(e){}
@@ -47,7 +47,7 @@ function ui(t){for(const c of cards){const w=(t-c.a)/(c.b-c.a),e=c.e;if(w<=0||w>
  $('#intro').classList.toggle('away',t>.14);const fin=U('finish',t);$('#end').classList.toggle('away',fin<.7);const hid=phone()&&(t<.14||fin>.7);css('#lane','opacity',hid?0:1);css('#lane','visibility',hid?'hidden':'visible');segs.forEach((b,i)=>b.style.setProperty('--f',span(t,ST[i],ST[i+1])))}
 let auto=0;for(const e of['wheel','touchstart','keydown'])addEventListener(e,()=>{auto=0},{passive:true});
 function goto(t,ms){if(!ms){scrollTo(0,t*innerHeight);return}const a=scrollY,b=t*innerHeight,t0=performance.now(),id=auto=t0||1;const g=n=>{if(auto!==id)return;const u=clamp((n-t0)/ms);scrollTo(0,lerp(a,b,u<.5?2*u*u:1-2*(1-u)**2));if(u<1)requestAnimationFrame(g)};requestAnimationFrame(g)}
-const sound=v=>{snd.enable(v);$('#sound').setAttribute('aria-pressed',v);$('#sound span').textContent=v?'Sound on':'Sound off'};
+const sound=v=>{snd.enable(v);$('#sound').setAttribute('aria-pressed',v);$('#sound span').textContent=v?WORDS.soundOn:WORDS.soundOff};
 $('#sound').onclick=()=>sound(!snd.on);$('#start').onclick=()=>{sound(true);launch=1;snd.gun();goto(at('track',.13),4200)};$('#again').onclick=()=>{cur=0;scrollTo(0,0);launch=0;f.clockDone=false;for(const n in scenes)scenes[n].reset?.()};
 addEventListener('resize',size);window.__seg={SEG,at};window.__gl=gl;window.__scenes=scenes;window.__sharp=sharp;requestAnimationFrame(frame);document.documentElement.dataset.ready=1;
 for(const n of names.slice(1)){await new Promise(r=>setTimeout(r,60));await load(n)}done=true;document.documentElement.dataset.all=1}
