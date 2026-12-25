@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Life of a Leaf</title>
+<meta name="description" content="A small game played with your breath. Blow into the microphone and a leaf rises through forest, meadow and village.">
+<meta name="theme-color" content="#5f7a72">
+<link rel="preload" href="fonts/national-park.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"><script src="words.js"></script>
+</head>
+<body data-state="load">
+<canvas id="view" aria-hidden="true"></canvas><div id="mist" aria-hidden="true"></div>
+<a class="ic" id="home" href="/" data-wl="labels.home"><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 2 8l6 6M2 8h18"/></svg></a>
+<button class="ic" id="sound" aria-pressed="true" data-wl="labels.sound"><svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h4l5-5v16l-5-5H2z"/><path class="on" d="M15 6.500c2 2 2 5 0 7M18.500 3.500c3.700 3.700 3.700 9.300 0 13"/><path class="off" d="m15 7 6 6m0-6-6 6"/></svg></button>
+<main>
+<section id="menu"><h1 data-w="menu.title"></h1><p class="lead" data-w="menu.lead"></p><p data-w="menu.rules"></p><button class="go" id="start" data-w="menu.start"></button><p class="small" data-w="menu.small"></p></section>
+<section id="ready" aria-live="polite"><p class="big" id="say"></p><p id="hint"></p></section>
+<p id="metres" aria-hidden="true"><b>0</b> <span data-w="play.metres"></span></p>
+<section id="end" aria-live="polite"><p id="why"></p><p class="huge" id="far"></p><p id="best"></p><p class="blow" data-w="end.again"></p><button class="go" id="again" data-w="end.againButton"></button></section>
+<section id="nomic" role="alert"><p class="big" id="micsay"></p><button class="go" id="retry" data-w="mic.retry"></button></section>
+</main>
+<div id="breath" role="img" data-wl="labels.breath"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M2 7h13a3 3 0 1 0-3-3M2 11h19a3 3 0 1 1-3 3M2 15h9a2 2 0 1 1-2 2"/></svg><i><u></u></i></div>
+<script>for(const e of document.querySelectorAll('[data-w]'))e.textContent=e.dataset.w.split('.').reduce((o,k)=>o[k],WORDS);for(const e of document.querySelectorAll('[data-wl]')){const t=e.dataset.wl.split('.').reduce((o,k)=>o[k],WORDS);e.setAttribute('aria-label',t);if(e.id!=='breath')e.title=t}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
