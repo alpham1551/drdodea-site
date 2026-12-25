@@ -1,9 +1,9 @@
-// The two covers. Front: the battlefield, the evening the war came. A child stands in it with a sword as long as he is, and everything round him was made for grown men.
+// The two covers. Front: the battlefield, the evening the war came. A child stands in it, and everything round him was made for grown men.
 import { mix, ridge, karst } from './art.js';
 import { board } from './layout.js';
 import { smokeColumn, arrowsInGround, fallenField, banner, crows, embers, spear, kabuto } from './war.js';
 
-export const cover = board({ pal: 'blood', surf: 'grass', pace: 1.3, amb: { wind: .7, crow: .4 }, g: t => .872 - .01 * Math.sin(t * 5 + .5), draw: S => {
+export const cover = board({ pal: 'blood', surf: 'grass', pace: 1.9, amb: { wind: .7, crow: .4 }, g: t => .872 - .01 * Math.sin(t * 5 + .5), draw: S => {
   S.sky(); smokeColumn(S, .14, .82, 640, { lean: .3 }); smokeColumn(S, .93, .8, 480, { lean: .2 }); S.sun(.5, .735, .17); // the sun is behind him: he is the darkest thing on the page
   S.far(ridge(S.B, 704, .845, .05), .3); S.mist(.79, 4, .3);
   const y = x => S.Y(.848 - .008 * Math.sin((x - S.x) / S.w * 6)), p = new Path2D(); p.moveTo(S.x - 40, S.Y(1)); for (let x = S.x - 40; x < S.x + S.w + 50; x += 20) p.lineTo(x, y(x)); p.lineTo(S.x + S.w + 50, S.Y(1)); p.closePath();

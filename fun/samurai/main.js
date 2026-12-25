@@ -2,7 +2,7 @@ import { PAGE, lerp, clamp, smooth, mix, alpha, rng } from './art.js';
 import { air, gust, HERO, HORSE, HULL } from './scene.js';
 import { cover, back } from './cover.js';
 import { horse, saddle, boatHull, boatSeat, HORSE_CYCLE } from './rides.js';
-import { kid, things, swordAlone, hatAlone, CYCLE } from './kid.js';
+import { kid, things, hatAlone, CYCLE, LONGER } from './kid.js';
 import * as snd from './sound.js';
 import * as mus from './music.js';
 import { tell, openLog } from './lettering.js';
@@ -12,11 +12,11 @@ const $ = id => document.getElementById(id), cv = $('view'), C = cv.getContext('
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let W = 0, H = 0, dpr = 1, k = 1, ox = 0, oy = 0, camY = 0, tall = false, T = 0, pi = -1, si = 0, turn = null;
 const LAST = pages.length, open = pages.map(() => 0), shown = pages.map(p => p.scenes.map(() => 0)); // page -1 is the cover, page LAST the back of the book
-const w = { x: 0, y: 0, h: 150, p: 0, v: 0, vp: 0, face: 1, side: 1, ph: 0, walk: 0, sit: 0, idle: 0, hidden: 0, here: false, act: null, actT: 0, there: false, spot: 0, tap: 0, free: 9, wall: false, wait: 0, pose: { name: '', q: 0 }, mood: { hunch: 0, fear: 0, sword: 1, hat: 1 }, fall: null, climb: null, dark: 0, scare: 0, gale: 0, nudge: 0, sound: n => snd.event(n) };
+const w = { x: 0, y: 0, h: 150, p: 0, v: 0, vp: 0, face: 1, side: 1, ph: 0, walk: 0, sit: 0, idle: 0, hidden: 0, here: false, act: null, actT: 0, there: false, spot: 0, tap: 0, free: 9, wall: false, wait: 0, pose: { name: '', q: 0 }, mood: { hunch: 0, fear: 0, hat: 1 }, fall: null, climb: null, dark: 0, scare: 0, gale: 0, nudge: 0, sound: n => snd.event(n) };
 const FRESH = { ...w.mood }; // FRESH: how he sets out
 const textsOf = i => pages[i]?.texts || []; // the panels of words; they are no scenes, he never stands in one
 const scenesOf = i => i < 0 ? [cover] : i === LAST ? [back] : pages[i].scenes, cur = () => scenesOf(pi)[si];
-// where the wind takes his hat, and where he falls and loses the sword. Both stay gone until a new start
+// where the wind takes his hat, and where he falls. The hat stays gone until a new start
 const past = (p, s) => pi > p || pi === p && si > s, where = q => { const p = pages.findIndex(P => P.scenes.some(S => S.def[q])); return [p, pages[p].scenes.findIndex(S => S.def[q])]; }, gustAt = where('gust'), fallAt = where('fall'), lost = ([p, s]) => past(p, s);
 // how much war there is in the music: all of it until the fall, then it goes panel by panel, and the melody comes back a phrase at a time until the last page has the whole of it
 const HEAL = pages.flatMap((p, i) => p.scenes.map((S, j) => [i, j])).filter(q => q[0] > fallAt[0] && q[0] < LAST - 1), healed = () => pi >= LAST - 1 ? 1 : Math.max(0, HEAL.findIndex(q => q[0] === pi && q[1] === si)) / HEAL.length;
@@ -55,10 +55,10 @@ function drawScene(c, S, dt, reveal, line, isHere) {
 }
 const away = { x: -9999, y: 0, h: 100, v: 0, sit: 0, here: false, act: null, pose: {}, sound() {} };
 // ---------- the figure. Only FIG knows who draws him ----------
-// draw(c, o) at (0, 0), facing right for o.face 1. o: h, face, ph, walk, t, wind, ground, light, seat, speed (how hard he rides), tremble 0..1, pose { name, q, to }, mood { fear, sword, hat, ... }
+// draw(c, o) at (0, 0), facing right for o.face 1. o: h, face, ph, walk, t, wind, ground, light, seat, speed (how hard he rides), tremble 0..1, pose { name, q, to }, mood { fear, hat, ... }
 // poses of the engine: '' stand or walk | hide | climb (q 0 on his feet, 1 exactly as pose.to, 'boat' or 'ride', at q 1) | fall (q 0..1 on the way down, (0, 0) = where his feet would be if he stood; he turns round (0, -h/2)) | lie ((0, 0) = the ground under his middle, head away from o.face) | wake (q 0 = lie, 1 = stand) | boat, ride, meditate, feed, look, knock, eat
-// sword, hat: the thing alone, 1 unit = h / 100, and where it is on him the moment it leaves: at = [x, y, turn] in the same units
-const FIG = { draw: (c, o) => kid(c, { ...o, run: smooth((Math.abs(w.vp) / w.h - .92) / .3) * +(w.mood.sword < .5), gale: smooth(w.gale) }), sword: swordAlone, get swordAt() { return things.sword; }, hat: hatAlone, get hatAt() { return things.hat; } };
+// hat: the thing alone, 1 unit = h / 100, and where it is on him the moment it leaves: at = [x, y, turn] in the same units
+const running = () => smooth((Math.abs(w.vp) / w.h - 1.05) / .35), FIG = { draw: (c, o) => kid(c, { ...o, run: running(), gale: smooth(w.gale) }), hat: hatAlone, get hatAt() { return things.hat; } };
 // A light behind him and a thin rim of light round him, so he stands out from black, red and night alike. f draws him with (0, 0) where c is now. glow: warm light that falls on him [{ x, y, r, on }] in page units, page: the page's own transform
 let spr = null, sprT = null;
 function halo(c, h, light, a) { const g = c.createRadialGradient(0, -h * .56, h * .12, 0, -h * .56, h * .72); g.addColorStop(0, alpha(light, a)); g.addColorStop(.45, alpha(light, a * .5)); g.addColorStop(1, alpha(light, 0)); c.fillStyle = g; c.fillRect(-h * .75, -h * 1.3, h * 1.5, h * 1.5); }
@@ -102,12 +102,10 @@ function him(c, S) {
 let drawn = null; // where he was painted last, for the tests
 const sinking = (c, y, see, f) => { for (const under of [0, 1]) { if (under && see <= .02) continue; c.save(); c.beginPath(); c.rect(-900, under ? y : y - 3000, 1800, under ? 900 : 3000); c.clip(); if (under) c.globalAlpha *= .3 * see; f(under); c.restore(); } }; // above the water line as he is, below it fainter and fainter
 // what the wind and the water have taken from him: drawn over the panel until it has left the frame for good
-const swordPath = (S, t) => { const F = S.def.fall, Y = S.Y(F.land), x0 = S.swordFrom[0], y0 = S.swordFrom[1], T2 = (F.time || 2) + .75, b = clamp(t / T2), d = Math.max(0, t - T2), h = S.man; return { x: lerp(x0, S.X(F.to ?? F.at + .12) + h * .95, smooth(b * 1.3)) + Math.sin(d * 1.3) * h * .05, y: y0 + (Y - y0) * b ** 2 + d * h * (F.sink ? .52 : .3) - Math.sin(Math.PI * Math.min(1, b * 3)) * h * .12, a: lerp(S.swordFrom[2], 8.4, b) + smooth(d * .5) * .9, wet: d, T2, Y }; };
 const hatPath = (S, t) => { const h = S.man, [x0, y0, a0] = S.hatFrom; return { x: x0 + h * (.35 * t + .95 * t * t), y: y0 - h * (1.5 * t * Math.exp(-t * .5) + .42 * t * t) + Math.sin(t * 5) * h * .07 * Math.min(1, t), a: a0 + t * 3.1 + Math.sin(t * 4) * .4 * Math.min(1, t) }; };
 function loose(c, S) {
   const k = S.man / 100, piece = (x, y, a, f, under) => { c.save(); c.translate(x, y); c.rotate(a); if (under) { c.scale(k, k); f(c, S.light); c.restore(); return; } c.translate(0, S.man * .48); lit(c, S.man, S.light, q => { q.translate(0, -S.man * .48); q.scale(k, k); f(q, S.light); }, { soft: 0 }); c.restore(); };
   if (S.hatT >= 0 && S.hatT < 20) { const p = hatPath(S, S.hatT); if (p.x > S.x + S.w + S.man || p.y < S.y - S.man) S.hatT = 99; else piece(p.x, p.y, p.a, FIG.hat); }
-  if (S.swordT >= 0 && S.swordT < 20) { const p = swordPath(S, S.swordT); c.save(); c.translate(0, p.Y); const D = S.def.fall.sink; /* seconds until it gets dark: so long the sword stays in sight, with its rim of light */ sinking(c, 0, D ? 3.2 * clamp(1.15 - p.wet / D) : clamp(1 - p.wet / 3.4), under => { c.save(); c.translate(0, -p.Y); piece(p.x, p.y, p.a, FIG.sword, under && !D); c.restore(); }); c.restore(); }
   for (const s of S.splashes) { // a crown of drops, then rings
     const h = S.man * s.big, y = S.Y(S.def.fall.land); c.save(); c.fillStyle = c.strokeStyle = S.P[4]; if (s.t < 1.5) { c.beginPath(); for (let i = 0; i < 22; i++) { const a = (i / 21 - .5) * 2.1, v = (2.3 + (i * 7 % 5) * .32) * h, X = s.x + Math.sin(a) * v * s.t * .62, Y = y - Math.cos(a) * v * s.t + 2.6 * h * s.t * s.t, r = h * (.022 + (i * 5 % 4) * .011) * smooth(s.t * 9); if (Y > y + 2) continue; c.moveTo(X + r, Y); c.arc(X, Y, r, 0, 6.3); } c.fill(); const q = s.t / .75; if (q < 1) { c.beginPath(); for (let i = 0; i < 7; i++) { const u = i / 3 - 1, z = Math.sin(Math.PI * clamp(q * 1.15 - Math.abs(u) * .15)) * h * [.45, .8, .62, .95, .7, .85, .5][i], X = s.x + u * h * .42 * (.6 + q * .6), b = h * .1; c.moveTo(X - b, y + 3); c.quadraticCurveTo(X - b * .4 + u * z * .1, y - z * .5, X + u * z * .55, y - z); c.quadraticCurveTo(X + b * .7 + u * z * .2, y - z * .4, X + b, y + 3); } c.fill(); } }
     c.lineWidth = 2.6; for (const d of [0, .35, .7]) { const q = (s.t - d) / 2; if (q <= 0 || q >= 1) continue; c.globalAlpha = 1 - q; c.beginPath(); c.ellipse(s.x, y + 4, h * (.2 + q * 1.3), h * (.04 + q * .2), 0, 0, 6.3); c.stroke(); } c.restore(); }
@@ -146,18 +144,18 @@ function sheet(c, img, t, back) {
   c.restore();
 }
 function go(to, dir, done) { // turn from the page on screen to another
-  need(to); snd.drag(0); const from = pi; w.tap = 0; snapshot(dir > 0 ? from : to, dir < 0); turn = { t: 0, from, to, dir, img: snap, done: () => { scenesOf(from).forEach(S => S.leave()); done(); }, dur: TURN() }; snd.page(); mark();
+  need(to); const from = pi; w.tap = 0; snapshot(dir > 0 ? from : to, dir < 0); turn = { t: 0, from, to, dir, img: snap, done: () => { scenesOf(from).forEach(S => S.leave()); done(); }, dur: TURN() }; snd.page(); mark();
 }
 
 // ---------- walking: always left to right ----------
 const held = new Map(); let intent = 0, wantHome = false; // every key and finger that is down, newest last: id -> side
 const press = (id, s) => { if (held.get(id) === s) return; held.delete(id); held.set(id, s); w.tap = s; w.key = typeof id === 'string'; aim(); }, lift = id => { if (held.delete(id)) aim(); };
 const aim = () => { intent = [...held.values()].at(-1) || 0; document.body.dataset.hold = intent; };
-const GO = { foot: { v: 1, up: 5, down: 8 }, boat: { v: 1.5, up: .9, down: .45 }, horse: { v: 3, up: 1.1, down: 1.3 } }, RIDING = { boat: 'boat', horse: 'ride' }; // speed next to walking, how fast it gathers and how fast it fades
-const PACE = { drag: .62, free: 1.25 }; // on foot, unless the panel says pace: the sword he drags holds him back
-const speed = S => clamp(S.man * .68, 82, 225) * GO[S.mounted ? S.ride : 'foot'].v * (S.def.pace || (S.mounted ? 1 : w.mood.sword > .5 ? PACE.drag : PACE.free));
+const GO = { foot: { v: 1, up: 5, down: 8 }, boat: { v: 2.6, up: 1.5, down: .45 }, horse: { v: 3.4, up: 1.4, down: 1.3 } }, RIDING = { boat: 'boat', horse: 'ride' }; // speed next to walking, how fast it gathers and how fast it fades
+const PACE = { run: 2.3, walk: 1.7 }; // on foot, unless the panel says pace: where he is afraid he runs
+const speed = S => clamp(S.man * .68, 82, 225) * GO[S.mounted ? S.ride : 'foot'].v * (S.def.pace || (S.mounted ? 1 : (S.def.mood?.fear || 0) > .3 ? PACE.run : PACE.walk));
 const IN = { hide: .45, meditate: 1.3, feed: .7, eat: 1.6 }, STAY = { feed: 5 }, MEDITATE = { act: 'meditate' }; // seconds to settle into a pose, and how long before he sits down after it
-const taken = () => { if (lost(gustAt)) w.mood.hat = 0; if (lost(fallAt)) w.mood.sword = 0; };
+const taken = () => { if (lost(gustAt)) w.mood.hat = 0; };
 const least = S => pi < 0 ? 60 : pi === 0 && si === 0 ? S.w * .17 + w.h * .3 : oneWay(S) ? Math.min(w.h * .8, S.len / 2 - 4) : 1; // he cannot walk back off the cover, out of page 1, or anywhere after the fall: he only stops there
 const oneWay = S => S.def.wakes !== undefined || lost(fallAt), // after the fall every panel is: only forward from there
    first = S => S.def.wakes !== undefined ? S.X(S.def.wakes) - S.from : oneWay(S) ? 1 : least(S); // first: where he is when he comes in
@@ -172,7 +170,7 @@ const turnOn = () => go(pi + 1, 1, () => { pi++; enter(0); });
 // The words that come before panel j (or after the last one) appear, if they are not there yet
 function say(j) { const q = textsOf(pi).filter(q => q.at <= j && q.t < 0); q.forEach(t => { t.t = 0; tell(t.said); snd.event(t.tone === 'loud' ? 'slam' : 'soft'); }); return q.length > 0; }
 function reading(dt) { // words at the end of a page: the page waits until they can have been read, or until a fresh press. Left takes him back in
-  w.read += dt; w.v = w.vp = 0; w.walk *= 1 - Math.min(1, dt * 9); snd.drag(0); if (!cur().def.end && !cur().mounted) w.x = Math.min(w.x + speed(cur()) * dt, cur().from + cur().len + w.h * .6); /* his scarf goes with him */ const L = textsOf(pi).filter(q => q.at === scenesOf(pi).length); if (intent < 0 && !oneWay(cur())) { w.read = 0; return; }
+  w.read += dt; w.v = w.vp = 0; w.walk *= 1 - Math.min(1, dt * 9); if (!cur().def.end && !cur().mounted) w.x = Math.min(w.x + speed(cur()) * dt, cur().from + cur().len + w.h * .6); /* his scarf goes with him */ const L = textsOf(pi).filter(q => q.at === scenesOf(pi).length); if (intent < 0 && !oneWay(cur())) { w.read = 0; return; }
   if (w.read > Math.max(...L.map(q => q.read)) || w.tap > 0 && w.read > .5 && L.every(q => q.done)) { w.read = 0; turnOn(); }
 }
 function settle(name, dt, hurry) { const P = w.pose; if (name && (P.name === name || P.q <= 0)) { P.name = name; P.q = Math.min(1, P.q + dt / (IN[name] || .5)); } else { P.from = ''; P.q = Math.max(0, P.q - dt / (hurry ? .34 : .6)); } w.sit = P.name === 'meditate' ? P.q : 0; }
@@ -189,7 +187,7 @@ const brink = S => S.def.fall ? Math.max(w.x, S.X(S.def.fall.at)) : 1e9; // wher
 const HOOF = [0, .13, .33, .485], beats = (foot, run) => foot ? Math.floor(w.ph * 2) : run ? Math.floor(w.ph) * 4 + HOOF.filter(q => q <= w.ph % 1).length : Math.floor(w.ph * 12); // how many feet or hooves have landed so far
 function walk(dt) {
   if (pi === LAST) { w.wait += dt; w.tap = 0; return; }
-  if (w.hidden > 0) { w.hidden -= dt; snd.drag(0); return; }
+  if (w.hidden > 0) { w.hidden -= dt; return; }
   const S = cur(); if (w.read) return reading(dt); if (w.fall) return falling(S, dt); if (w.climb) return climbing(S, dt); if (S.def.wakes !== undefined && S.woke < 1) return waking(S, dt);
   const L = S.len, foot = !S.mounted, G = GO[foot ? 'foot' : S.ride], sp = speed(S), P = w.pose, D = S.dock, margin = Math.min(w.h * (foot ? .74 : 1.7), L / 2 - 4), first = least(S) > 1 ? least(S) : -1e9;
   const hi = D && !S.over ? (D.off ? D.V : D.F) - S.from : 1e9, lo = D && S.over ? (D.off ? D.F : D.V) - S.from : -1e9; // as far as his feet, or the boat, can go before he has to climb on or off
@@ -198,7 +196,7 @@ function walk(dt) {
   w.free = intent && !w.wall ? 0 : w.free + dt; const out = w.act || foot && w.free < .6 ? 0 : lo < 0 && w.p < margin - 2 ? 1 : hi > 1e8 && !S.def.end && w.p > L - margin + 2 ? -1 : 0;
   const key = w.wall ? 0 : intent; let way = key || out, goal = foot ? '' : RIDING[S.ride], v = null;
   if (D && (!foot || P.q <= .05) && (key > 0 && w.p >= hi - 2 || key < 0 && w.p <= lo + 2)) return climb(S, key);
-  if (S.def.fall && S.swordT < 0 && w.p >= S.X(S.def.fall.at) - S.from) return slip(S);
+  if (S.def.fall && w.p >= S.X(S.def.fall.at) - S.from) return slip(S);
   if (S.def.gust && w.mood.hat > 0 && w.x >= S.X(S.def.gust)) { S.hatT = 0; S.hatFrom = from(FIG.hatAt); w.mood.hat = 0; w.gale = 1; snd.event('gust'); }
   let stop = 1e9; const MO = S.def.moments || [], spot = m => Math.min(S.X(m.at) - S.from, L - 2);
   const goes = (m, i) => S.time(i) < m.min, mi = MO.findIndex(goes); if (mi >= 0) { const at = spot(MO[mi]); if (w.p < at + 3) stop = Math.min(stop, at); if (S.time(mi) < 0 && w.p >= at - 1.5) { S.mt[mi] = 0; w.tap = 0; w.act = null; w.face = 1; } } // he stops by himself, and the moment begins
@@ -216,11 +214,11 @@ function walk(dt) {
   let rate = v ? G.up : G.down; if (w.vp && Math.sign(w.vp) !== key && Math.sign(w.vp) !== Math.sign(v)) { // no key that way: brake so that he stops inside the panel, whatever he rides
     const f = w.vp > 0, s = Math.abs(w.vp), end = f ? Math.min(L, hi) - w.p : w.p - Math.max(0, lo), room = end - (f ? S.def.end || hi < 1e8 ? 6 : margin : lo > 0 ? 6 : margin); if (!foot) { rate = Math.max(rate, Math.min(room > 0 ? s / room : 9, 5)); if (room < 0) v = 0; } rate = Math.max(rate, s / Math.max(end - 3, .5)); }
   w.vp += (v - w.vp) * Math.min(1, dt * rate); if (Math.abs(w.vp) < .6 && !v) w.vp = 0; if (D) w.vp = clamp(w.vp, -Math.max(0, w.p - lo) * 2.2 - 14, Math.max(0, hi - w.p) * 2.2 + 14); // it glides up to the landing
-  const was = w.p, heave = foot && w.mood.sword > .5 ? 1 + .45 * Math.sin(w.ph * 4 * Math.PI) * w.walk : 1, low = Math.max(first, lo); w.p = Math.min(Math.max(was + w.vp * dt * heave, Math.min(low, was)), Math.max(stop, was)); if (w.p >= stop && w.vp > 0 || w.p <= low && w.vp < 0) w.vp = 0;
+  const was = w.p, low = Math.max(first, lo); w.p = Math.min(Math.max(was + w.vp * dt, Math.min(low, was)), Math.max(stop, was)); if (w.p >= stop && w.vp > 0 || w.p <= low && w.vp < 0) w.vp = 0;
   const d = w.p - was, real = d / Math.max(dt, .001); w.x = S.from + w.p; w.v = real; if (Math.abs(real) > 4 && (foot || v) && !(w.there && w.act?.gap)) w.face = Math.sign(foot ? real : v * real > 0 ? real : w.face);
   w.side = foot || calm.matches ? w.face : clamp(w.side + Math.sign(w.face - w.side) * dt / .12, -1, 1);
   w.walk += (clamp(Math.abs(real) / 50) * +foot - w.walk) * Math.min(1, dt * 9);
-  const run = Math.abs(w.vp) > sp * .6, before = beats(foot, run); if (foot || S.ride !== 'boat') w.ph += Math.abs(d) / (w.h * (foot ? CYCLE : HORSE * HORSE_CYCLE)); if (beats(foot, run) !== before) snd.step(foot && S.def.float && D ? 'wood' : S.def.surf); snd.drag(foot && w.mood.sword > .5 ? Math.abs(real) / 100 * (.35 + .65 * heave) : 0, S.def.surf);
+  const run = Math.abs(w.vp) > sp * .6, before = beats(foot, run); if (foot || S.ride !== 'boat') w.ph += Math.abs(d) / (w.h * (foot ? CYCLE * (1 + LONGER * running()) : HORSE * HORSE_CYCLE)); if (beats(foot, run) !== before) snd.step(foot && S.def.float && D ? 'wood' : S.def.surf);
   let y = 0; for (let i = -2; i <= 2; i++) y += (foot ? S.g(Math.min(w.x + i * w.h * .11, brink(S))) : S.road(w.x + i * w.h * .11)) / 5; w.y += (y - w.y) * Math.min(1, dt * (foot ? 14 : 30));
   for (const m of ['hunch', 'fear']) w.mood[m] += ((S.def.mood?.[m] || 0) - w.mood[m]) * Math.min(1, dt * 1.5);
   if (w.p >= L - .01) next();
@@ -231,17 +229,16 @@ const from = ([x, y, a]) => { const k = w.h / 100; return [w.x + x * k * w.face,
 // ---------- on and off the boat and the horse. Once begun he finishes it, whatever the player holds ----------
 function climb(S, d) { if (S.mounted) S.vf = w.side; /* the way it was facing, or he would jump across the seat */ w.climb = { d }; w.act = null; w.vp = w.v = w.idle = 0; w.face = d; snd.event(S.ride === 'boat' ? 'wood' : 'saddle'); }
 function climbing(S, dt) {
-  const { d } = w.climb, D = S.dock, was = S.over, on = q => D.off ? 1 - q : q; S.over = clamp(was + d * dt / (S.ride === 'boat' ? 1.7 : 1.9)); snd.drag(0);
+  const { d } = w.climb, D = S.dock, was = S.over, on = q => D.off ? 1 - q : q; S.over = clamp(was + d * dt / (S.ride === 'boat' ? 1.7 : 1.9));
   const q = S.over, u = on(q), e = smooth(q); w.x = D.off ? lerp(D.V, D.F, e) : lerp(D.F, D.V, e); w.p = w.x - S.from; w.y = lerp(S.g(D.F), S.road(D.V), smooth(u)); w.walk *= 1 - Math.min(1, dt * 9); S.vf = calm.matches ? d : clamp(S.vf + Math.sign(d - S.vf) * dt / .12, -1, 1);
   if ((on(was) - .62) * (u - .62) < 0) { S.hit = 0; snd.event(S.ride === 'boat' ? 'rock' : 'saddle'); } // his weight arrives, or leaves
   if (q === (d > 0 ? 1 : 0)) { w.climb = null; w.idle = 0; w.pose.name = S.mounted ? RIDING[S.ride] : ''; w.pose.q = +S.mounted; w.side = S.mounted ? S.vf : d; }
 }
-// ---------- the fall: he slips, the water takes him down, the sword goes its own way, then it is dark ----------
-function slip(S) { w.fall = { t: 0, x: w.x, y: w.y, deep: 0, wet: false }; w.act = null; w.vp = w.v = w.tap = w.walk = 0; w.face = 1; w.pose.name = 'fall'; w.pose.q = 0; snd.drag(0); snd.event('slip'); say(si + 1); need(pi + 1); }
+// ---------- the fall: he slips, the water takes him down, then it is dark ----------
+function slip(S) { w.fall = { t: 0, x: w.x, y: w.y, deep: 0, wet: false }; w.act = null; w.vp = w.v = w.tap = w.walk = 0; w.face = 1; w.pose.name = 'fall'; w.pose.q = 0; snd.event('slip'); say(si + 1); need(pi + 1); }
 function falling(S, dt) {
   const F = w.fall, D = S.def.fall, Y = S.Y(D.land), time = D.time || 2, x1 = S.X(D.to ?? D.at + .12); F.t += dt; const a = clamp(F.t / .75), b = clamp((F.t - .6) / time), sink = Math.max(0, F.t - .6 - time);
   w.x = lerp(F.x, x1, .3 * smooth(a) + .7 * smooth(b * 1.7)); w.p = w.x - S.from; w.y = F.y + (Y + w.h * .3 - F.y) * b ** 1.9 + sink * w.h * .55; F.deep = sink / 1.5; w.pose.q = .12 * a + .88 * b; w.v = 0;
-  if (S.swordT < 0 && F.t > .35) { S.swordT = 0; S.swordFrom = from(FIG.swordAt); w.mood.sword = 0; }
   if (!F.wet && w.y - w.h * .1 >= Y) { F.wet = true; S.splashes.push({ x: w.x, t: 0, big: 1 }); snd.event('splash'); }
   if (F.t > .6 + time + (D.sink || 1.5)) { w.dark = Math.min(1, w.dark + dt / 1.2); if (w.dark >= 1 && (F.hold = (F.hold || 0) + dt) > .8) { S.leave(); if (si + 1 < scenesOf(pi).length) enter(si + 1); else { pi++; enter(0); } mark(); } }
 }
@@ -255,7 +252,7 @@ function update(dt) {
   T += dt; if (turn) { turn.t += dt / turn.dur; if (turn.t >= 1) { const q = turn; turn = null; q.done(); mark(); if (wantHome) { wantHome = false; home(); } } } else walk(dt);
   for (const q of textsOf(pi)) if (q.t >= 0) q.t += dt;
   for (const S of scenesOf(pi)) { S.mt.forEach((v, i) => { S.mt[i] = v + dt; }); }
-  for (const S of [cover, back, ...pages.flatMap(p => p.scenes)]) if (S.hatT >= 0 || S.swordT >= 0 || S.hit < 9 || S.splashes.length) { if (S.hatT >= 0) S.hatT += dt; if (S.swordT >= 0) { const t = S.swordT, p = S.swordFrom && swordPath(S, t); S.swordT += dt; if (p && t < p.T2 && S.swordT >= p.T2) { S.splashes.push({ x: p.x, t: 0, big: .55 }); snd.event('plop'); } } S.hit += dt; S.splashes.forEach(q => { q.t += dt; }); }
+  for (const S of [cover, back, ...pages.flatMap(p => p.scenes)]) if (S.hatT >= 0 || S.hit < 9 || S.splashes.length) { if (S.hatT >= 0) S.hatT += dt; S.hit += dt; S.splashes.forEach(q => { q.t += dt; }); }
   { const S = cur(); S.danger = 0; if (!turn) scenesOf(pi).forEach((q, i) => { if (i < open[pi]) for (const a of q.items || []) a.tick?.(dt, i === si && w.hidden <= 0 ? w : away); }); const d = Math.min(.8, S.danger) /* the words must stay readable */ * (w.pose.name === 'hide' ? 1 - .3 * w.pose.q : 1); w.scare += (d - w.scare) * Math.min(1, dt * (turn ? 4.6 / turn.dur : d > w.scare ? 2.6 : .8)); if (turn) w.dark -= w.dark * Math.min(1, dt * 4.6 / turn.dur); /* gone by the time the new page lies flat */ else { const f = w.scare < .02 ? 1 : Math.min(1, dt * 5); eye.x += (w.x - eye.x) * f; eye.y += (w.y - w.h * .4 - eye.y) * f; } snd.fear(w.dark ? 0 : w.scare); w.gale = Math.max(0, w.gale - dt / 3.4); }
   const S = cur(); mus.setMood(1 - warOf(S), { boat: S.ride === 'boat' && S.mounted, horse: S.ride === 'horse' && S.mounted, ...tune(S) }); mus.tick(dt);
   const still = w.sit, amb = cur().def.amb; const blow = S.def.gust && w.mood.hat > 0 ? smooth(1 - (S.X(S.def.gust) - w.x) / (w.h * 2.4)) * .9 : 0; air.wind += ((.35 + .7 * (amb.wind || .1)) * (1 - .82 * still) + blow + smooth(w.gale) * 1.5 - air.wind) * Math.min(1, dt * 1.1); snd.tick(dt); if ((still > 0) !== calmSaid) { calmSaid = still > 0; place(); }
@@ -301,4 +298,4 @@ start(); mark();
 document.fonts.load('900 100px Anybody', 'BETWEEN WAR AND PEACE').catch(() => {}).then(() => { size(); document.body.classList.add('ready'); requestAnimationFrame(frame); (window.requestIdleCallback || setTimeout)(() => need(0)); document.title = 'Between War and Peace'; });
 
 // for the play-through test only
-window.__game = { w, HERO, cover, back, places: { gustAt, fallAt }, pages, open, hold: s => { drop(); s && press('test', s); }, get drawn() { return drawn; }, get T() { return T; }, get at() { return { pi, si, turn: !!turn, at: document.body.dataset.at }; }, pause: v => stop = v, step(n, dt = 1 / 30) { for (let i = 0; i < n; i++) update(dt); }, render, home, jump(p, s, u = .5) { turn = null; fresh(); pi = p; si = s; need(p); if (pages[p]) { for (let j = 0; j <= s; j++) shown[p][j] = 1; open[p] = Math.max(open[p], s + 1); enter(s); { const S = cur(), D = S.dock, x = S.from + S.len * u; if (D) S.over = +(x >= D.V); for (const q of pages.flatMap((P, i) => i < p ? P.scenes : i === p ? P.scenes.slice(0, s) : [])) if (q.def.wakes !== undefined) q.woke = 1; if (S.def.wakes !== undefined) S.woke = u > .5 ? 1 : -1; stand(S.def.wakes !== undefined && u <= .5 ? first(S) : D && !D.off && !S.over ? Math.min(S.len * u, D.F - S.from) : D && D.off && S.over ? Math.max(S.len * u, D.F - S.from) : S.len * u); w.dark = w.scare = 0; w.side = 1; } for (const q of ['hunch', 'fear']) w.mood[q] = cur().def.mood?.[q] || 0; } w.vp = w.hidden = 0; for (const q of textsOf(p)) q.t = q.at <= s ? 99 : -1; mark(); }, all(p) { if (pages[p]) { open[p] = pages[p].scenes.length; shown[p].fill(1); textsOf(p).forEach(q => { q.t = 99; }); } } };
+window.__game = { w, HERO, get box() { return { x: ox, y: oy, k }; }, cover, back, places: { gustAt, fallAt }, pages, open, hold: s => { drop(); s && press('test', s); }, get drawn() { return drawn; }, get T() { return T; }, get at() { return { pi, si, turn: !!turn, at: document.body.dataset.at }; }, pause: v => stop = v, step(n, dt = 1 / 30) { for (let i = 0; i < n; i++) update(dt); }, render, home, jump(p, s, u = .5) { turn = null; fresh(); pi = p; si = s; need(p); if (pages[p]) { for (let j = 0; j <= s; j++) shown[p][j] = 1; open[p] = Math.max(open[p], s + 1); enter(s); { const S = cur(), D = S.dock, x = S.from + S.len * u; if (D) S.over = +(x >= D.V); for (const q of pages.flatMap((P, i) => i < p ? P.scenes : i === p ? P.scenes.slice(0, s) : [])) if (q.def.wakes !== undefined) q.woke = 1; if (S.def.wakes !== undefined) S.woke = u > .5 ? 1 : -1; stand(S.def.wakes !== undefined && u <= .5 ? first(S) : D && !D.off && !S.over ? Math.min(S.len * u, D.F - S.from) : D && D.off && S.over ? Math.max(S.len * u, D.F - S.from) : S.len * u); w.dark = w.scare = 0; w.side = 1; } for (const q of ['hunch', 'fear']) w.mood[q] = cur().def.mood?.[q] || 0; } w.vp = w.hidden = 0; for (const q of textsOf(p)) q.t = q.at <= s ? 99 : -1; mark(); }, all(p) { if (pages[p]) { open[p] = pages[p].scenes.length; shown[p].fill(1); textsOf(p).forEach(q => { q.t = 99; }); } } };

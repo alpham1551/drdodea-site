@@ -31,11 +31,11 @@ export class Scene {
   get mounted() { return this.ride !== 'foot' && (!this.dock || this.over === +!this.dock.off); }
   get parked() { return !!this.dock && this.over === +this.dock.off; } // it stands here without him
   road(x) { return this.ride === 'boat' && this.def.float ? this.Y(this.def.float) : this.g(x); } // under the hull or the hooves
-  // what has happened here on this walk: mt = seconds since each of def.moments began, woke = how far he has woken up, hatT swordT = since they left him, hit = since his weight came on the boat or the horse
-  reset() { this.mt = []; this.over = this.danger = this.lieT = 0; this.woke = this.hatT = this.swordT = -1; this.splashes = []; this.hit = 9; this.vf = 1; for (const q of Object.values(this.kept)) { for (const i in q.o) delete q.o[i]; Object.assign(q.o, q.make()); } }
+  // what has happened here on this walk: mt = seconds since each of def.moments began, woke = how far he has woken up, hatT = since it left him, hit = since his weight came on the boat or the horse
+  reset() { this.mt = []; this.over = this.danger = this.lieT = 0; this.woke = this.hatT = -1; this.splashes = []; this.hit = 9; this.vf = 1; for (const q of Object.values(this.kept)) { for (const i in q.o) delete q.o[i]; Object.assign(q.o, q.make()); } }
   // What a living thing must remember for the whole walk (gone, lit, how far it got). It outlives a freed or resized panel; only a new walk clears it
   keep(name, make) { const id = name + (this.seq[name] = (this.seq[name] || 0) + 1); return (this.kept[id] ||= { make, o: make() }).o; }
-  leave() { for (const { o } of Object.values(this.kept)) if (o.up >= 0) o.up = 99; if (this.hatT >= 0) this.hatT = 99; if (this.swordT >= 0) this.swordT = 99; this.splashes = []; } // the page is turned: whatever was flying off is gone when he comes back
+  leave() { for (const { o } of Object.values(this.kept)) if (o.up >= 0) o.up = 99; if (this.hatT >= 0) this.hatT = 99; this.splashes = []; } // the page is turned: whatever was flying off is gone when he comes back
   time(i) { return this.mt[i] ?? -1; }
   span(y) { const X = []; this.pts.forEach((a, i) => { const b = this.pts[(i + 1) % this.pts.length]; if ((a[1] <= y) !== (b[1] <= y)) X.push(a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }); return X.length ? [Math.min(...X), Math.max(...X)] : [this.x, this.x + this.w]; }
   X(t) { return this.x + t * this.w; }

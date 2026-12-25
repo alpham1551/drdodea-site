@@ -24,11 +24,6 @@ export function start() {
 export const mute = m => { mutedNow = m; if (A) out.gain.setTargetAtTime(m ? 0 : .8, A.currentTime, .15); };
 export const pause = p => { if (A) p ? A.suspend() : A.resume(); };
 export function place(a, still) { if (!A) return; const T = A.currentTime, L = { wind: .2, water: .15, rain: .22, night: .5, fire: .13, roof: .4 }; for (const n in amb) amb[n].gain.setTargetAtTime(Math.min(1, a[n] || (n === 'wind' ? .12 : 0)) * L[n] * (n === 'wind' ? 1 - .75 * still : 1), T, .9); mood = a.night || a.rain || a.war > .55 ? 'dark' : 'day'; birdsOn = a.birds || 0; crowsOn = a.crow || 0; fireOn = a.fire || 0; roofOn = a.roof || 0; }
-// The sword he drags: iron over the ground, as loud as he is fast (0..1)
-let scrape = null; export function drag(v, surf) {
-  if (!A) return; if (!scrape) { if (!v) return; const g = gain(0, out), hi = filt('bandpass', 2700, 2.6, gain(.5, g)), mid = filt('bandpass', 640, 1.4, gain(.8, g)); src(noise, hi, true, .8).start(); src(noise, mid, true, .55).start(); lfo(17, 420, hi.frequency); lfo(7.3, 130, mid.frequency); scrape = { g, hi }; }
-  const T = A.currentTime; scrape.g.gain.setTargetAtTime(Math.min(.2, v * ({ stone: .2, wood: .17, snow: .07 }[surf] || .12)), T, v ? .05 : .09); scrape.hi.frequency.setTargetAtTime({ stone: 3300, wood: 1500 }[surf] || 2300, T, .2);
-}
 // Fear, 0..1: his heart, and under it short breaths. Told every frame how afraid he is
 let dread = 0, beat = 0, puff = 0, inhale = false; export const fear = v => { dread = v; };
 function afraid(dt) {

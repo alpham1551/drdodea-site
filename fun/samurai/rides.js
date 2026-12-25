@@ -96,23 +96,25 @@ export function horse(c, x, y, o) {
 // ---- the river boat. s = one unit; the hull is 3.1 s long, waterline at y ----
 // o: s, t, bob (0..1.5, how lively), sink and lean (pressed down by his step: parts of s, radians), face, v 0..1 (how fast it moves: wake and oar), light (wake colour), oar false = shipped
 const rock = ({ t = 0, bob = 1, v = 0, sink = 0, lean = 0 }) => ({ dy: Math.sin(t * 1.15) * .022 * bob + sink, a: (Math.sin(t * .83 + .6) * .014 + Math.sin(t * 1.9) * .005) * bob - v * .012 + lean });
-const SCULL = 2.3; // strokes of the oar, radians a second
+const SCULL = 4; // strokes of the oar, radians a second
 export function boatSeat(o) { // the plank he sits on, from the boat's (x, y). floor = where his feet go, oar = the oar's handle
   const { s, face = 1 } = o, { dy, a } = rock(o), q = p => { const r = rot(p, a); return { x: r[0] * s * face, y: (r[1] + dy) * s }; }; return { ...q([.1, -.23]), tilt: a * face, floor: q([.36, -.06]), oar: q(handle(o)) };
 }
-const pivot = [-1.3, -.42], handle = o => add(pivot, rot([.74, -.5], stroke(o) * .13)), stroke = ({ t = 0, v = 0, oar = true }) => oar ? Math.sin(t * SCULL) * smooth(v * 2) : 0;
+const pivot = [.56, -.24], wave = ({ t = 0, v = 0, oar = true }) => [t * SCULL, oar ? smooth(v * 2) : 0], handle = o => { const [p, k] = wave(o); return [.35 - Math.cos(p) * .1 * k, -.53 - Math.sin(p) * .035 * k]; }; // he pushes the handle forward and the blade goes back through the water, then it comes out
 export function boatHull(c, x, y, o) {
   const { s, t = 0, face = 1, v = 0, light = null, oar = true } = o, { dy, a } = rock(o);
   c.save(); c.translate(x, y); c.scale(s * face, s); c.fillStyle = INK; c.lineCap = c.lineJoin = 'round';
   // broken reflection
   c.beginPath(); for (let j = 0; j < 5; j++) { const w = (1.28 - j * .2) * (1 + .06 * Math.sin(t * 1.7 + j * 2)), q = Math.sin(t * 1.3 + j * 1.7) * .05 * (1 + j * .3); c.roundRect(-w + q, .1 + j * .062, w * 2.05, .034 - j * .004, .015); } c.globalAlpha = .42; c.fill(); c.globalAlpha = 1;
   c.save(); c.translate(0, dy); c.rotate(a);
-  if (oar) { const st = stroke(o), h = handle(o), d = add(pivot, h, -1), l = Math.hypot(...d), e = add(pivot, d, .98 / l), m = add(pivot, d, .5 / l), n = [-d[1] / l, d[0] / l], b = .05 + .022 * Math.abs(Math.cos(t * SCULL)) * v; // long bent sculling oar on a peg
-    c.save(); c.beginPath(); c.rect(-4, -3, 8, 3.09 - dy); c.clip(); taper(c, [h, pivot, m], .036, .05, 10); c.fill(poly([add(m, n, .026), add(e, n, b), add(add(e, d, .06), n, b * .5), add(e, n, -b), add(m, n, -.026)])); c.restore(); c.lineWidth = .03; c.strokeStyle = INK; c.beginPath(); c.moveTo(...add(h, n, .05)); c.lineTo(...add(h, n, -.05)); c.stroke(); c.fillRect(pivot[0] - .025, pivot[1], .05, .18); }
   // hull: square stern, flat bottom, long low prow
   c.beginPath(); c.moveTo(-1.5, -.35); c.quadraticCurveTo(-.8, -.2, .1, -.2); c.quadraticCurveTo(.95, -.2, 1.62, -.44); c.lineTo(1.68, -.39); c.quadraticCurveTo(1.42, -.08, 1.1, .1); c.lineTo(-1.24, .1); c.quadraticCurveTo(-1.38, -.06, -1.5, -.35); c.closePath(); c.fill();
   c.fillRect(-.12, -.25, .5, .05); c.fillRect(-.98, -.3, .07, .1); c.fillRect(1.02, -.34, .06, .12); // plank, ribs
   if (light) { c.strokeStyle = light; c.lineWidth = .014; c.beginPath(); c.moveTo(-1.4, -.265); c.quadraticCurveTo(-.75, -.13, .1, -.13); c.quadraticCurveTo(.95, -.13, 1.5, -.33); c.stroke(); }
+  if (oar) { const [p, k] = wave(o), up = Math.max(0, -Math.sin(p)) * k, h = handle(o), d = add(pivot, h, -1), l = Math.hypot(...d), u = [d[0] / l, d[1] / l], n = [-u[1], u[0]], e = add(pivot, u, .56 - .2 * up), m = add(pivot, u, .3 - .16 * up), at = (q, z) => add(q, n, z); // the oar, on our side of the hull
+    if (light) { c.strokeStyle = light; c.lineWidth = .085; c.beginPath(); c.moveTo(...h); c.lineTo(...m); c.stroke(); c.lineWidth = .15; c.beginPath(); c.moveTo(...m); c.lineTo(...add(e, u, -.03)); c.stroke(); }
+    c.strokeStyle = c.fillStyle = INK; c.lineWidth = .055; c.beginPath(); c.moveTo(...add(h, u, -.03)); c.lineTo(...m); c.stroke(); c.fill(poly([at(m, .026), at(add(m, u, .06), .056), at(e, .06), at(e, -.06), at(add(m, u, .06), -.056), at(m, -.026)]));
+    if (light && k > .1 && up < .25) { c.strokeStyle = light; c.lineWidth = .02; c.globalAlpha = k * (1 - up * 4); c.beginPath(); c.ellipse(e[0], e[1] - .03, .17, .03, 0, 0, 6.3); c.stroke(); c.globalAlpha = 1; } }
   c.restore();
   if (light) { c.fillStyle = light; const line = (x0, y0, w, h, al) => { c.globalAlpha = al; c.beginPath(); c.roundRect(x0, y0, w, h, h / 2); c.fill(); }; // water at the hull, then the wake
     for (let j = 0; j < 4; j++) { const q = Math.sin(t * 1.4 + j * 1.9); line(-1.25 + j * .62 + q * .05, .085 + .008 * (j % 2), .42 + q * .1, .02, .75); }
