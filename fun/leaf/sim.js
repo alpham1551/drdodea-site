@@ -25,10 +25,10 @@ export const THINGS={
  river:{at:PLACES,w:2.9},
  bird:{at:PLACES,bird:1}};
 export class Run{
- constructor(seed=1){this.R=rng(seed);this.x=0;this.y=1.9;this.vy=0;this.v=RULES.speed0;this.t=0;this.places=[];this.things=[];this.wets=[];this.gusts=[];this.nx=15;this.n=0;this.last='';this.ground=0;this.gustT=0;this.over=null;this.lift=0;this.plan(130)}
+ constructor(seed=1,off=0){this.off=off;this.R=rng(seed);this.x=0;this.y=1.9;this.vy=0;this.v=RULES.speed0;this.t=0;this.places=[];this.things=[];this.wets=[];this.gusts=[];this.nx=15;this.n=0;this.last='';this.ground=0;this.gustT=0;this.over=null;this.lift=0;this.plan(130)}
  placeAt(x){for(const p of this.places)if(x<p.to)return p.name;return this.places.at(-1).name}
  plan(to){const R=this.R;while(!this.places.length||this.places.at(-1).to<to+90){const a=this.places.at(-1),from=a?a.to:-60,o=PLACES.filter(p=>p!==a?.name);this.places.push({name:a?o[R()*o.length|0]:'forest',from,to:a?from+55+R()*32:58})}
-  while(this.nx<to){const hard=cl(this.nx/RULES.hardAt),first=['log','branch','pool'][this.n];let k=first;
+  while(this.nx<to){const hard=cl((this.nx+this.off)/RULES.hardAt),first=['log','branch','pool'][this.n];let k=first;
    if(this.n&&this.n%5===0&&!this.rested){this.gusts.push({x:this.nx+.5,to:this.nx+9});this.nx+=15;this.rested=1;continue}this.rested=0;
    const pl=this.placeAt(this.nx);if(!k||!THINGS[k].at.includes(pl)){const o=Object.keys(THINGS).filter(q=>THINGS[q].at.includes(pl)&&q!==this.last&&!(q==='bird'&&this.n<4)&&!(q==='river'&&this.n<6)&&!(THINGS[q].w&&this.last&&THINGS[this.last].w));k=o[R()*o.length|0]}
    const T=THINGS[k],half=T.w||Math.max(...(T.box||[[0,.4]]).map(b=>b[1])),x=this.nx+(T.w||(T.box?-T.box[0][0]:.4)),e={k,x,id:this.n,s:R()};
@@ -39,7 +39,7 @@ export class Run{
   this.things=this.things.filter(e=>e.x>this.x-30);this.wets=this.wets.filter(e=>e.x>this.x-45);this.gusts=this.gusts.filter(g=>g.to>this.x-10);while(this.places.length>1&&this.places[0].to<this.x-60)this.places.shift()}
  wetD(x,z){let m=9;for(const e of this.wets){const dx=(x-e.x)/THINGS[e.k].w;if(Math.abs(dx)>4)continue;let d;if(e.k==='river')d=Math.abs(dx+(Math.sin(z*.33+e.x)*.55+Math.sin(z*.12+e.x*2)*1.6*sst(1.5,14,Math.abs(z)))/2.9);else{const q=(z+.25)/1.5,a=Math.atan2(q,dx);d=Math.hypot(dx,q)*(1+.09*Math.sin(a*3+1)+.05*Math.sin(a*5))}if(d<m)m=d}return m}
  h(x,z){let b=.10*Math.sin(x*.31+z*.4)+.07*Math.sin(x*.17-z*.7)-.55*sst(1.6,5,z);if(z<-12)b+=sst(-13,-60,z)*3;return lerp(-.62,b,sst(.72,1.12,this.wetD(x,z)))}
- step(dt,blow){const S=RULES;if(this.over)return;this.t+=dt;blow=cl(blow);const hard=cl(this.x/S.hardAt),g=this.gusts.find(g=>this.x>g.x&&this.x<g.to);
+ step(dt,blow){const S=RULES;if(this.over)return;this.t+=dt;blow=cl(blow);const hard=cl((this.x+this.off)/S.hardAt),g=this.gusts.find(g=>this.x>g.x&&this.x<g.to);
   if(g&&!g.used){g.used=1;this.gustT=2.6;this.say='gust'}this.gustT=Math.max(0,this.gustT-dt);const gu=sst(0,.7,this.gustT)*(this.gustT>2.2?(2.6-this.gustT)/.4:1);this.gu=gu;
   const gy=Math.max(-.1,this.h(this.x,0))+.06,low=this.y<=gy+.015,wet=this.wetD(this.x,0)<.93;
   if(wet&&this.y<.02){this.over='water';return}
