@@ -33,11 +33,15 @@ function open({id,t,ic,html,w=0,h=0,menu:m,stat,lock}){
 // ---------- one experience at a time. Closing removes its page, which also stops sound, camera and microphone
 function launch(a){
  menuOff();if(running===a.id)return focus(wins.get(a.id));if(running)close(running);running=a.id;
- const w=open({id:a.id,t:a.t,ic:a.ic,lock:true,html:`<div class="wait">${esc(WORDS.loading)}</div>`}),f=el(`<iframe title="${esc(a.t)}" allow="camera; microphone; autoplay; fullscreen"></iframe>`);
+ const w=open({id:a.id,t:a.t,ic:a.ic,lock:true,html:`<div class="wait">${esc(WORDS.loading)}</div>`}),f=el(`<iframe title="${esc(a.t)}" allow="${a.src?'autoplay; encrypted-media; fullscreen':'camera; microphone; autoplay; fullscreen'}" referrerpolicy="strict-origin-when-cross-origin"></iframe>`);
  f.onload=()=>{$('.wait',w.body)?.remove();f.focus();const d=f.contentDocument;if(!d)return;
   d.addEventListener('pointerdown',()=>{menuOff();focus(w)},true);
   d.addEventListener('click',v=>{const l=v.target.closest?.('a[href]');if(!l)return;const h=l.getAttribute('href');if(h==='/'){v.preventDefault();close(a.id)}else if(/^https?:/.test(h)){v.preventDefault();window.open(h,'_blank','noopener')}},true)};
- f.src=`${BASE}${a.id}/`;w.body.append(f)}
+ f.src=a.src||`${BASE}${a.id}/`;w.body.append(f)}
+
+// ---------- secrets: looks like a text file, plays a video from YouTube. Nothing is loaded from YouTube before it is opened
+const secrets=()=>launch({id:'secrets',t:WORDS.secretsTitle,ic:I.doc,src:`https://www.youtube-nocookie.com/embed/${encodeURIComponent(WORDS.secretsVideo)}?autoplay=1&playsinline=1&rel=0`});
+addEventListener('blur',menuOff);
 
 // ---------- posters: posters/list.json is written by publish.py from the posters folder
 const named=f=>{const s=f.replace(/^\d+-/,'').replace(/-/g,' ');return WORDS.posters[f]||s[0].toUpperCase()+s.slice(1)};
@@ -63,5 +67,5 @@ start.onclick=()=>menu.hidden?menuOn():menuOff();box.oninput=list;
 menu.onkeydown=v=>{const m=$$('.mi',menu),i=m.indexOf(document.activeElement);if(v.key==='Escape'){menuOff();start.focus()}else if(/^Arrow(Up|Down)$/.test(v.key)&&m.length){v.preventDefault();const up=v.key==='ArrowUp';m[i<0?(up?m.length-1:0):(i+(up?-1:1)+m.length)%m.length].focus()}else if(v.key==='Enter'&&document.activeElement===box){v.preventDefault();$('.mi',menu)?.click()}};
 desk.addEventListener('pointerdown',v=>{if(v.target===desk||v.target.classList.contains('icons')){menuOff();focus();$$('.icons .sel').forEach(q=>q.classList.remove('sel'))}});
 
-$('.icons').append(icon(I.folder,WORDS.postersIcon,folder),icon(I.doc,WORDS.instructionsIcon,guide));
+$('.icons').append(icon(I.folder,WORDS.postersIcon,folder),icon(I.doc,WORDS.instructionsIcon,guide),icon(I.doc,WORDS.secretsIcon,secrets));
 document.fonts.load('14px D14').finally(()=>even(desk));guide();

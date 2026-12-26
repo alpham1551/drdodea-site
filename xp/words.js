@@ -23,9 +23,12 @@ const WORDS = {
     leaf:    { name: `Life of a Leaf`,         find: `microphone breath blow wind forest` },
   },
 
-  // The two icons on the desktop
+  // The icons on the desktop
   postersIcon: `Posters`,
   instructionsIcon: `Instructions`,
+  secretsIcon: `Secrets`,
+  secretsTitle: `Secrets`,                // top of its window
+  secretsVideo: `dQw4w9WgXcQ`,            // the YouTube video it plays: the part after watch?v= in the address
 
   // The Posters folder. The part before the colon is the file name, leave it.
   // A new poster with no line here shows its file name as its title.
