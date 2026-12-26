@@ -22,6 +22,7 @@ const WORDS = {
     fit:     { name: `Fitness`,                find: `fit fitness weight strength running calories waist shape 3d` },
     blink:   { name: `Blink`,                  find: `camera webcam eyes beach year` },
     leaf:    { name: `Leaf`,                   find: `microphone breath blow wind forest` },
+    'multiverse-fight': { name: `Multi-verse fight`, find: `multiverse fight sword battle stickman timing comic moon universe game` },
   },
 
   // The icons on the desktop

@@ -11,5 +11,6 @@ const I={
  blink:S(`<path d="M2 2h28v28H2z" fill="#33244f" ${K}/><path d="M4 16q12-13 24 0-12 13-24 0z" fill="#fff" ${K}/><circle cx="16" cy="16" r="5" fill="#d9534f"/><path d="M14 14h4v4h-4z" fill="#000"/>`),
  fit:S(`<path d="M2 2h28v28H2z" fill="#d8d4cc" ${K}/><path d="M14 4h4v5h-4zM10 10h12v3h2v9h-2v-6h-1v5h-1v8h-3v-7h-2v7h-3v-8h-1v-5h-1v6H8v-9h2z" fill="#8a5a44"/><path d="M4 17h4M24 17h4" stroke="#000"/><path d="M6 15v5M26 15v5" stroke="#000"/>`),
  leaf:S(`<path d="M2 2h28v28H2z" fill="#bfe3ef" ${K}/><path d="M7 25Q4 9 25 6q1 20-14 18z" fill="#3f9b3c" ${K}/><path d="M6 27L21 10M12 20v-6M15 17h6" stroke="#0e4a18" fill="none"/>`),
+ 'multiverse-fight':S(`<path d="M2 2h28v28H2z" fill="#fff" ${K}/><path d="M3 3h12L11 29H3z" fill="#f4e6b8"/><path d="M17 3h12v26H13z" fill="#1b1f4a"/><path d="M15 3h2L13 29h-2z" fill="#000"/><path d="M7 25L23 8" stroke="#1b5cff" stroke-width="3"/><path d="M25 25L9 8" stroke="#e5281e" stroke-width="3"/><path d="M6 20l6 6M26 20l-6 6" stroke="#000" stroke-width="2"/><path d="M15 11h2v4h4v2h-4v4h-2v-4h-4v-2h4z" fill="#ffe14a"/>`),
  x:S('<path d="M2 1h2l2 2 2-2h2v1L8 4v1l2 2v1H8L6 6 4 8H2V7l2-2V4L2 2z" fill="#000"/>',12),
  mx:S('<path d="M1 0h10v10H1zM2 2v7h8V2z" fill="#000" fill-rule="evenodd"/>',12),mn:S('<path d="M2 8h6v2H2z" fill="#000"/>',12)};
