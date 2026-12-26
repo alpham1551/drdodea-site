@@ -19,9 +19,9 @@ const WORDS = {
     run:     { name: `Running`, find: `history marathon olympia sprint scroll sport` },
     ballet:  { name: `Ballet`,                 find: `dance music rhythm timing tchaikovsky` },
     samurai: { name: `Manga`,  find: `samurai japan manga walk child` },
-    fit:     { name: `Body model`,             find: `fit fitness weight strength running calories waist shape 3d` },
+    fit:     { name: `Fitness`,                find: `fit fitness weight strength running calories waist shape 3d` },
     blink:   { name: `Blink`,                  find: `camera webcam eyes beach year` },
-    leaf:    { name: `Life of a Leaf`,         find: `microphone breath blow wind forest` },
+    leaf:    { name: `Leaf`,                   find: `microphone breath blow wind forest` },
   },
 
   // The icons on the desktop
@@ -58,7 +58,7 @@ const WORDS = {
     { bold: `Posters.`,       text: `Double-click the Posters folder on the desktop (on a phone, tap it). Each poster is a visual explainer.` },
     { bold: `One at a time.`, text: `Every experience opens here and fills the screen. Close it with the X, top right. Only one runs at a time. Opening another closes the first.` },
   ],
-  outro: `Blink asks for your camera. Life of a Leaf asks for your microphone. Picture and sound stay on your device.`,
+  outro: `Blink asks for your camera. Leaf asks for your microphone. Picture and sound stay on your device.`,
 
   loading: `Loading...`,
 };
