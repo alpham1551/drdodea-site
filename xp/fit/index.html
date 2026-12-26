@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>Body model</title>
+<meta name="description" content="See in 3D how strength training, running, no sport and what you eat could change your body shape.">
+<link rel="icon" href="/favicon.ico">
+<script src="words.js"></script>
+<style>
+@font-face{font-family:Geist;font-weight:400;src:url(geist-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Geist;font-weight:500;src:url(geist-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Geist;font-weight:600;src:url(geist-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#08090b;--panel:#15181c;--line:#24272c;--ink:#f4f5f6;--t2:#a7acb4;--t3:#8b919a;--run:#e76624;--strength:#338ced;--bad:#ff9b7a;--up:#3ecf7a;--down:#ff5a5f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 Geist,Inter,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+::selection{background:#fff;color:#000}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+h1,p{margin:0}[hidden]{display:none!important}
+
+.app{position:fixed;inset:0 0 auto;height:var(--vh,100dvh);display:grid;grid-template:"head free body" auto "plan free body" auto "note free tog" 1fr "parts parts parts" auto "time time time" auto/330px minmax(0,1fr) 316px;gap:0 32px;padding:clamp(20px,5vh,64px) 40px 20px;max-width:1720px;margin:auto}
+.stage{position:fixed;inset:0;height:var(--vh,100dvh);background:radial-gradient(42% 52% at 50% 44%,#262a31,transparent)}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}#gl.on{cursor:grabbing}#gl.pan{cursor:ns-resize}
+.app{pointer-events:none}.app>*{position:relative}.app>div:not(.free){z-index:1;pointer-events:auto}.app>.head,.app>.note{pointer-events:none}
+.free{grid-area:free;pointer-events:none;margin-top:calc(-1*clamp(4px,3vh,44px))}
+.head{grid-area:head}.plan{grid-area:plan;display:grid;gap:clamp(8px,2.2vh,22px);margin-top:clamp(12px,3.4vh,34px)}.note{grid-area:note;margin-top:10px}.bodyp{grid-area:body;align-self:start}.tog{grid-area:tog}.parts{grid-area:parts}.time{grid-area:time}
+h1{font-size:clamp(34px,3.1vw,48px);line-height:1.03;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
+#sub{color:var(--t2);margin-top:12px;font-size:16px;line-height:1.45;text-wrap:pretty}
+.note p{font-size:14px;color:var(--t3);line-height:1.4}.note p+p{margin-top:6px}.warn{color:#ffb27a!important}
+#alert{display:none}
+/* sliders */
+.ctl header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ctl label{font-weight:500}.ctl output{font-size:20px;font-weight:500;letter-spacing:-.02em}.ctl output small{font-size:14px;color:var(--t2);font-weight:400;letter-spacing:0}
+.split header i{font-style:normal}.split header b{font-weight:500;display:flex;gap:8px;align-items:baseline}.split header span{font-size:20px;letter-spacing:-.02em}.split.off{opacity:.4}
+input[type=range]{--c:#fff;--r:#2a2d32;--a:0%;--b:0%;appearance:none;width:100%;height:38px;background:none;margin:0;cursor:pointer;touch-action:none;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--r) var(--a),var(--c) var(--a),var(--c) var(--b),var(--r) var(--b))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--bg),0 4px 12px rgb(0 0 0/.6);transition:scale .15s}
+input[type=range]:active::-webkit-slider-thumb{scale:1.15}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--r) var(--a),var(--c) var(--a),var(--c) var(--b),var(--r) var(--b))}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff}
+#split{--c:var(--strength);--r:var(--run)}
+/* measurements */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:13px;padding:3px}
+.seg label{position:relative;display:grid;place-items:center;min-height:36px;border-radius:10px;font-weight:500;font-size:15px;color:var(--t2);transition:background .2s,color .2s}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.seg label:has(:checked){background:#f4f5f6;color:#0b0c0e}.seg label:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:0 10px;align-items:center;min-height:clamp(36px,5.1vh,46px)}
+.row.top{min-height:34px;color:var(--t3);font-size:14px}.row.top span+span{text-align:right}
+.row label,.row>b{font-weight:400;color:var(--t2);font-size:15px}
+.in{position:relative;display:block}
+.in input{width:100%;height:34px;border-radius:10px;border:1px solid #2b2f35;background:var(--panel);color:var(--ink);font:500 17px Geist,sans-serif;padding:0 34px 0 10px;text-align:right;appearance:textfield;font-variant-numeric:tabular-nums;transition:border-color .15s,background .15s}
+.in input::-webkit-inner-spin-button{appearance:none}.in input:hover{border-color:#4a4f57}.in input:focus{outline:0;border-color:#fff;background:#1d2126}.in input[aria-invalid=true]{border-color:var(--bad)}
+.in i,.fat i{font-style:normal;color:var(--t3);font-size:14px}.in i{position:absolute;right:10px;top:0;line-height:34px;pointer-events:none}
+.fat{text-align:right;font-weight:500;font-size:17px;padding-right:11px}
+.res{text-align:right;font-size:19px;font-weight:500;letter-spacing:-.02em;white-space:nowrap}.res small{font-size:14px;font-weight:400;color:var(--t3);letter-spacing:0;margin-left:6px}.res.up{color:var(--up)}.res.down{color:var(--down)}
+#err{color:var(--bad);font-size:14px;min-height:21px;margin-top:4px}#err.calm{color:var(--t2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:36px;padding:0 14px;border-radius:18px;background:#1b1e22;color:var(--t2);font-size:14px;font-weight:500;transition:background .2s,color .2s,scale .12s}
+.chip:hover{color:#fff}.chip:active{scale:.96}.chip[aria-pressed=true]{background:#f4f5f6;color:#0b0c0e}.chip:disabled{opacity:.4}
+.tog{align-self:start}
+/* view controls */
+.parts{justify-self:center;display:flex;gap:6px;padding:10px 0 12px}
+#hint{position:absolute;right:0;top:0;text-align:right;font-size:14px;line-height:1.5;color:var(--t2);transition:opacity .4s}#hint.off{opacity:0}
+#hint .touch{display:none}
+/* time */
+.time{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:center}
+.play{width:48px;height:48px;border-radius:50%;background:#f4f5f6;color:#0b0c0e;display:grid;place-items:center;transition:scale .12s}.play:active{scale:.94}.play svg{width:18px;height:18px;fill:currentColor}
+.scale{position:relative;height:22px;margin:0 10px;font-size:14px;color:var(--t3);line-height:22px}
+.scale button{position:absolute;translate:-50%;white-space:nowrap}.scale button:first-child{translate:0}.scale button:last-child{translate:-100%}.scale button:hover{color:#fff}
+.tabs{display:none}
+@media(pointer:coarse){#hint .touch{display:inline}#hint .mouse{display:none}}
+
+/* laptop heights */
+@media(min-width:1081px) and (max-height:760px){.app{padding-top:16px;padding-bottom:10px}.row{min-height:33px}.in input{height:29px}.in i{line-height:29px}h1{font-size:34px}.parts{padding:4px 0}.tog .chip{min-height:30px}.ctl input{height:32px}}
+/* phone and tablet: the result on top, the body in the middle, one drawer, the timeline and three tabs at the thumb */
+@media(max-width:1080px){
+ .app{grid-template:"head" auto "free" minmax(0,1fr) "drawer" auto "time" auto "tabs" auto/minmax(0,1fr);gap:0;padding:max(12px,env(safe-area-inset-top)) 18px max(8px,env(safe-area-inset-bottom));max-width:760px}
+ h1{font-size:clamp(24px,7.4vw,38px);text-wrap:nowrap}#sub{margin-top:5px;font-size:15px;line-height:1.35;min-height:2.7em}#sub .more{display:none}
+ #alert{display:block;font-size:14px;line-height:1.35;margin-top:4px}#alert:empty{display:none}#note.warn{display:none}
+ .free{margin:0}
+ .drawer{grid-area:drawer;display:none}
+ .app[data-tab=plan] .plan{display:grid}.app[data-tab=plan] .note,.app[data-tab=body] .bodyp,.app[data-tab=view] .tog{display:block}.app[data-tab=view] .parts{display:grid}
+ .plan{gap:2px;margin:0;padding-top:8px;padding-bottom:62px}.note{align-self:end;margin:0;padding-bottom:4px}.note p{font-size:14px;line-height:1.3}.note p+p{margin:0}.ctl output,.split header span{font-size:18px}input[type=range]{height:36px}
+ .bodyp{padding:8px 0 2px}.bodyp form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}.row.top{display:none}.seg{grid-column:1/3}.seg label{min-height:42px}
+ .row{display:grid;grid-template-columns:1fr auto;gap:2px 4px;min-height:0;align-content:end}.row label,.row>b{font-size:14px;line-height:1.3;white-space:nowrap}
+ .res{font-size:14px;line-height:1.3;color:var(--t2);letter-spacing:0}.res:not(:empty)::before{content:"→ ";color:var(--t3)}.res small{display:none}
+ .in,.fat{grid-column:1/3;grid-row:2}.in input{height:40px;font-size:17px;padding-right:32px}.in i{line-height:40px}.fat{line-height:24px;text-align:left;padding:0}
+ #f-bodyFat{order:-1}.seg{order:-2}#err{margin:2px 0 0;min-height:0}#err:empty{display:none}
+ .parts{grid-template-columns:repeat(4,minmax(0,1fr));justify-self:stretch;padding:8px 0 52px}.parts .chip{min-height:40px;padding:0 4px;border-radius:14px}
+ .tog{align-self:end;padding-bottom:6px}.tog .chips{display:grid;grid-template-columns:repeat(2,auto);gap:6px}.tog .chip{min-height:38px;padding:0 6px;border-radius:14px}
+ .time{padding-top:6px;gap:12px}.scale{height:20px;line-height:18px}.time input{height:34px}
+ .tabs{grid-area:tabs;display:grid;grid-template-columns:1fr 1.35fr 1.1fr;gap:6px;margin-top:6px}
+ .tabs button{min-height:46px;border-radius:15px;background:var(--panel);color:var(--t2);font-weight:500;font-size:15px}.tabs button[aria-expanded=true]{background:#f4f5f6;color:#0b0c0e}
+ #hint{right:auto;left:0;top:8px;text-align:left}
+}
+@media(max-width:400px){.scale .opt{display:none}}
+/* typing on a phone: the keyboard takes half the screen, so only the result and the numbers stay */
+@media(max-width:1080px){.app.kb .time,.app.kb .tabs,.app.kb #hint{display:none}.app.kb #sub{min-height:0}}
+/* phone on its side */
+@media(max-width:1080px) and (orientation:landscape) and (max-height:560px){
+ .app{grid-template:"head free" auto "drawer free" minmax(0,1fr) "time free" auto "tabs free" auto/minmax(300px,48%) minmax(0,1fr);gap:0 16px;max-width:none}
+ h1{font-size:24px}#sub{min-height:0;font-size:14px}.bodyp,.plan,.parts{overflow:auto;align-content:start}.note,.scale .opt{display:none!important}.plan{padding-bottom:0}.bodyp,.plan,.parts{touch-action:pan-y;scrollbar-width:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><canvas id="gl" tabindex="0" role="img" data-wl="reader.model"></canvas></div>
+<main class="app" id="app" data-tab="">
+  <div class="head" aria-live="off"><h1 id="head"></h1><p id="sub"></p><p class="warn" id="alert"></p></div>
+  <div class="free" id="free">
+    <p id="hint"><span class="mouse" data-w="hint.mouse"></span><span class="touch" data-w="hint.touch"></span></p>
+  </div>
+  <div class="plan drawer" id="p-plan">
+    <div class="ctl split" id="splitBox"><header><b><i data-w="plan.strength"></i> <span id="oS"></span></b><b><span id="oR"></span> <i data-w="plan.running"></i></b></header><input type="range" id="split" min="0" max="100" step="1" data-wl="reader.split"></div>
+    <div class="ctl"><header><label for="hours" data-w="plan.workouts"></label><output id="oH"></output></header><input type="range" id="hours" min="0" max="14" step="0.5"></div>
+    <div class="ctl"><header><label for="kcal" data-w="plan.calories"></label><output id="oD"></output></header><input type="range" id="kcal" min="-1000" max="2000" step="50"></div>
+  </div>
+  <div class="note drawer"><p id="note"></p><p data-w="note.small"></p></div>
+  <div class="bodyp drawer" id="p-body"><form id="form" novalidate onsubmit="return false"></form><p id="err" role="status"></p></div>
+  <div class="tog drawer"><div class="chips"><button class="chip" id="ghostB" aria-pressed="true" data-w="buttons.outline"></button><button class="chip" id="reset" data-w="buttons.reset"></button></div></div>
+  <div class="parts drawer" id="parts" role="group" data-wl="reader.parts"></div>
+  <div class="time">
+    <button class="play" id="play" data-wl="reader.play"><svg viewBox="0 0 18 18"><path d="M4 2.2v13.6L15.5 9z"/></svg></button>
+    <div><input type="range" id="month" min="0" max="24" step="0.1" data-wl="reader.months"><div class="scale" id="scale"></div></div>
+  </div>
+  <div class="tabs" id="tabs"><button data-t="plan" aria-expanded="false" data-w="buttons.tabs.plan"></button><button data-t="body" aria-expanded="false" data-w="buttons.tabs.body"></button><button data-t="view" aria-expanded="false" data-w="buttons.tabs.view"></button></div>
+</main>
+<script>for(const e of document.querySelectorAll('[data-w]'))e.innerText=e.dataset.w.split('.').reduce((o,k)=>o[k],WORDS);for(const e of document.querySelectorAll('[data-wl]'))e.setAttribute('aria-label',e.dataset.wl.split('.').reduce((o,k)=>o[k],WORDS))</script>
+<script src="model.js"></script><script src="body-mesh.js"></script><script src="body.js"></script><script src="three.js"></script><script src="sculpt.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

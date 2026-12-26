@@ -19,6 +19,7 @@ const WORDS = {
     run:     { name: `2,800 years of running`, find: `history marathon olympia sprint scroll sport` },
     ballet:  { name: `Ballet`,                 find: `dance music rhythm timing tchaikovsky` },
     samurai: { name: `Between War and Peace`,  find: `samurai japan manga walk child` },
+    fit:     { name: `Body model`,             find: `fit fitness weight strength running calories waist shape 3d` },
     blink:   { name: `Blink`,                  find: `camera webcam eyes beach year` },
     leaf:    { name: `Life of a Leaf`,         find: `microphone breath blow wind forest` },
   },

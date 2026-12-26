@@ -1,4 +1,4 @@
-// ALL THE WORDS OF THE BODY MODEL (drdodea.com/fit). Change only what stands between the ` ` marks, save, then Ctrl+Shift+R in the browser.
+// ALL THE WORDS OF THE BODY MODEL (drdodea.com/xp/fit). Change only what stands between the ` ` marks, save, then Ctrl+Shift+R in the browser.
 // ' and " are safe to type. Do not type a ` inside a text, and keep the commas. Press Enter inside a text for a new line on the page.
 // Words in { } are numbers or words the page fills in. Move them anywhere in the sentence, but keep their names.
 // Elsewhere: the browser tab title and the Google description are at the top of index.html. The font has no ă ș ț (â and î are fine).
