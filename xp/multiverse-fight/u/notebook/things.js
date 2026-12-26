@@ -1,0 +1,62 @@
+// What lies on the page (wire binding, pen, coffee), what a blow leaves behind, the hearts and the way in.
+import{bake,pen,raw,hatch,knock,part,circ,R,n2,seed}from'./pen.js';import{BL,RD,BK,sum}from'./scene.js';
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
+export function binding(){const q=4,[c,o]=cv(100*q,37*q);o.scale(q,q);for(const dy of[-37,0,37]){const y=18.5+dy;for(const k of[0,1]){const yy=y+k*7-3.5;o.save();o.strokeStyle='rgba(20,10,0,.3)';o.lineWidth=5;o.filter='blur(6px)';o.beginPath();o.moveTo(78,yy+5);o.bezierCurveTo(58,yy-6,34,yy-4,20,yy+9);o.stroke();o.restore();for(const[s,w,d]of[['#17181b',5,0],['#5f646b',3.6,-.3],['#b9bfc7',1.9,-.9],['#fff',.8,-1.2]]){o.strokeStyle=s;o.lineWidth=w;o.lineCap='round';o.beginPath();o.moveTo(77,yy+d);o.bezierCurveTo(62,yy-13+d,28,yy-13+d,12,yy+6+d);o.stroke()}}}return c}
+export function biro(){const q=2,LN=560,[c,o]=cv(600*q,110*q);o.scale(q,q);o.translate(14,72);o.rotate(-.06);const body=()=>{o.beginPath();o.moveTo(0,-1.5);o.lineTo(16,-4);o.lineTo(50,-11);o.lineTo(LN,-12);o.lineTo(LN,12);o.lineTo(50,11);o.lineTo(16,4);o.lineTo(0,1.5);o.closePath()};
+ o.save();o.filter='blur(12px)';o.fillStyle='rgba(30,18,5,.5)';o.translate(10,13);body();o.fill();o.filter='blur(5px)';o.fillStyle='rgba(30,18,5,.45)';o.translate(-6,-7);body();o.fill();o.restore();
+ const lg=(h,l)=>{const g=o.createLinearGradient(0,-h,0,h);l.forEach(([a,s])=>g.addColorStop(a,s));return g};o.fillStyle=lg(10,[[0,'#fff3cc'],[.3,'#d8b060'],[.62,'#7a5418'],[1,'#b98f45']]);o.beginPath();o.moveTo(0,-1.4);o.lineTo(18,-4);o.lineTo(20,-6);o.lineTo(50,-8);o.lineTo(50,8);o.lineTo(20,6);o.lineTo(18,4);o.lineTo(0,1.4);o.fill();o.fillStyle=BL;o.beginPath();o.arc(0,0,1.8,0,7);o.fill();
+ o.beginPath();o.moveTo(44,-9);o.lineTo(66,-12);o.lineTo(LN,-12);o.lineTo(LN,12);o.lineTo(66,12);o.lineTo(44,9);o.closePath();o.fillStyle=lg(12,[[0,'rgba(120,125,130,.75)'],[.06,'rgba(255,255,255,.9)'],[.22,'rgba(240,244,248,.55)'],[.27,'rgba(150,158,166,.7)'],[.31,'rgba(238,242,246,.42)'],[.68,'rgba(214,220,228,.42)'],[.72,'rgba(110,118,128,.75)'],[.78,'rgba(170,178,188,.6)'],[.94,'rgba(120,126,134,.75)'],[1,'rgba(60,62,68,.85)']]);o.fill();
+ o.fillStyle=lg(4.5,[[0,'#5870d8'],[.3,'#1c349c'],[1,'#0b1650']]);o.fillRect(50,-4,LN-90,8);o.fillStyle='rgba(255,255,255,.55)';o.fillRect(54,-3,LN-94,1.1);o.fillStyle='rgba(255,255,255,.75)';o.fillRect(70,-9.8,LN-70,1.8);o.fillStyle='rgba(255,255,255,.2)';o.fillRect(66,-5.6,LN-66,11);
+ o.fillStyle=lg(12,[[0,'#0b1650'],[.2,'#5870d8'],[.4,'#2742b4'],[1,'#0b1650']]);o.fillRect(LN-10,-12.5,20,25);return c}
+export function coffee(){const Z=260,[c,o]=cv(Z,Z),im=o.createImageData(Z,Z),d=im.data,st=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};for(let y=0,i=0;y<Z;y++)for(let x=0;x<Z;x++,i+=4){const dx=x-Z/2,dy=y-Z/2,an=Math.atan2(dy,dx),wa=n2(Math.cos(an)*2+9,Math.sin(an)*2+9),r=Math.hypot(dx,dy*1.02)+wa*7-3,e=n2(Math.cos(an)*3+20,Math.sin(an)*3+20),k=Math.exp(-(((r-108)/2.1)**2))*(.35+.65*e)+Math.exp(-(((r-101)/6)**2))*.32*e+Math.exp(-(((r-115)/1.4)**2))*.4*st(.5,.8,wa)+.05*(r<108?1:0);d[i]=112;d[i+1]=66;d[i+2]=20;d[i+3]=255*Math.min(.6,k*.55)}o.putImageData(im,0,0);return c}
+export function marks(){const I='#000',o={};
+ o.star=bake(()=>{const s=[];for(let i=0;i<24;i++){const a=i/24*6.283+.13,r=i%2?56:R(88,122);s.push([Math.cos(a)*r,Math.sin(a)*r])}knock(s,0,'#ff9d2e')});
+ o.rays=[0,1,2].map(k=>bake(()=>{for(let i=0;i<24;i++){const a=(i+k/3)/24*6.283+R(-.03,.03),far=i%4==0,r0=R(27,38),r1=far?R(120,180):R(58,98);pen([[Math.cos(a)*r0,Math.sin(a)*r0],[Math.cos(a)*r1,Math.sin(a)*r1]],I,{n:far?2:1,w:far?2.1:1.5,a:.85,sharp:1,wob:.5,blot:0})}}));
+ o.crack=bake(()=>{for(let i=0;i<5;i++){const a=i*1.256+R(-.2,.2);let x=Math.cos(a)*16,y=Math.sin(a)*16;const q=[[x,y]];for(let k=0;k<4;k++){const b=a+(k%2?.75:-.75);x+=Math.cos(b)*R(7,13);y+=Math.sin(b)*R(7,13);q.push([x,y])}pen(q,I,{n:2,w:1.9,a:.9,sharp:1,wob:.4})}});
+ o.curl=[[[-16,8],[-12,-6],[0,-14],[13,-7],[17,6],[10,3],[5,10],[-2,4],[-8,11]],[[-11,6],[-7,-9],[6,-10],[14,2],[6,0],[0,7]],[[-9,4],[0,-4],[11,-3],[8,3],[-2,5]]].map(p=>bake(()=>{part(p,I,{m:.5,sharp:1,l:{w:1.5}});hatch(p,I,{ang:75,gap:3,a:.6});pen([p[0],[1,-5],p[p.length>7?4:3]],I,{n:1,w:1.2})}));
+ o.dust=bake(()=>{const q=[];for(let i=0;i<17;i++){const t=i*.5;q.push([Math.cos(t)*15*(1-i*.045),Math.sin(t)*15*(1-i*.045)])}knock(circ(0,0,14),0);pen(q,I,{n:1,w:1.7,a:.8})});
+ o.shade=bake(()=>{const p=[[-70,3],[70,3],[52,12],[20,17],[-26,17],[-56,12]];hatch(p,I,{ang:-50,gap:3.6,a:.6,w:1.2});hatch(p,I,{ang:36,gap:5,a:.45})});
+ o.minus=bake(()=>{sum('-1',-24,-20,38,RD,{w:4,n:2,a:.95});for(let k=0;k<2;k++)pen(circ(R(-2,2),R(-2,2),40+k*3,16,.84),RD,{close:1,w:2.8,n:1,wob:2,a:.95})});
+ o.slash=bake(()=>{const z=[];for(let i=0;i<=8;i++)z.push([-62+i*15.5+R(-4,4),(i%2?-1:1)*R(34,52)+(i-4)*4]);pen(z,RD,{sharp:1,w:3.4,a:.95,n:2,wob:1.6});pen([[-70,-30],[0,4],[74,28]],RD,{w:3,a:.9,n:2})});return o}
+// ---------------------------------------------------------------- hearts, on the game's own 2D context
+const HP=[];{let a=77;const rn=()=>(a=(a*48271)%2147483647)/2147483647,at=t=>{const s=Math.sin(t);return[s*s*s*1.02,-(.8125*Math.cos(t)-.3125*Math.cos(2*t)-.125*Math.cos(3*t)-.0625*Math.cos(4*t))*1.02-.02]};
+ for(let n=0;n<9;n++){const out=new Path2D,hat=new Path2D,sh=new Path2D,j=()=>(rn()-.5)*.11;for(let k=0;k<3;k++)for(let i=0;i<=26;i++){const p=at(i/26*6.283+k*.1);out[i?'lineTo':'moveTo'](p[0]+j()*.7,p[1]+j()*.7)}for(let i=0;i<40;i++){const p=at(i/40*6.283);sh[i?'lineTo':'moveTo'](...p)}
+  let first=1;for(let u=-1.5;u<1.5;u+=.105){const ins=[];for(let v=-1.6;v<1.6;v+=.04){const x=(u+v)*.707,y=(v-u)*.707,t=(x*x+y*y*1.15-(-y)*Math.sqrt(Math.abs(x))*.95);if(t<.62&&y<.98&&y>-.85&&Math.abs(x)<.97)ins.push([x,y])}if(ins.length>3){const A=ins[0],B=ins[ins.length-1],s=((u/.105)|0)%2;for(const p of s?[A,B]:[B,A]){hat[first?'moveTo':'lineTo'](p[0]+j(),p[1]+j());first=0}}}
+  HP.push({out,hat,sh})}}
+export function heart(g,x,y,r,full,lost,n){const h=HP[n*3+(Math.floor(performance.now()/160)%3)],b=lost>=0?lost:full?0:1;g.save();g.translate(x,y);g.scale(r,r);g.lineJoin=g.lineCap='round';g.fillStyle='#f3eee1';g.strokeStyle='#f3eee1';g.lineWidth=.3;g.globalAlpha=.94;g.stroke(h.sh);g.fill(h.sh);
+ g.strokeStyle=BL;g.lineWidth=.085;g.globalAlpha=1-.62*b;g.stroke(h.out);g.lineWidth=.115;g.globalAlpha=.86*(1-.8*b);g.stroke(h.hat);
+ if(b>0){g.globalAlpha=.95;g.strokeStyle=RD;g.lineWidth=.15;const L=[[-1.25,-1.05],[1.2,1.1],[1.05,1.02],[-1.1,-.86]],K=[[1.25,-1.1],[-1.2,1.08],[-1.05,1.1],[1.12,-.9]];const go=(p,u)=>{if(u<=0)return;const f=Math.min(1,u)*3,e=f|0;g.beginPath();g.moveTo(...p[0]);for(let i=0;i<3;i++){const q=Math.min(1,f-i);if(q<=0)break;g.lineTo(p[i][0]+(p[i+1][0]-p[i][0])*q,p[i][1]+(p[i+1][1]-p[i][1])*q)}g.stroke()};go(L,b/.45);go(K,(b-.4)/.45)}g.restore()}
+// ---------------------------------------------------------------- the way in: the drawing is scribbled over the old picture from the point of impact
+let M,Mg;const J=[];{let a=991;for(let i=0;i<400;i++)J.push((a=(a*48271)%2147483647)/2147483647)}
+export const ready=(W,H)=>{if(!M)[M,Mg]=cv(W,H);if(M.width!=W||M.height!=H){M.width=W;M.height=H}Mg.fillRect(0,0,1,1)};
+export function into(g,from,to,u,S){const W=from.width,H=from.height,m=S.view.m;if(u<=0){g.drawImage(from,0,0);return}if(u>=1){g.drawImage(to,0,0);return}
+ if(!M||M.width!=W||M.height!=H)ready(W,H);
+ const[cx,cy]=S.px,D=Math.max(Math.hypot(cx,cy),Math.hypot(W-cx,cy),Math.hypot(cx,H-cy),Math.hypot(W-cx,H-cy)),an=-1.02,ca=Math.cos(an),sa=Math.sin(an),gap=37*m;
+ // rows of quick strokes; the pen works outwards, every row a little longer than the one before
+ const zig=(g,rad,gp,k,ja)=>{g.beginPath();let f=1;const n=Math.floor(rad/gp);for(let i=-n;i<=n;i++){const d=i*gp,h=Math.sqrt(Math.max(0,rad*rad-d*d))*(1+ja*(J[(i*7+k+1400)%400]-.72)),s=i&1?1:-1;for(const e of[s,-s]){const v=h*e,w=d+(e==s?0:gp*.5);g[f?'moveTo':'lineTo'](cx+ca*v-sa*w,cy+sa*v+ca*w);f=0}}};
+ const e=u*u*(.55+.45*u),rad=D*1.42*e+30*m*Math.min(1,u*6);
+ g.drawImage(from,0,0);g.lineJoin=g.lineCap='round';
+ // 1 loose construction lines run ahead
+ const fade=1-Math.max(0,(u-.72)/.28);g.globalAlpha=.8*fade;g.strokeStyle='#1c37ad';g.lineWidth=2.4*m;zig(g,rad*1.2+80*m*Math.min(1,u*5),gap*1.5,50,.55);g.stroke();g.lineWidth=1.5*m;zig(g,rad*1.1+120*m*Math.min(1,u*5),gap*2.3,130,.8);g.stroke();
+ // 2 the page itself, under broad strokes
+ Mg.globalCompositeOperation='source-over';Mg.clearRect(0,0,W,H);Mg.lineJoin=Mg.lineCap='round';Mg.lineWidth=gap*1.3;Mg.strokeStyle='#000';zig(Mg,rad,gap,0,.34*(1-u*u));Mg.stroke();Mg.globalCompositeOperation='source-in';Mg.drawImage(to,0,0);g.globalAlpha=1;g.drawImage(M,0,0);
+ // 3 the wet ink of the strokes that made it, and both bodies as first sketch
+ g.globalAlpha=.75*fade;g.strokeStyle='#16309f';g.lineWidth=1.8*m;zig(g,rad*1.02,gap*.7,210,.4*(1-u*u));g.save();g.globalAlpha=.5*fade*(1-u*.6);g.stroke();g.restore();
+ const P=p=>{const q=S.P(p);return[q[0]*m+S.view.ox,q[1]*m+S.view.oy]},sk=Math.min(1,u*2.6),dim=1-Math.max(0,(u-.45)/.4);if(dim>0)for(const s of['red','blue']){const j=S.pose[s],hr=.15*S.k.s*m;g.globalAlpha=.9*dim;g.strokeStyle=s=='red'?RD:BL;for(let k=0;k<3;k++){g.lineWidth=(k?1.6:2.6)*m;const o=i=>(J[(i*13+k*57)%400]-.5)*9*m,l=(...n)=>{g.beginPath();const c=Math.max(2,Math.ceil(n.length*sk));n.slice(0,c).forEach((q,i)=>{const v=P(j[q]);g[i?'lineTo':'moveTo'](v[0]+o(i+n.length),v[1]+o(i*3+7))});g.stroke()};l('head','neck','pelvis');l('neck','elbowN','handN');l('neck','elbowF','handF');l('pelvis','kneeN','ankleN','toeN');l('pelvis','kneeF','ankleF','toeF');const h=P(j.head);g.beginPath();g.ellipse(h[0]+o(3)*.5,h[1]+o(5)*.5,hr,hr*1.1,k,0,6.283*sk);g.stroke()}}
+ g.globalAlpha=1}
+// ---------------------------------------------------------------- sound: wood, paper, pen
+const knockWood=(k,v,at,p=1)=>{const b=k.rnd(760,980)*p;k.tone(b,b*.985,.5*v,k.rnd(.045,.07),'sine',at);k.tone(b*k.rnd(2.55,2.85),b*2.6,.3*v,k.rnd(.022,.036),'sine',at);k.tone(b*k.rnd(4.6,5.3),b*4.8,.11*v,.014,'triangle',at);k.tone(b*.36,b*.3,.42*v,.06,'sine',at);k.hiss('bandpass',2600*p,1500*p,.9,.5*v,.016,at,.001)};
+const scratch=(k,v,at,d,f=1)=>{const n=Math.max(2,Math.round(d/.03));k.hiss('bandpass',2300*f*k.rnd(.9,1.1),4600*f,1.4,.13*v,d,at,d*.4);for(let i=0;i<n;i++)k.hiss('bandpass',k.rnd(2600,5200)*f,3000*f,3,.16*v*k.rnd(.4,1),.02,at+i*d/n+k.rnd(0,.008),.003)};
+export const sound={
+ clash(v,d,k){knockWood(k,.95*v,0,k.rnd(.92,1.1));knockWood(k,.6*v,k.rnd(.004,.011),k.rnd(1.2,1.42));let t=.03,a=.3*v;for(let i=0;i<(v>.9?4:3);i++){t+=k.rnd(.016,.042);knockWood(k,a,t,k.rnd(1.05,1.6));a*=.52}k.tone(190,95,.42*v,.08,'triangle');scratch(k,.8*v,.03,.12)},
+ swing(v,d,k){k.hiss('bandpass',420+200*v,1300+800*v,1,.05+.16*v,.17,0,.07);scratch(k,.35+.75*v,.02,.13+.05*v,.8+.3*v)},
+ step(v,d,k){k.hiss('lowpass',900*k.rnd(.85,1.15),240,.7,.16+.14*v,.05);k.tone(170*k.rnd(.9,1.1),90,.13,.05);k.hiss('bandpass',3600,2400,1.2,.06+.03*v,.03,.012)},
+ land(v,d,k){k.hiss('lowpass',1100,160,.7,.6,.14);k.tone(130,52,.5,.15);for(let i=0;i<5;i++)k.hiss('bandpass',k.rnd(1800,4200),1600,1.2,.12*k.rnd(.4,1),.05,.02+i*.028,.008)},
+ slide(v,d,k){d=Math.max(.3,d);k.hiss('bandpass',1900,1000,.8,.22,d,0,.05);for(let t=0;t<d;t+=k.rnd(.022,.05))k.hiss('bandpass',k.rnd(1500,3800),1500,2,.13*(1-t/d),.025,t,.004)},
+ thud(v,d,k){k.tone(165,58,.75*v,.15);k.hiss('lowpass',1500,260,.7,.6*v,.09);k.hiss('bandpass',2800,1500,1,.14*v,.08,.02,.01)},
+ hurt(v,d,k){k.tone(180,50,.85,.2);k.hiss('lowpass',1700,220,.7,.75,.12);scratch(k,1.9,.09,.1,.72);scratch(k,2,.23,.11,.66);knockWood(k,.4,.01,.8)},
+ fall(v,d,k){k.tone(120,38,.9,.28);k.hiss('lowpass',900,110,.7,.8,.24);for(let i=0;i<9;i++)k.hiss('bandpass',k.rnd(1300,4600),k.rnd(1200,2600),k.rnd(.7,1.6),.24*k.rnd(.4,1)*(1-i*.08),k.rnd(.05,.13),.02+i*.05+k.rnd(0,.03),.02)},
+ drop(v,d,k){let t=0,a=.3,g=.15;for(let i=0;i<7;i++){knockWood(k,a,t,k.rnd(1.15,1.4)*(i%2?1.12:1));t+=g;g*=.7;a*=.66}},
+ catch(v,d,k){k.hiss('lowpass',2200,420,.7,.4,.05);knockWood(k,.4,.003,.72);scratch(k,.4,.02,.06)},
+ grind(v,d,k){k.hiss('bandpass',700,980,5,.2,d,0,.12);for(let t=.04;t<d;t+=k.rnd(.02,.075)){const p=k.rnd(.55,.85)+.3*t/d;k.tone(820*p,780*p,.13*k.rnd(.3,1),.022,'triangle',t);k.hiss('bandpass',1900*p,1600*p,4,.12*k.rnd(.3,1),.02,t,.002)}},
+ on(k){if(!k.ctx)return;for(let i=0;i<5;i++)scratch(k,.75-.1*i,i*.075,.065,k.rnd(.85,1.2))}};

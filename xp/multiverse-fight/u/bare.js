@@ -1,0 +1,13 @@
+// The plain universe: bare stickmen on a tint. Also the pattern for the others (README.md).
+import{fighter,COL}from'../bare.js';import{lerp}from'../body.js';
+export function bare(o){const canvas=document.createElement('canvas'),g=canvas.getContext('2d');let parts=[];
+ const burst=(p,n,v)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(1+Math.random()*4.5)*v;parts.push({x:p[0],y:p[1],vx:Math.cos(a)*s,vy:Math.sin(a)*s+1,l:.18+Math.random()*.3,a:0,k:1})}},dust=(x,n)=>{for(let i=0;i<n;i++)parts.push({x:x+(Math.random()-.5)*.2,y:.03,vx:(Math.random()-.5)*1.4,vy:Math.random()*.7,l:.3+Math.random()*.3,a:0,k:0})};
+ return{canvas,enter(){parts=[]},hit(h){burst(h.c,8+14*h.power|0,h.power)},event(e,p){const j=p[e.s];if(e.k=='hurt')burst(j.chest,6,.6);if(['step','land','slide','fall'].includes(e.k))dust(e.k=='fall'?j.neck[0]:j.ankleF[0],e.k=='step'?2:9)},
+ tick(dt){parts=parts.filter(p=>{p.a+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=(p.k?9:1)*dt;if(p.y<.01){p.y=.01;p.vy*=-.3}return p.a<p.l})},
+ frame(S){const{P,k,view:{m,ox,oy,x0,x1,y1}}=S,s=k.s;g.setTransform(m,0,0,m,ox,oy);g.fillStyle=o.tint;g.fillRect(x0,-4000,x1-x0,9000);const y=P([0,0])[1];g.fillStyle='rgba(30,34,44,.13)';g.fillRect(x0,y,x1-x0,y1-y+50);g.fillStyle='rgba(30,34,44,.16)';for(let x=Math.floor(k.x-(800-x0)/s)-1;x<=k.x+(x1-800)/s+1;x++)g.fillRect(...P([x,0]),3,16);
+  g.fillStyle='rgba(30,34,44,.3)';g.font='600 22px Inter,"Noto Sans",sans-serif';g.textAlign='center';g.fillText(o.n,800,876);
+  for(const q of['red','blue']){const j=S.pose[q],a=P([j.pelvis[0],0]),r=s*.42/(1+Math.max(0,j.pelvis[1]-.9));g.fillStyle='rgba(20,24,34,.13)';g.beginPath();g.ellipse(a[0],a[1]+3,r,r*.1,0,0,7);g.fill()}
+  const past=[...Array(10)].map((_,i)=>S.at(i*.011));for(const f of['red','blue']){const tr=past.map(p=>p[f].weapon).map(w=>[P(w.tip),P(w.grip.map((v,q)=>lerp(v,w.tip[q],.45)))]);for(let i=0;i<9;i++){const[a,b]=tr[i],[c,d]=tr[i+1];if(Math.hypot(a[0]-c[0],a[1]-c[1])<.045*s)continue;g.globalAlpha=.3*(1-i/9);g.fillStyle=COL[f];g.beginPath();g.moveTo(...a);g.lineTo(...c);g.lineTo(...d);g.lineTo(...b);g.fill()}}g.globalAlpha=1;
+  fighter(g,S.pose.red,P,s);fighter(g,S.pose.blue,P,s);
+  for(const q of parts){const a=P([q.x,q.y]);g.globalAlpha=1-q.a/q.l;if(q.k){g.strokeStyle='#f0a400';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(a[0]-q.vx*7,a[1]+q.vy*7);g.stroke()}else{g.fillStyle='rgba(90,92,98,.4)';g.beginPath();g.arc(...a,8+q.a*36,0,7);g.fill()}}g.globalAlpha=1},
+ into(g,from,to,u,S){g.drawImage(from,0,0);g.beginPath();g.arc(...S.px,Math.max(1,u*u*1500*S.view.m),0,7);g.clip();g.drawImage(to,0,0)}}}

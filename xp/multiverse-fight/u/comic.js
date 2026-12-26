@@ -1,0 +1,91 @@
+// Universe 5: a printed superhero comic, alive. Hooded runner with a bat against a masked fighter with an iron bar, on a roof over the night city.
+const WORDS=['KRAKK!','CLANG!','WHAM!','THOK!','SKRASH!','KTANG!']; // letters that exist: A C G H K L M N O R S T W !
+import{press}from'./comic/gl.js';import{build,man,matTable,lifted}from'./comic/men.js';import{city,pictures,ROOF,STONES}from'./comic/scene.js';import{heart,into,sound,ready}from'./comic/extra.js';
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u,smooth=u=>(u=clamp(u),u*u*(3-2*u)),rnd=(a,b)=>a+Math.random()*(b-a),h1=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+export default async function(){const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=900;const P=press(canvas),{gl}=P;
+ const cy=city(),pc=pictures(WORDS),mesh=build();P.tex(0,mesh.C);P.tex(1,mesh.K,{one:1});const spriteC=P.tex(2,pc.C,{pre:1}),spriteK=(()=>{const g=pc.K.getContext('2d'),t=document.createElement('canvas');t.width=t.height=pc.K.width;const q=t.getContext('2d');q.fillStyle='#000';q.fillRect(0,0,t.width,t.height);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,t.width,t.height);q.drawImage(pc.K,0,0);return P.tex(3,t,{one:1})})();
+ for(const c of[mesh.C,mesh.K,pc.C,pc.K])c.width=c.height=1;P.ready();const pics=pc.pics,F=new Float32Array(512*2*4),putFrames=P.frames(4),men={red:man(true,F),blue:man(false,F)};
+ const vb=P.vao([[mesh.v,11,[[0,3,0],[1,3,3],[2,2,6],[3,3,8]]]],mesh.i),vc=P.vao([[cy.d,15,[[0,3,0],[1,4,3],[2,3,7],[3,3,10],[4,2,13]]]]),vs=P.vao([[null,4,[[0,4,0]]]]),vd=P.vao([[null,12,[[0,4,0],[1,4,4],[2,4,8]],1]]),vt=P.vao([[null,6,[[0,2,0],[1,4,2]]]]),vm=P.vao([[null,6,[[0,2,0],[1,4,2]]]]);
+ let T0=null,idle=0,puffs=[],bits=[],bang=null,word=null,last=null,punch={a:9,p:0,s:1},energy=0,lx={blue:1,red:-1},sh=[-.5,.5],steam=0,lastW=-1,wait=0,grind=null,slide=null,tick0=0;const quads=[],inst=[];
+ const quad=(p,cx,by,s,fl=1,rot=0)=>{const[a,b,c,d]=p.uv,w=p.w*s/2,h=p.h*s,co=Math.cos(rot),si=Math.sin(rot),pt=(x,y,u,v)=>quads.push(cx+x*co-y*si,by+x*si+y*co,u,v),l=fl<0?c:a,r=fl<0?a:c;pt(-w,-h,l,b);pt(w,-h,r,b);pt(-w,0,l,d);pt(w,-h,r,b);pt(w,0,r,d);pt(-w,0,l,d)};
+ const sprites=()=>{if(!quads.length)return;gl.bindVertexArray(vs.v);P.fill(vs.bs[0],Float32Array.from(quads));P.two('pic',{I:2,K:3,Y:0},()=>gl.drawArrays(gl.TRIANGLES,0,quads.length/4));quads.length=0};
+ // a flat disc or shard; ink rim first, colour a hair nearer
+ const blob=(x,y,z,r,col,ink,o={})=>{const n=o.n||18,sq=o.sq||1,ro=o.ro||0;if(ink>0)inst.push(x,y,z,r+ink,(r*sq+ink)/(r+ink),ro,n,0,0,0,0,0);if(col)inst.push(x,y,z,r,sq,ro,n,o.d||.002,...col,1)};
+ const CREAM=[1,.965,.80],DUST=[[.98,.90,.80],[.95,.76,.74],[.86,.62,.78]],GOLD=hex('#ffb52e'),WHITE=[1,1,1],ICE=hex('#b4c8ea');
+ const dust=(x,d,s=1,wait=0,y=.0)=>puffs.push({x,y:y+.05*s,vx:d*rnd(.7,1.3),vy:rnd(.12,.4),a:-wait,l:rnd(.36,.52)*(.8+.4*s),s:s*rnd(.85,1.15),q:rnd(0,99)});
+ const shards=(c,n,v)=>{for(let i=0;i<n;i++){const a=rnd(0,6.283),s=rnd(2.2,6.4)*v;bits.push({k:0,x:c[0]+Math.cos(a)*.12,y:c[1]+Math.sin(a)*.12,vx:Math.cos(a)*s,vy:Math.sin(a)*s+.8,r:rnd(0,6),w:rnd(-14,14),a:0,l:rnd(.28,.6),s:rnd(.022,.05),c:[GOLD,WHITE,ICE][i%3]})}};
+ // black energy dots in two clouds beside the hit
+ const krackle=(c,v)=>{for(const s of[-1,1])for(let i=0;i<Math.round(9*v);i++){const d=i?rnd(.10,.34):0,a=rnd(0,6.283);bits.push({k:1,x:c[0]+s*(.72+.25*v)+Math.cos(a)*d,y:c[1]+.18+Math.sin(a)*d*.8,vx:s*rnd(.3,.8),vy:rnd(-.1,.3),a:-rnd(0,.06),l:rnd(.30,.50),s:(i?rnd(.022,.052)*(1.25-d*1.6):.075)*(.7+.35*v)})}};
+ // two who run past each other: blue is drawn wholly in front, red wholly behind
+ const move=(S,dt)=>{const o={};for(const s of['red','blue'])o[s]=lifted(S.pose[s]);const gap=k=>Math.hypot(o.red[k][0]-o.blue[k][0],o.red[k][1]-o.blue[k][1]),n=.24*(1-smooth((Math.min(gap('head'),gap('chest'))-.2)/.3));men.red.move(o.red,dt,S.real,-n);men.blue.move(o.blue,dt,S.real,n);return o};
+ const env=b=>{const a=b.a;return a<.13?smooth(a/.13):a<b.hold?1:1-smooth((a-b.hold)/b.fall)};
+ const print1=v=>clamp(v.m*(Math.min(v.W,v.H)/v.m>1000?1.2:1),.62,1.5); // size of the printed border
+ // free place for a word: high up, near the blow, clear of both fighters, weapons and hearts
+ function place(S,h,w,ht){const edge=(20*print1(S.view)+4)/S.view.m+14,c=S.P(h.c);const pts=[];for(const s of['red','blue']){const j=S.pose[s];for(const k of['head','neck','pelvis','handN','handF','elbowN','elbowF','kneeN','kneeF','ankleN','ankleF'])pts.push([...S.P(j[k]),k=='head'?66:44]);for(const u of[0,.33,.66,1])pts.push([...S.P(j.weapon.grip.map((g,i)=>lerp(g,j.weapon.tip[i],u))),34])}if(S.t>40){const j=S.pose.red;for(const q of[[.5,.45],[1,.6],[1.4,.35]])for(const k of['head','chest','handN','pelvis'])pts.push([...S.P([j[k][0]+q[0],j[k][1]+q[1]]),70]);const b=S.pose.blue.head;for(const q of[[-.1,.5],[.05,.9],[.2,1.2],[-.3,1.1],[-.45,.7]])pts.push([...S.P([b[0]+q[0],b[1]+q[1]]),60]);for(const x of[.3,.8,1.2])pts.push([...S.P([j.head[0]+x,j.head[1]+.9]),60])}pts.push([...c,150]);const v=S.view,X0=Math.max(v.x0,-60),X1=Math.min(v.x1,1660),Y0=Math.max(v.y0,-140),x0=X0+edge,x1=X1-edge,y0=Y0+edge;for(const x of[76,136,196])pts.push([v.x0+x,v.y0+66,56]);let best=null;
+  for(const s of[1,.86,.74,.64])for(let y=y0+ht*s*.5;y<470;y+=34)for(let x=x0+w*s*.5;x<=x1-w*s*.5;x+=36){let m=1e9;for(const p of pts){const dx=Math.max(0,Math.abs(p[0]-x)-w*s*.5),dy=Math.max(0,Math.abs(p[1]-y)-ht*s*.42);m=Math.min(m,Math.hypot(dx,dy)-p[2])}if(m<0)continue;const q=Math.min(m,46)*3-Math.hypot(x-c[0],(y-c[1])*1.2)*.45+s*260;if(!best||q>best.q)best={q,x,y,s,r:clamp((x-c[0])/2600,-.13,.13)}}return best}
+ function frame(S){const{k,view:v}=S,W=v.W,H=v.H,m=v.m;P.size(W,H);
+  let rate=1;if(S.st=='fight'&&T0!=null&&S.dt>0)rate=clamp((S.t-T0)/S.dt,.12,1);idle=S.st=='fight'&&T0===S.t?idle+S.dt:0;T0=S.t;last=S.pose;const J=move(S,S.dt*rate);
+  const z=k.s/250,gy=S.P([0,0])[1],fo=S.focus,fp=S.focusPx,two=Math.floor(S.real*(S.calm?3:12));
+  // light comes from between the two; cast shadows run away from it
+  for(const[i,s]of[[0,'blue'],[1,'red']]){const dx=S.pose[s].chest[0]-fo[0],t=clamp(-dx/.45,-1,1),e=1-Math.exp(-Math.max(S.dt,.001)*14);lx[s]=lerp(lx[s],t,e);sh[i]=-lx[s]*.85}
+  const L=[];for(const s of['blue','red']){const l=[lx[s]*.80,.42,.55],n=Math.hypot(...l);L.push(...l.map(x=>x/n))}
+  const b=bang?env(bang):0,big=bang?bang.v:0,pa=punch.a,pe=S.calm?0:pa<.06?smooth(pa/.06):Math.exp(-(pa-.06)*11)*(1-smooth((pa-.28)/.12)),zo=1+.055*punch.p*pe,ro=.020*punch.p*punch.s*pe;
+  P.common({T:[zo*Math.cos(ro),zo*Math.sin(ro),fp[0],fp[1]],V:[m,v.ox,v.oy,z],R:[W,H],G:[fo[0],fo[1],k.s,gy],A:[S.calm?0:S.real,S.calm?3:Math.floor(S.real*(energy>.45?12:6)),S.calm?.3:.26+.74*energy,b*Math.min(1,big)]});
+  putFrames(F);P.begin();
+  // back of the picture, nearest first: roof, city, sky; then speed lines and what stands behind the wall
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.bindVertexArray(P.none);P.use('floor',{H:[k.x,0]});gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  const pit=.42+(v.y1-v.y0>1200?.04:0);gl.bindVertexArray(vc.v);P.use('city',{E:[(k.x-1)*2.6,Math.sin(pit),Math.cos(pit),(gy-780)*.5]});gl.drawArrays(gl.TRIANGLES,0,cy.n);
+  gl.bindVertexArray(P.none);P.use('sky');gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(false);
+  {const E=S.calm?.3:.26+.74*energy,q=(S.calm?3:Math.floor(S.real*(energy>.45?12:6)))*7.31,o=[],n=84;for(let i=0;i<n;i++){if(h1(i+q)>E)continue;const a=(i+.5+.7*(h1(i*2.3+q)-.5))/n*6.2832,w=lerp(.05,.24,h1(i*1.7+q+3))/n*6.2832,r0=lerp(330,560,h1(i*3.1+q))+(1-E)*260,R1=2600,w1=w*(R1-r0)/(1100-r0),c=i%3?[0,0,0,0]:i%2?[1,.95,.63,1]:[1,1,1,1],p=(r,b)=>o.push(fp[0]+Math.cos(b)*r,fp[1]+Math.sin(b)*r,...c);p(r0,a);p(R1,a-w1);p(R1,a+w1)}if(o.length){gl.bindVertexArray(vt.v);P.fill(vt.bs[0],Float32Array.from(o));P.use('tri');gl.drawArrays(gl.TRIANGLES,0,o.length/6)}}
+  const wall=x=>gy-110*z-(x-800)*.035;for(const[n,x,d,s]of ROOF){const f=1-d*.42,px=800+(x-k.x*1)*k.s*f*.94,p=pics[n],w=p.w*s*z;if(px+w<v.x0-40||px-w>v.x1+40)continue;quad(p,px,wall(px)+14*z,s*z)}sprites();gl.disable(gl.DEPTH_TEST);
+  for(const s of STONES){const q=5/(5-s.z*1.6),px=800+(s.x-k.x)*k.s*q;if(px<v.x0-60||px>v.x1+60)continue;quad(pics['stone'+s.k],px,gy+s.z*105*z,s.s*z*q,s.f)}sprites();gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
+  // shadows
+  gl.colorMask(false,false,false,true);gl.bindVertexArray(vb.v);P.use('shade',{Fr:4,H:sh});gl.drawElements(gl.TRIANGLES,mesh.n,gl.UNSIGNED_SHORT,0);gl.colorMask(true,true,true,true);
+  if(bang&&b>.01){const c=S.P(bang.c),g=big*z,q=smooth(bang.a/.10)*(1-smooth((bang.a-bang.hold)/(bang.fall*.62)));gl.bindVertexArray(P.none);P.two('burst',{B:[c[0],c[1],bang.seed,0],F:[(120+235*big)*z*b,(70+150*big)*z*q,0,0]},()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4))}
+  if(word&&word.a<word.l-.10&&word.a>.12){const p=pics['w'+word.n],w=p.w*word.s*.46,t=p.h*word.s*.34;let hit=0;for(const s of['red','blue']){const j=S.pose[s];for(const q of[j.head,j.handN,j.handF,j.weapon.tip,j.weapon.grip]){const o=S.P(q);if(Math.abs(o[0]-word.x)<w+22&&Math.abs(o[1]-word.y)<t+22)hit=1}}if(hit)word.a=word.l-.10}
+ if(word){const a=word.a,p=pics['w'+word.n],g=a<.09?lerp(.55,1.10,smooth(a/.09)):a<.16?lerp(1.10,1,(a-.09)/.07):a>word.l-.10?lerp(1,.0,smooth((a-word.l+.10)/.10)):1;if(g>.02){const j=S.calm?0:(h1(two)-.5)*.012;
+  // the punch-in and the pop push outwards: keep the whole word inside the panel border
+  const sn=Math.abs(Math.sin(word.r)),hw=p.w*word.s*g*.5,hh=p.h*word.s*g*.5,ex=hw+hh*sn,ey=hh+hw*sn,eg=(20*print1(v)+4)/m+10,io=(l,f)=>f+(l-f)/zo;word.dx=clamp(word.x,io(v.x0+eg,fp[0])+ex,Math.max(io(v.x0+eg,fp[0])+ex,io(v.x1-eg,fp[0])-ex))-word.x;word.dy=Math.max(word.y,io(v.y0+eg,fp[1])+ey)-word.y;const wx=word.x+word.dx,wy=word.y+word.dy;quad(p,wx,wy+p.h*word.s*g*.5,word.s*g,1,0);const n=quads.length,co=Math.cos(word.r+j),si=Math.sin(word.r+j);for(let i=n-24;i<n;i+=4){const x=quads[i]-wx,y=quads[i+1]-wy;quads[i]=wx+x*co-y*si;quads[i+1]=wy+x*si+y*co}sprites()}}
+  // speed shapes of the swings
+  const mul=clamp(1-(idle-.08)/.12);if(mul>0){const past=[];const D=.013;for(let i=0;i<8;i++)past.push(i?S.at(i*D):S.pose);const vv=[];['red','blue'].forEach((s,who)=>{const q=past.map(p=>[p[s].weapon.grip,p[s].weapon.tip,Math.min(...['handN','handF'].map(h=>Math.hypot(p[s][h][0]-p[s].weapon.grip[0],p[s][h][1]-p[s].weapon.grip[1])))>.22]),n=q.length,flat=[];/* a weapon that points at the viewer, or flies loose, draws no swing shape */q.forEach((p,i)=>flat.push(p[2]?0:Math.min(i?flat[i-1]:1,smooth((Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1])/.95-.55)/.3))));const cr=(a,b,c,d,u)=>.5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u*u+(3*b-a-3*c+d)*u*u*u);let len=0;for(let i=1;i<n;i++)len+=Math.hypot(q[i][1][0]-q[i-1][1][0],q[i][1][1]-q[i-1][1][1]);const st=clamp((len-.55)/.5)*mul;if(st<=.02)return;const out=[],N=(n-1)*3;
+    for(let i=0;i<=N;i++){const e=Math.min(n-2,i/3|0),u=i/3-e,g=(a,b)=>cr(q[Math.max(0,e-1)][a][b],q[e][a][b],q[e+1][a][b],q[Math.min(n-1,e+2)][a][b],u),tp=[g(1,0),g(1,1)],gr=[g(0,0),g(0,1)],age=i/N,fl=lerp(flat[e],flat[e+1],u),wd=fl*(.60*st*Math.pow(1-age,.8)+.004),x=1.02;const t=[lerp(gr[0],tp[0],x),lerp(gr[1],tp[1],x)],f=[lerp(gr[0],tp[0],x-wd),lerp(gr[1],tp[1],x-wd)];out.push([t,f,age,Math.hypot(t[0]-f[0],t[1]-f[1])])}
+    for(let i=0;i<N;i++){const[a,b,g,w]=out[i],[c,d,h,y]=out[i+1],V=(p,x,ag,ww)=>vv.push(p[0],p[1],x*ww,ag,ww,who?1:0);V(a,1,g,w);V(b,0,g,w);V(c,1,h,y);V(b,0,g,w);V(d,0,h,y);V(c,1,h,y)}});
+   if(vv.length){gl.bindVertexArray(vm.v);P.fill(vm.bs[0],Float32Array.from(vv));P.use('smear',{C:new Float32Array([...hex('#ff2f5e'),...hex('#ffd23a'),...hex('#1f8bff'),...hex('#c9fbff')])});gl.drawArrays(gl.TRIANGLES,0,vv.length/6)}}
+  // steam from the vents drifts behind the wall of the roof; dust, shards, dots
+  inst.length=0;for(const p of puffs){if(p.a<0)continue;const u=p.a/p.l,g=p.s*(.030+.085*Math.sqrt(u))*(1-smooth((u-.55)/.45)),n=4;if(g<.006)continue;for(let i=0;i<n;i++){const a=h1(p.q+i)*6.28,o=i?g*.95:0;blob(p.x+Math.cos(a)*o,Math.max(.01,p.y)+Math.abs(Math.sin(a))*o*.8,.55+i*.001,g*(i?.62+.3*h1(p.q+i*3):1),DUST[i%2],.0125,{sq:.86,d:.004})}}
+  for(const e of bits){if(e.a<0)continue;if(e.k&&word){const p=pics['w'+word.n],o=S.P([e.x,e.y]);if(Math.abs(o[0]-word.x)<p.w*word.s*.5+24&&Math.abs(o[1]-word.y)<p.h*word.s*.5+16)continue}const u=e.a/e.l;if(e.k){const g=e.s*(u<.25?u*4:1-smooth((u-.45)/.55));if(g>.003){inst.push(e.x,e.y,-1.1,g+.016,1,0,16,0,...CREAM,1);inst.push(e.x,e.y,-1.1,g,1,0,16,.004,0,0,0,0)}}else blob(e.x,e.y,1.3,e.s*(1-u*.7),e.c,.011,{n:4,sq:.5,ro:e.r,d:.004})}
+  const drawInst=()=>{if(!inst.length)return;gl.bindVertexArray(vd.v);P.fill(vd.bs[0],Float32Array.from(inst));P.use('blob');gl.drawArraysInstanced(gl.TRIANGLES,0,54,inst.length/12)};
+  // fighters: cream edge, colours, then the brush line (ink plate only)
+  gl.bindVertexArray(vb.v);const men_=()=>gl.drawElements(gl.TRIANGLES,mesh.n,gl.UNSIGNED_SHORT,0),lw=Math.max(.62,z);
+  P.use('line',{Fr:4,L,E:[4.6*lw,3.4*lw,-.02,0],C:[1,.97,.86,1]});men_();gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
+  P.use('body',{Fr:4,I:0,K:1,L,M:matTable});gl.enable(gl.STENCIL_TEST);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);mesh.ranges.forEach((r,i)=>{gl.stencilFunc(gl.ALWAYS,i+1,255);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,r.at*2)});gl.disable(gl.STENCIL_TEST);gl.cullFace(gl.FRONT);gl.colorMask(false,false,false,true);P.use('line',{Fr:4,L,E:[4.6*lw,0,.012,0],C:[0,0,0,0]});men_();
+  // limbs also get their line where they cross their own body
+  P.use('edge',{Fr:4,L,E:[4.4*lw,0,.0,.07],C:[0,0,0,0]});gl.enable(gl.STENCIL_TEST);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP);mesh.ranges.forEach((r,i)=>{if(!r.tube)return;gl.stencilFunc(gl.NOTEQUAL,i+1,255);gl.drawElements(gl.TRIANGLES,r.tube,gl.UNSIGNED_SHORT,r.at*2)});
+  // where the two heads are, outline included: the star of a hit goes behind them, so faces stay visible
+  gl.disable(gl.CULL_FACE);gl.colorMask(false,false,false,false);gl.depthMask(false);gl.stencilFunc(gl.ALWAYS,16,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);P.use('line',{Fr:4,L,E:[4.6*lw,1.5*lw,.03,0]});for(const i of[5,11]){const r=mesh.ranges[i];gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_SHORT,r.at*2)}gl.depthMask(true);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP);gl.disable(gl.STENCIL_TEST);gl.colorMask(true,true,true,true);gl.disable(gl.CULL_FACE);
+  drawInst();gl.disable(gl.DEPTH_TEST);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.NOTEQUAL,16,16);
+  // the white star shrinks away when a head comes to the spot (the two bodies pass each other there)
+  const clear=c=>smooth((Math.min(...['red','blue'].map(s=>Math.hypot(S.pose[s].head[0]-c[0],S.pose[s].head[1]-c[1])))-.14)/.22);
+  if(bang&&bang.a<.34&&!bang.soft){const c=S.P(bang.c),g=clear(bang.c)*smooth(bang.a/.05)*(1-smooth((bang.a-.14)/.2));if(g>.02){gl.bindVertexArray(P.none);P.two('burst',{B:[c[0],c[1],bang.seed+3,1],F:[0,0,(32+28*big)*z*g,0]},()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4))}}
+  if(grind&&S.st=='fight'){const c=S.P(grind.now),g=clear(grind.now)*(.8+.25*h1(two));if(g>.02){gl.bindVertexArray(P.none);P.two('burst',{B:[c[0],c[1],two%7,1],F:[0,0,40*z*g*grind.g,0]},()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4))}}
+  gl.disable(gl.STENCIL_TEST);P.end([print1(v),0])}
+ return{canvas,time:.46,heart,into,sound,frame,size(w,h,v){P.size(w,h);ready(w,h,v.m)},
+ enter(){men.red.again();men.blue.again();T0=null;idle=0;puffs=[];bits=[];bang=word=grind=slide=null;punch.a=9;energy=.2;wait=0},
+ warm(S){last=S.pose;move(S,S.dt)},
+ tick(dt){for(const l of[puffs,bits])for(const e of l){e.a+=dt;if(e.a<0)continue;e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.k==0){e.vy-=9*dt;e.r+=e.w*dt;if(e.y<.03&&e.vy<0){e.y=.03;e.vy*=-.4;e.vx*=.6}}else{e.vx*=Math.exp(-dt*4);if(e.k==null)e.vy*=Math.exp(-dt*3)}}
+  puffs=puffs.filter(e=>e.a<e.l);bits=bits.filter(e=>e.a<e.l);if(bang&&(bang.a+=dt)>bang.hold+bang.fall)bang=null;if(word&&(word.a+=dt)>word.l)word=null;punch.a+=dt;energy=Math.max(.0,energy*Math.exp(-dt*1.9));
+  if(slide&&last){slide.a+=dt;const j=last[slide.s],x=j.pelvis[0],d=Math.sign(x-slide.x)||1;if((slide.n+=dt)>.034){slide.n=0;for(const k of['ankleN','ankleF'])if(j[k][1]<.25)dust(j[k][0]+d*.1,-d*.4,rnd(.6,1))}if(slide.a>slide.l)slide=null}
+  if(grind){grind.a+=dt;const u=clamp(grind.a/grind.l);grind.now=[lerp(grind.c[0],grind.d[0],smooth(u)),lerp(grind.c[1],grind.d[1],smooth(u)),0];grind.g=smooth(grind.a/.1)*(1-smooth((grind.a-grind.l)/.12));tick0+=dt;if(tick0>.05){tick0=0;shards(grind.now,1,.6)}if(grind.a>grind.l+.12)grind=null}},
+ hit(h,S){const v=clamp(h.power,.4,1.3);bang={c:h.c,v:clamp((v-.25)*1.05,.25,1),a:0,hold:h.grind?.55:.16+.08*v,fall:.36+.14*v,seed:Math.random()*50|0};shards(h.c,Math.round(5+6*v),.6+v*.4);if(v>.8)krackle(h.c,v);punch={a:0,p:v,s:Math.random()<.5?-1:1};energy=Math.min(1,.55+.45*v);
+  if(h.grind)grind={c:h.c,d:h.c2,a:0,l:h.hold,now:h.c,g:0};
+  if(h.power>=.9&&S){let n;do n=Math.random()*WORDS.length|0;while(n==lastW);const p=pics['w'+n],q=place(S,h,p.w,p.h);if(q){lastW=n;word={n,...q,a:0,l:.62+.12*v}}}},
+ event(e,p){const j=p[e.s];if(e.k=='step'){const a=j.ankleN[1]<j.ankleF[1]?j.ankleN:j.ankleF;dust(a[0]-.05,-1,.45+.3*e.v);if(e.v>.4)dust(a[0]+.06,1,.4,.03)}
+  else if(e.k=='land'){for(const d of[-1,1])for(let i=0;i<3;i++)dust(j.pelvis[0]+d*(.10+i*.11),d*(1+i*.5),1.05-.18*i,i*.03);energy=Math.max(energy,.5)}
+  else if(e.k=='slide')slide={s:e.s,a:0,l:Math.max(.2,e.d||.3),n:0,x:j.pelvis[0]};
+  else if(e.k=='swing')energy=Math.max(energy,.35+.4*e.v);
+  else if(e.k=='thud'){const c=e.t>16&&e.t<17?j.shoulderN:j.chest;bang={c:[c[0],c[1],0],v:.3+.25*e.v,a:0,hold:.12,fall:.3,seed:Math.random()*50|0,soft:1};shards(c,5,.6)}
+  else if(e.k=='fall'){for(const d of[-1,1])for(let i=0;i<5;i++)dust(j.chest[0]+d*(.12+i*.14),d*(1.2+i*.3),1.5-.16*i,i*.025);punch={a:0,p:1,s:1}}
+  else if(e.k=='drop'){const c=j.weapon.grip;for(const d of[-1,1])dust(c[0]+d*.2,d,.8);shards([c[0],.1],4,.5)}
+  else if(e.k=='catch'){const c=j.handN;bang={c:[c[0],c[1],0],v:.3,a:0,hold:.08,fall:.25,seed:9,soft:1}}
+  else if(e.k=='hurt'){const c=j.chest;bang={c:[c[0],c[1],0],v:.72,a:0,hold:.2,fall:.45,seed:Math.random()*50|0};shards(c,9,.9);krackle(c,.8);punch={a:0,p:1.1,s:1};energy=1}}}}
