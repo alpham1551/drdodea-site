@@ -37,6 +37,7 @@ const WORDS = {
     '5-ballet':                 `Ballet`,
     'between-war-and-peace':    `Between War and Peace`,
     '3-blink':                  `Blink`,
+    'body-model':               `Body model`,
     'life-of-a-leaf':           `Life of a Leaf`,
     '5-what-a-run-is-made-of':  `What a run is made of`,
   },
