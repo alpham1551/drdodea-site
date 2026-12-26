@@ -41,6 +41,7 @@ const WORDS = {
     'body-model':               `Fitness`,
     'life-of-a-leaf':           `Leaf`,
     '5-what-a-run-is-made-of':  `Running`,
+    'multiverse-fight':         `Multi-verse fight`,
   },
   postersTitle: `Posters`,
   postersMenu: [`File`, `Edit`, `View`, `Help`],
