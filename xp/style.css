@@ -1,0 +1,48 @@
+/* The Windows 95 desktop at drdodea.com/xp. Words are in words.js, nothing to translate here. */
+@font-face{font-family:D14;src:url(fonts/desk-14.ttf)}@font-face{font-family:D14;font-weight:700;src:url(fonts/desk-14b.ttf)}
+html{font-size:12px;--fs:14px;--ff:D14;--g:#c0c0c0;--tb:34px}
+*{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;background:#008080}
+#stage{position:fixed;inset:0;font:var(--fs)/18px var(--ff),Arial,sans-serif;color:#000;user-select:none;-webkit-user-select:none;overflow:hidden}
+#stage button,#stage input{font:inherit;color:inherit;border-radius:0}
+.up{background:var(--g);border:1px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf}
+.win,.menu{background:var(--g);border:1px solid;border-color:#dfdfdf #000 #000 #dfdfdf;box-shadow:inset 1px 1px #fff,inset -1px -1px #808080}
+.in{border:1px solid;border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px #000,inset -1px -1px #dfdfdf;background:#fff}
+.btn{background:var(--g);border:1px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf;padding:.4rem 1rem;min-width:7.5rem;cursor:default}
+.btn:active,.btn.on{border-color:#000 #fff #fff #000;box-shadow:inset 1px 1px #808080}
+#stage :focus-visible{outline:1px dotted #000;outline-offset:-4px}
+.desk{position:absolute;inset:0 0 var(--tb) 0}
+.icons{position:absolute;left:8px;top:10px;display:grid;gap:16px}
+.ic{width:8.4rem;border:0;background:none;padding:2px;text-align:center;display:grid;justify-items:center;gap:5px;cursor:default}
+.ic svg,.ic img{width:32px;height:32px;display:block}.ic img{object-fit:contain}
+.icons .ic{width:100px}.icons .ic span{color:#fff}.ic span{padding:1px 3px}.ic.sel span,.ic:focus-visible span{background:#000080;color:#fff;outline:1px dotted #ffff80;outline-offset:-1px}#stage .ic:focus-visible{outline:0}
+.ic.sel svg{filter:brightness(.7) sepia(1) hue-rotate(190deg) saturate(3)}
+.win{position:absolute;display:flex;flex-direction:column;padding:3px;min-width:200px;min-height:90px}
+.win.min{display:none}.win.max{border:0;box-shadow:none;padding:0}#stage .lock [data-a=min],#stage .lock [data-a=max]{border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf}
+.bar{height:calc(var(--fs) + 9px);flex:none;display:flex;align-items:center;gap:3px;padding:0 2px;background:#808080;color:#c0c0c0;font-weight:700;touch-action:none}
+.win.act .bar{background:#000080;color:#fff}.bar svg{width:16px;height:16px;flex:none}.bar b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar button{width:16px;height:14px;padding:0;flex:none;display:grid;place-items:center;min-width:0}.bar button+button+button{margin-left:-1px}.bar button svg{width:12px;height:10px}
+.bar button{width:20px;height:18px}
+.mb{display:flex;padding:2px 0;flex:none}.mb span{padding:2px 7px}.mb u{text-underline-offset:1px}
+.body{flex:1;min-height:0;position:relative;overflow:auto;user-select:text;-webkit-user-select:text}
+.stat{flex:none;display:flex;gap:2px;margin-top:2px}.stat span{flex:1;padding:2px 5px;border:1px solid;border-color:#808080 #fff #fff #808080;white-space:nowrap;overflow:hidden}.stat span+span{flex:0 0 9rem}
+.grip{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;touch-action:none;background:repeating-linear-gradient(135deg,transparent 0 2px,#808080 2px 4px,#fff 4px 5px);clip-path:polygon(100% 15%,100% 100%,15% 100%)}
+.max .grip{display:none}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.drag iframe{pointer-events:none}
+.wait{position:absolute;inset:0;display:grid;place-items:center;background:#000;color:#c0c0c0}
+.pad{padding:17px 22px;line-height:20px}.pad h1{font-size:28px;font-family:"Times New Roman",Tinos,"Liberation Serif",serif;margin:0 0 10px;line-height:31px}.pad p{margin:0 0 11px}.pad ol{margin:0 0 11px;padding-left:26px}.pad li{margin-bottom:7px}
+.files{display:flex;flex-wrap:wrap;align-content:flex-start;gap:1.2rem .8rem;padding:1rem}
+.files .ic{width:16rem}.files .ic img{width:14.4rem;height:18rem;border:0;box-shadow:0 0 0 1px #000}
+.poster{background:#808080;padding:8px;text-align:center}.poster img{display:block;margin:auto;max-width:none}.poster.fit img{max-width:100%;max-height:100%}.poster.fit{display:grid;place-items:center;overflow:hidden}.poster.fit img{height:100%;object-fit:contain}
+.task{position:absolute;left:0;right:0;bottom:0;height:var(--tb);display:flex;gap:4px;padding:3px 2px 2px;background:var(--g);border-top:1px solid #dfdfdf;box-shadow:inset 0 1px #fff;z-index:9000}
+.task .btn{padding:0 6px;display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;white-space:nowrap}.task .btn svg{width:16px;height:16px;flex:none}
+.start{font-weight:700;flex:none}.tasks{display:flex;gap:3px;flex:1;min-width:0}.tasks .btn{flex:0 1 160px;text-align:left}.tasks .btn span{overflow:hidden;text-overflow:ellipsis}.tasks .btn.on{font-weight:700;background:repeating-conic-gradient(#fff 0 25%,#c0c0c0 0 50%) 0 0/2px 2px}
+.clock{flex:none;display:grid;place-items:center;padding:0 10px;border:1px solid;border-color:#808080 #fff #fff #808080}
+.menu{position:absolute;left:2px;bottom:calc(var(--tb) - 3px);z-index:9001;padding:3px;display:flex;max-width:calc(100vw - 4px)}.menu[hidden]{display:none}
+.side{width:calc(var(--fs) + 13px);flex:none;background:#808080;color:#c0c0c0;writing-mode:vertical-rl;transform:rotate(180deg);font:700 calc(var(--fs) + 7px)/1 Arial,"Liberation Sans",sans-serif;padding:8px 3px;text-align:left}.side i{font-style:normal;color:#fff}
+.items{min-width:21rem;flex:1;min-width:0}.mi{display:flex;align-items:center;gap:1rem;width:100%;min-width:21rem;border:0;background:none;text-align:left;padding:5px 12px 5px 8px;position:relative}
+.mi svg{width:32px;height:32px;flex:none}
+#stage .mi:hover,#stage .mi:focus{background:#000080;color:#fff;outline:0}
+.sr{display:flex;align-items:center;gap:.8rem;padding:.6rem .7rem}.sr input{flex:1;min-width:0;padding:.35rem .5rem;outline:0}.sep{height:2px;margin:3px 2px;border-top:1px solid #808080;border-bottom:1px solid #fff}
+.none{padding:.9rem 1rem;color:#404040}
+@media(max-width:700px){html{--tb:44px}.menu{right:2px}.items,.mi{min-width:0}.mi{padding:.8rem 1rem .8rem .7rem}.bar{height:36px;gap:5px}#stage .bar button{width:36px;height:28px}.files{justify-content:center}.files .ic{width:152px}.files .ic img{width:136px;height:170px}#stage .sr input{font-size:16px}}

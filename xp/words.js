@@ -1,0 +1,59 @@
+// Every word on drdodea.com/xp. Change only what sits between the backticks ` `, save, look, then tell Claude "push".
+// Each experience keeps its own words in its own folder (ballet/words.js, blink/words.js ...). Nothing here changes them.
+const WORDS = {
+
+  // Browser tab, and the text shown by Google and in link previews
+  tab: `Experiences`,
+  description: `Small websites by Andrei Dodea, each played in its own way: breath, blinks, scroll, timing.`,
+
+  // Button in the bottom bar (up to about 20 letters) and the sideways title in its menu (up to about 14)
+  button: `Experiences`,
+  menuTitle: `Experiences`,
+  search: `Search:`,
+  nothingFound: `Nothing found. Try another word.`,
+
+  // name = in the menu and at the top of the window (up to about 28 letters). The menu puts them in alphabetical order by itself.
+  // find = extra words people may search for. They are never shown.
+  // Do not change the part before the colon (run, ballet ...): that is the folder.
+  experiences: {
+    run:     { name: `2,800 years of running`, find: `history marathon olympia sprint scroll sport` },
+    ballet:  { name: `Ballet`,                 find: `dance music rhythm timing tchaikovsky` },
+    samurai: { name: `Between War and Peace`,  find: `samurai japan manga walk child` },
+    blink:   { name: `Blink`,                  find: `camera webcam eyes beach year` },
+    leaf:    { name: `Life of a Leaf`,         find: `microphone breath blow wind forest` },
+  },
+
+  // The two icons on the desktop
+  postersIcon: `Posters`,
+  instructionsIcon: `Instructions`,
+
+  // The Posters folder. The part before the colon is the file name, leave it.
+  // A new poster with no line here shows its file name as its title.
+  posters: {
+    '5-ballet':                 `Ballet`,
+    'between-war-and-peace':    `Between War and Peace`,
+    '3-blink':                  `Blink`,
+    'life-of-a-leaf':           `Life of a Leaf`,
+    '5-what-a-run-is-made-of':  `What a run is made of`,
+  },
+  postersTitle: `Posters`,
+  postersMenu: [`File`, `Edit`, `View`, `Help`],
+  postersCount: `{n} object(s)`,          // {n} becomes the number of posters
+  postersError: `The posters did not load. Refresh the page to try again.`,
+
+  // The document that is open when the page loads
+  instructionsTitle: `Instructions - WordPad`,
+  instructionsMenu: [`File`, `Edit`, `View`, `Insert`, `Format`, `Help`],
+  instructionsBar: [`For Help, press F1`, `NUM`],
+  heading: `Instructions`,
+  intro: `These are small websites I built. Each one is played in its own way: breath, blinks, scroll, timing.`,
+  // Numbered list: bold part, then the rest. Add or remove whole lines.
+  steps: [
+    { bold: `Experiences.`,   text: `Click Experiences, bottom left. They are all there, in alphabetical order. Type in the box in the same menu to search.` },
+    { bold: `Posters.`,       text: `Double-click the Posters folder on the desktop (on a phone, tap it). Each poster is a visual explainer.` },
+    { bold: `One at a time.`, text: `Every experience opens here and fills the screen. Close it with the X, top right. Only one runs at a time. Opening another closes the first.` },
+  ],
+  outro: `Blink asks for your camera. Life of a Leaf asks for your microphone. Picture and sound stay on your device.`,
+
+  loading: `Loading...`,
+};

@@ -21,7 +21,7 @@ export const pages = {
 };
 
 // The back cover, under the title: a small line and a large line.
-export const credits = [`Inspired by`, `Vagabond, Samurai Jack, Limbo and Hamilton`];
+export const credits = [`Inspired by the following works of art:`, `Vagabond, Samurai Jack, and Limbo`];
 
 // Instructions on the cover, and the button on the back cover.
 export const help = {
