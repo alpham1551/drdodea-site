@@ -4,7 +4,7 @@ const WORDS = {
 
   // Browser tab, and the text shown by Google and in link previews
   tab: `Experiences`,
-  description: `Small websites by Andrei Dodea, each played in its own way: breath, blinks, scroll, timing.`,
+  description: `Small experiences by Andrei Dodea, each played in its own way.`,
 
   // Button in the bottom bar (up to about 20 letters) and the sideways title in its menu (up to about 14)
   button: `Experiences`,
@@ -16,9 +16,9 @@ const WORDS = {
   // find = extra words people may search for. They are never shown.
   // Do not change the part before the colon (run, ballet ...): that is the folder.
   experiences: {
-    run:     { name: `2,800 years of running`, find: `history marathon olympia sprint scroll sport` },
+    run:     { name: `Running`, find: `history marathon olympia sprint scroll sport` },
     ballet:  { name: `Ballet`,                 find: `dance music rhythm timing tchaikovsky` },
-    samurai: { name: `Between War and Peace`,  find: `samurai japan manga walk child` },
+    samurai: { name: `Manga`,  find: `samurai japan manga walk child` },
     fit:     { name: `Body model`,             find: `fit fitness weight strength running calories waist shape 3d` },
     blink:   { name: `Blink`,                  find: `camera webcam eyes beach year` },
     leaf:    { name: `Life of a Leaf`,         find: `microphone breath blow wind forest` },
@@ -35,11 +35,11 @@ const WORDS = {
   // A new poster with no line here shows its file name as its title.
   posters: {
     '5-ballet':                 `Ballet`,
-    'between-war-and-peace':    `Between War and Peace`,
+    'between-war-and-peace':    `Manga`,
     '3-blink':                  `Blink`,
-    'body-model':               `Body model`,
-    'life-of-a-leaf':           `Life of a Leaf`,
-    '5-what-a-run-is-made-of':  `What a run is made of`,
+    'body-model':               `Fitness`,
+    'life-of-a-leaf':           `Leaf`,
+    '5-what-a-run-is-made-of':  `Running`,
   },
   postersTitle: `Posters`,
   postersMenu: [`File`, `Edit`, `View`, `Help`],
