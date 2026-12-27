@@ -1,6 +1,6 @@
 // The desktop: windows, taskbar, menu, folder. Words come from words.js, icons from icons.js.
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild},touch=matchMedia('(pointer:coarse)').matches,small=()=>innerWidth<=700;
+const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild},touch=matchMedia('(pointer:coarse)').matches,small=()=>matchMedia('(max-width:700px),(pointer:coarse) and (max-height:500px)').matches; // a phone, upright or on its side: the same rule stands in style.css
 const BASE=document.documentElement.dataset.experiences,APPS=Object.entries(WORDS.experiences).map(([id,a])=>({id,t:a.name,k:(a.name+' '+a.find).toLowerCase(),ic:I[id]||I.pic})).sort((a,b)=>a.t.localeCompare(b.t,'en',{numeric:true}));
 document.title=WORDS.tab;
 const stage=$('#stage');stage.innerHTML=`<div class="desk"><div class="icons"></div></div><div class="menu" role="menu" hidden><div class="side"><i>${esc(WORDS.menuTitle)}</i></div><div class="items"><div class="ls"></div><div class="sep"></div><label class="sr"><span>${esc(WORDS.search)}</span><input class="in" type="text" autocomplete="off" spellcheck="false" enterkeyhint="go"></label></div></div><div class="task"><button class="btn start" aria-haspopup="menu" aria-expanded="false">${I.ad}<span>${esc(WORDS.button)}</span></button><div class="tasks"></div><div class="clock"></div></div>`;
@@ -68,14 +68,18 @@ menu.onkeydown=v=>{const m=$$('.mi',menu),i=m.indexOf(document.activeElement);if
 desk.addEventListener('pointerdown',v=>{if(v.target===desk||v.target.classList.contains('icons')){menuOff();focus();$$('.icons .sel').forEach(q=>q.classList.remove('sel'))}});
 
 $('.icons').append(icon(I.folder,WORDS.postersIcon,folder),icon(I.doc,WORDS.secretsIcon,secrets),...APPS.map(a=>icon(a.ic,a.t,()=>launch(a))));
-// phones: 3 columns and one margin for all four sides, measured on what the eye sees: the frames of the pictures and the letters of the last title.
-// As few rows as hold every icon, spread over the whole height. More icons than fit: swipe sideways
-const COLS=3,PIC=96,RIM=5,ROW=139; // RIM = the empty edge inside every picture, ROW = the least height of a row: picture and a title of two lines
+// phones and tablets: every icon is on the screen, on any size. Upright 3 columns, on its side 3 rows, so 15 icons are 3 x 5 or 5 x 3.
+// The pictures grow and shrink with the screen. One margin for all four sides, measured on what the eye sees: the frames of the pictures and the letters of the last title
+const letters=b=>{const g=document.createRange();g.selectNodeContents($('span',b));return Math.max(...[...g.getClientRects()].map(c=>c.width))}; // width of the longest line of a title
 function arrange(){
- const box=$('.icons'),l=[...box.children],W=desk.clientWidth,H=desk.clientHeight;if(!small()){box.removeAttribute('style');return}
- const title=r=>PIC+1+Math.max(18,...l.filter((_,i)=>i%r===r-1).map(b=>$('span',b).offsetHeight)),fits=r=>H-title(r)-(r-1)*ROW>=2*8-RIM; // picture to the last letters: 5 between them, 4 empty under the letters
- let most=1;while(fits(most+1))most++;
- const rows=Math.min(most,Math.max(2,Math.ceil(l.length/COLS))),last=title(rows),even=(W-COLS*(PIC-2*RIM))/(COLS+1),m=Math.max(8,Math.min(even,(H-last-(rows-1)*ROW+RIM)/2)),p=m-RIM;
- box.style.cssText=`padding:${p}px;column-gap:${(W-2*p-COLS*PIC)/(COLS-1)}px;grid-template-rows:repeat(${rows},${(H-p-m-last)/Math.max(1,rows-1)}px)`;box.dataset.slots=COLS*most}
+ const box=$('.icons'),l=[...box.children],W=desk.clientWidth,H=desk.clientHeight,on=touch||small();box.classList.toggle('fit',on);if(!on){box.removeAttribute('style');even(desk);return}
+ const wide=W>H,many=Math.max(2,Math.ceil(l.length/3)),cols=wide?many:3,rows=wide?3:many;
+ box.style.cssText=`--t:${Math.floor(Math.min(wide?200:100,W/cols-2))}px`;even(desk);
+ const h=l.map(b=>$('span',b).offsetHeight),T=Math.max(...h),last=Math.max(...h.filter((_,i)=>i%rows===rows-1||rows>l.length)),least=Math.max(10,Math.min(W,H)*.045);
+ const rim=5/96; // the empty edge inside every picture. Between picture and title 5, under the letters 4, between two rows at least 3
+ const p=Math.floor(Math.max(36,Math.min(192,W/cols*.732,(H-2*least-(rows-1)*(T+8)-last-1)/(rows-rim)))),R=p*rim,foot=p-R+1+last;
+ // on a low screen the pictures are small and a title can be wider than its picture: then the side margin counts from the title
+ const side=Math.max(p-2*R,...l.filter((_,i)=>i<rows||i>=rows*(cols-1)).map(letters)),m=Math.min((W-cols*side)/(cols+1),(H-foot-(rows-1)*(p+T+8))/2),x=m+(side-p)/2,gap=(W-2*x-cols*p)/(cols-1);
+ box.style.cssText+=`;--p:${p}px;padding:${m-R}px ${x}px;column-gap:${gap}px;grid-template-rows:repeat(${rows},${(H-2*m-foot)/(rows-1)}px)`}
 addEventListener('resize',arrange);
-document.fonts.load('14px D14').finally(()=>{even(desk);arrange()});guide();
+document.fonts.load('14px D14').finally(arrange);guide();
