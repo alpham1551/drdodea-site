@@ -52,16 +52,16 @@ const WORDS = {
   // The document that is open when the page loads. It has no icon: once closed, it comes back with a refresh.
   instructionsTitle: `Instructions - WordPad`,
   instructionsMenu: [`File`, `Edit`, `View`, `Insert`, `Format`, `Help`],
-  instructionsBar: [`For Help, press F1`, `NUM`],
+  instructionsBar: [`Press the X in the top-right corner`, `XP`],
   heading: `Instructions`,
-  intro: `These are small websites I built. Each one is played in its own way: breath, blinks, scroll, timing.`,
+  intro: `These are small experiences I built. Each one is played in its own way, with a different catch.`,
   // Numbered list: bold part, then the rest. Add or remove whole lines.
   steps: [
-    { bold: `Experiences.`,   text: `Double-click one on the desktop (on a phone, tap it), or click Experiences, bottom left. They are all there, in alphabetical order. Type in the box in the same menu to search.` },
-    { bold: `Posters.`,       text: `Double-click the Posters folder on the desktop (on a phone, tap it). Each poster is a visual explainer.` },
-    { bold: `One at a time.`, text: `Every experience opens here and fills the screen. Close it with the X, top right. Only one runs at a time. Opening another closes the first.` },
+    { bold: `Experiences.`,   text: `Double-click / tap one on the desktop icons, or click Experiences (bottom left).` },
+    { bold: `Posters.`,       text: `Double-click / tap the Posters folder on the desktop. Each experience explained in 1 visual.` },
+    { bold: `One at a time.`, text: `Every experience opens on this page and fills the screen. Opening another experience closes any other existing ones.` },
   ],
-  outro: `Blink asks for your camera. Leaf asks for your microphone. Picture and sound stay on your device.`,
+  outro: `All pictures and sound stay on your device.`,
 
   loading: `Loading...`,
 };

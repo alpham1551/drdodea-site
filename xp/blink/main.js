@@ -11,7 +11,7 @@ let lidFrom=0,lidTo=0,lidT=-9e9,lidD=1;const ease=u=>1-Math.pow(1-u,3);
 const lids=(to,d)=>{lidFrom=V.st.lid;lidTo=to;lidT=performance.now();lidD=d};
 function close(){ // eyes went down
  if(shut||going)return;const t=performance.now();
- if(state==='check'){const last=les?.step==='ready';if(!last&&les?.step!=='ask'||t<gateUntil)return;shut=true;shutAt=t;lids(1,75);snd.eyelid(true);$('#card').classList.add('closed');if(last){saved('blink-taught',1);change(()=>begin())}else les.step='shut';return}
+ if(state==='check'){const last=les?.step==='ready';if(!last&&les?.step!=='ask'||t<gateUntil)return;shut=true;shutAt=t;lids(1,75);snd.eyelid(true);$('#card').classList.add('closed');if(last){practised=true;change(()=>begin())}else les.step='shut';return}
  if(state==='play'){if(t<gateUntil||busy)return;shut=true;shutAt=t;lids(1,75);snd.eyelid(true);hint('');change(i<11?()=>enter(i+1):()=>quote());return}
  if((state==='quote'||state==='dark')&&t>=gateUntil&&!busy){shut=true;shutAt=t;change(state==='quote'?()=>{go('dark');V.st.dark=1;setTimeout(()=>state!=='quote'&&words.stop(),300);snd.musicOff(.5);snd.quiet(2);gateUntil=performance.now()+1100}:()=>home());}}
 function change(f){busy=true;const r=run;(async()=>{await n(85);try{if(r===run)await f()}finally{busy=false;lift()}})()}
@@ -29,12 +29,12 @@ async function home(){going=true;run++;words.stop();shut=false;lost=false;awake(
 const eyes=createEyes({onclose:()=>{if(cam)close()},onopen:()=>{if(cam)open()},onface(ok){lost=!ok;if(!ok&&shut)open();if(state==='check')draw();else if(state==='play'){if(!ok)hint(touch?WORDS.hints.lostEyesPhone:WORDS.hints.lostEyes,0);else hint('')}}});
 
 /* ---- the practice: look around, see a blink, make two of them. Nothing here moves the year on ----
-   steps: wake (camera) > look > looked > demo > ask > shut > yes > ask > shut > yes > rule > ready. For tests: ?lesson=1 always, ?lesson=0 never */
-const saved=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
-const taught=()=>Q.get('lesson')==='0'||Q.get('lesson')!=='1'&&!!saved('blink-taught');
+   steps: wake (camera) > look > looked > demo > ask > shut > yes > ask > shut > yes > rule > ready. It comes back every time the page is opened, not on a second game in the same visit. For tests: ?lesson=1 always, ?lesson=0 never */
+let practised=false;
+const taught=()=>Q.get('lesson')==='0'||Q.get('lesson')!=='1'&&practised;
 const say=(s,t,more='')=>{B.dataset.check=s;$('#msg').textContent=t;$('#more').textContent=more},later=(ms,f)=>{const L=les;setTimeout(()=>{if(les===L&&L)f()},ms)};
 function draw(){if(!les||les.step==='wake')return;const W=WORDS.lesson,s=les.step,by=(c,p,t)=>cam?c:touch?t:p;
- $('#skip').textContent=cam?WORDS.menu.noCamera:W.skip;$('#card').classList.toggle('closed',s==='shut'||!!les.closed);
+ $('#skip').textContent=cam?WORDS.menu.noCamera:W.skip;$('#pass').hidden=!cam||s==='ready';$('#card').classList.toggle('closed',s==='shut'||!!les.closed);
  if(cam&&lost&&(s==='ask'||s==='ready'))return say('wait',WORDS.camera.noEyes);
  if(s==='look')say(s,W.look,touch?W.lookHowPhone:W.lookHow);else if(s==='looked')say(s,W.looked);
  else if(s==='demo')say(s,W.demo,W.demoHow);
@@ -47,15 +47,17 @@ function looked(){const[a,b]=$('#ways').children;if(S.yaw<-18*RAD)les.left=true;
 function demo(){step('demo');later(1300,()=>{les.closed=true;draw();lids(1,160);snd.eyelid(true);later(420,()=>{les.closed=false;draw();lids(0,calm?300:780);snd.eyelid(false);later(1300,()=>{gateUntil=0;step('ask')})})})}
 function counted(){les.got++;step('yes');snd.yes();later(2400,()=>{if(les.got<2)step('ask');else{step('rule');later(5200,()=>step('ready'))}})}
 
-async function withCam(){snd.start();snd.scene(0);lost=false;les={step:'wake'};$('#skip').textContent=WORDS.menu.noCamera;$('#check').hidden=false;go('check');say('wait',WORDS.camera.waking);const r=++run;
+async function withCam(){snd.start();snd.scene(0);lost=false;les={step:'wake'};$('#pass').hidden=true;$('#skip').textContent=WORDS.menu.noCamera;$('#check').hidden=false;go('check');say('wait',WORDS.camera.waking);const r=++run;
  const slow=setTimeout(()=>{if(r===run&&state==='check'&&!cam)say('wait',WORDS.camera.slow)},3500);
  try{if(!await eyes.start()||r!==run)return;cam=true;gateUntil=performance.now()+1200;lesson(taught()?'ready':'look')}
  catch(e){if(r!==run)return;cam=false;eyes.stop();const k=e&&e.name;say('wait',k==='NotAllowedError'||k==='SecurityError'?WORDS.camera.blocked:k==='NotFoundError'?WORDS.camera.notFound:WORDS.camera.failed);$('#skip').focus()}
  finally{clearTimeout(slow)}}
 // without the camera: a press or a tap is the blink, so that gets its own practice; the same button then skips it
 function without(){const was=les;if(!taught()&&(!was||cam||was.step==='wake')){snd.start();snd.scene(0);run++;cam=lost=false;eyes.stop();if(shut)open();if(lidTo)lids(0,300);lesson(was&&!['wake','look'].includes(was.step)?'demo':'look');return}
- snd.start();run++;cam=false;les=null;eyes.stop();shut=true;shutAt=performance.now();lids(1,200);snd.eyelid(true);change(async()=>{await n(140);await begin()});setTimeout(open,360)}
+ practised=true;snd.start();run++;cam=false;les=null;eyes.stop();shut=true;shutAt=performance.now();lids(1,200);snd.eyelid(true);change(async()=>{await n(140);await begin()});setTimeout(open,360)}
 $('#start').onclick=withCam;$('#nocam').onclick=$('#skip').onclick=e=>{e.stopPropagation();without()};
+// with the camera: skip the practice, straight to "Blink to begin"
+$('#pass').onclick=e=>{e.stopPropagation();if(shut)open();if(lidTo)lids(0,300);gateUntil=performance.now()+600;lesson('ready')};
 $('#back').onclick=()=>going||home().then(()=>lids(0,300));
 $('#mute').onclick=e=>{const v=$('#mute').getAttribute('aria-pressed')!=='true';$('#mute').setAttribute('aria-pressed',v);snd.mute(v);$('#mute').blur()};
 V.onburst=(name,pan,k)=>state==='play'&&snd.event(name,pan,k); // what is seen is heard

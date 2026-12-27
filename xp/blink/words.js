@@ -6,7 +6,7 @@ const WORDS = {
   // The start screen
   menu: {
     title: `Blink`, // up to about 5 letters: a longer word is cut off
-    lead: `One beach, one year. Every time you blink, time moves on.`,
+    lead: `One beach over the course of a year. Every time you blink, time moves on.`,
     step1: `Allow the camera, so the game can see you blink.`,
     step2: `Move your mouse to look around.`, // computer
     step2phone: `Drag with a finger to look around.`, // phone
@@ -28,7 +28,7 @@ const WORDS = {
     back: `Back`,
   },
 
-  // The practice before the first game on a device. The card is dark while it asks and turns yellow when it worked.
+  // The practice before the first game, every time the page is opened. The card is dark while it asks and turns yellow when it worked.
   // Big line up to about 40 letters, small line up to about 110
   lesson: {
     tag: `Practice`,

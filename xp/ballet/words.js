@@ -5,9 +5,8 @@ const WORDS = {
 
   // The start screen
   intro: {
-    title: `You keep time.
-She does the hard part.`,
-    text: `Press each arrow as it reaches the ring. She dances on without stopping, so your timing shapes every move. Hold the long ones.`,
+    title: `Ballet.`,
+    text: `Press each arrow as it reaches the ring. She dances on without stopping, so your timing shapes every move. Hold the long ones. On replays a new song is randomly picked.`,
     keyboard: `On a keyboard, use the arrow keys or W, A, S, D.`, // computers only
     loading: `Loading music`, // the button, until the music is there
     play: `Play`,
