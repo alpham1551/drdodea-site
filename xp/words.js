@@ -22,6 +22,7 @@ const WORDS = {
     fit:     { name: `Fitness`,                find: `fit fitness weight strength running calories waist shape 3d` },
     blink:   { name: `Blink`,                  find: `camera webcam eyes beach year` },
     leaf:    { name: `Leaf`,                   find: `microphone breath blow wind forest` },
+    'literal-maze': { name: `Literal maze`, find: `words text letters labyrinth 3d first person baba typography game` },
     'multiverse-fight': { name: `Multi-verse fight`, find: `multiverse fight sword battle stickman timing comic moon universe game` },
   },
 
@@ -42,6 +43,7 @@ const WORDS = {
     'life-of-a-leaf':           `Leaf`,
     '5-what-a-run-is-made-of':  `Running`,
     'multiverse-fight':         `Multi-verse fight`,
+    'literal-maze':             `Literal maze`,
   },
   postersTitle: `Posters`,
   postersMenu: [`File`, `Edit`, `View`, `Help`],

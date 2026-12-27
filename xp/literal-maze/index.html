@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Literal maze</title>
+<style>
+@font-face{font-family:Gloock;src:url(fonts/gloock.woff2)}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:#111214;font-family:Gloock,serif}canvas{display:block}
+#hint{position:fixed;inset:auto 0 9%;text-align:center;font-size:34px;pointer-events:none}
+#goal{position:fixed;inset:26px 0 auto;text-align:center;font-size:22px;color:#55585e;pointer-events:none}
+#card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fffffff2;cursor:pointer;text-align:center;transition:opacity .4s}
+#card.off{opacity:0;pointer-events:none}#card b{font-weight:400;font-size:clamp(48px,9vw,120px);line-height:1}#card span{font-size:30px;color:#c81c14}#card small{font-size:20px;color:#55585e}
+.dark,.dark #card{background:#0b0c10;color:#f2f3f5}.dark #card{background:#0b0c10f2}.dark #goal{color:#a9adb8}.dark #card span{color:#ff5a4f}.dark #card small{color:#a9adb8}
+</style><script type="importmap">{"imports":{"three":"../run/lib/three.module.min.js"}}</script></head>
+<body><div id="goal" role="status"></div><div id="hint" role="status"></div><div id="card"><b></b><span></span><small></small></div><script type="module" src="main.js"></script></body></html>
