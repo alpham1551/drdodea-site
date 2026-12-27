@@ -1,7 +1,7 @@
 // Every icon is drawn here, 32 x 32. A new experience needs one line with its folder name; without it the picture icon is used.
 const S=(x,b=32)=>`<svg viewBox="0 0 ${b} ${b}" shape-rendering="crispEdges" aria-hidden="true">${x}</svg>`,K='stroke="#000" stroke-width="1"';
 const I={
- folder:S(`<path d="M2.5 8.5l2-2h8l2 2h14v18h-26z" fill="#ffd75e" ${K}/><path d="M4 10h24v1H4zM4 10h1v15H4z" fill="#fff6c8"/><path d="M4 25h24V11h-1v13H4z" fill="#b08a1c"/>`),
+ folder:S(`<path d="M2 5l2-3h9l2 3h15v25H2z" fill="#ffd75e" ${K}/><path d="M4 7h24v1H4zM4 7h1v21H4z" fill="#fff6c8"/><path d="M4 28h24V8h-1v19H4z" fill="#b08a1c"/>`),
  doc:S(`<path d="M6.5 4.5h19v25h-19z" fill="#fff" ${K}/><path d="M6 3h20v5H6z" fill="#2a7fd0"/><path d="M8 2h1v4H8zM11 2h1v4h-1zM14 2h1v4h-1zM17 2h1v4h-1zM20 2h1v4h-1zM23 2h1v4h-1z" fill="#000"/><path d="M9 12h14v1H9zM9 15h14v1H9zM9 18h11v1H9zM9 21h14v1H9zM9 24h8v1H9z" fill="#000080"/>`),
  pic:S(`<path d="M5.5 2.5h21v27h-21z" fill="#fff" ${K}/><path d="M8 5h16v14H8z" fill="#29a3d6"/><path d="M8 19v-4l5-5 5 6 3-3 3 4v2z" fill="#1c7a33"/><path d="M19 7h3v3h-3z" fill="#ffe14a"/><path d="M8 22h16v1H8zM8 25h11v1H8z" fill="#808080"/>`),
  ad:S(`<path d="M1 1h30v30H1z" fill="#000"/><path d="M24 1h7v7h-7z" fill="#ffd400"/><path d="M4 25l4-15h4l4 15h-3l-1-4H8l-1 4zM9 18h2l-1-4z" fill="#fff"/><path fill-rule="evenodd" d="M18 10h5q5 1 5 7t-5 8h-5zM21 13v9h2q2-1 2-5t-2-4z" fill="#fff"/>`),
