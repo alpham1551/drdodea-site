@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Literal maze</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Literal maze</title>
 <style>
 @font-face{font-family:Gloock;src:url(fonts/gloock.woff2)}
 html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:#111214;font-family:Gloock,serif}canvas{display:block}
@@ -7,5 +7,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:#111214;fon
 #card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fffffff2;cursor:pointer;text-align:center;transition:opacity .4s}
 #card.off{opacity:0;pointer-events:none}#card b{font-weight:400;font-size:clamp(48px,9vw,120px);line-height:1}#card span{font-size:30px;color:#c81c14}#card small{font-size:20px;color:#55585e}
 .dark,.dark #card{background:#0b0c10;color:#f2f3f5}.dark #card{background:#0b0c10f2}.dark #goal{color:#a9adb8}.dark #card span{color:#ff5a4f}.dark #card small{color:#a9adb8}
+/* phones */
+#card i{display:none;font-style:normal;font-size:20px;color:#55585e}#act,#mute,#stick{display:none;font-family:inherit;border:0;background:none;color:inherit}
+.touch{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}.touch canvas{touch-action:none}
+.touch #goal{inset:calc(14px + env(safe-area-inset-top)) 92px auto;font-size:20px;line-height:1.2}.touch #hint{inset:calc(66px + env(safe-area-inset-top)) 20px auto;font-size:24px;line-height:1.2}
+.touch #card{padding:0 24px;touch-action:manipulation}.touch #card small{max-width:24em;line-height:1.35}
+.touch #mute{display:block;position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);padding:14px 18px 20px;font-size:20px;color:#55585e}.touch #mute.no{text-decoration:line-through}
+.touch #act.on{display:block;position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));min-width:132px;min-height:76px;padding:8px 24px 14px;font-size:32px;color:#fff;background:#c81c14;border-radius:14px;touch-action:none}.touch #act.on:active{transform:translateY(3px)}
+.touch #stick.on{display:block;position:fixed;width:112px;height:112px;margin:-56px;border:2px solid #8a8e97;border-radius:50%;opacity:.55;pointer-events:none}#stick b{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#8a8e97}
+.touch #goal,.touch #hint{width:fit-content;margin-inline:auto;padding:4px 14px 7px;border-radius:10px;background:#fff}.touch #goal:empty,.touch #hint:empty{display:none}.touch #mute{background:#fff;border-radius:0 0 0 10px}.touch.dark #goal,.touch.dark #hint,.touch.dark #mute{background:#0b0c10}
+.dark #mute{color:#a9adb8}.dark #card i{color:#a9adb8}
+@media(orientation:portrait){.touch #card i{display:block}}@media(max-height:480px){.touch #card{gap:10px}.touch #card b{font-size:64px}}
 </style><script type="importmap">{"imports":{"three":"../run/lib/three.module.min.js"}}</script></head>
-<body><div id="goal" role="status"></div><div id="hint" role="status"></div><div id="card"><b></b><span></span><small></small></div><script type="module" src="main.js"></script></body></html>
+<body><div id="goal" role="status"></div><div id="hint" role="status"></div><div id="card"><b></b><span></span><small></small><i></i></div><div id="stick"><b></b></div><button id="act"></button><button id="mute"></button><script type="module" src="main.js"></script></body></html>

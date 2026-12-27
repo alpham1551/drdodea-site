@@ -104,14 +104,17 @@ function spot(m){return m.parent.rotation.y?-m.position.x*Math.sign(m.parent.rot
 
 /* you -------------------------------------------------------------------- */
 const me={x:0,z:0,a:0,p:-.06},keys={},$=s=>document.querySelector(s),hint=$('#hint'),card=$('#card');let playing=false,done=false,clock=0,say='',sayTo=0,seconds=0;
-function show(a,b,c){card.children[0].textContent=a;card.children[1].textContent=b;card.children[2].textContent=c;card.classList.remove('off')}
+/* phones: thumbs instead of keys ------------------------------------------ */
+let touching=false,stick=null,eye=null;
+function phone(){if(touching)return;touching=true;document.body.classList.add('touch');$('#mute').textContent=W.music;card.children[3].textContent=W.turn;if(!playing&&!done&&!SHOT)show(card.children[0].textContent,W.start,W.how)}
+function show(a,b,c){if(touching&&c===W.how){b=W.start.replace('click','tap');c=W.howTouch}else if(touching)c=c.replace('click','tap');card.children[0].textContent=a;card.children[1].textContent=b;card.children[2].textContent=c;card.classList.remove('off')}
 let light=0,goalText='',goalAt='';
 function reset(){[me.x,me.z]=start;me.p=-.06;const j=Math.round(start[1]/C+(nz-1)/2),i=Math.round(start[0]/C+(nx-1)/2);
  me.a=rows[j*2][i*3+1]===' '?0:rows[j*2+1][i*3]===' '?Math.PI/2:rows[j*2+1][i*3+3]===' '?-Math.PI/2:Math.PI;done=false;seconds=0;for(const b of buttons){b.down=false;b.m.material=ink('button')}light=0;goalAt='';for(const g of things){g.off=false;g.times=0;g.size=1;g.actAt=null;if(g.word.material!==g.mat)g.word.material=g.mat;g.f=1;if(g.bits){g.bits.forEach(m=>g.remove(m));g.bits=null;g.broken=false;g.word.visible=true;if(g.back)g.back.visible=true}}for(const a of arches)if(a.drops){a.since=0;a.crossed=false;a.gates.forEach(b=>b.on=true)}if(lever)lever.down=false;if(lamp){lamp.held=false;lamp.scale.setScalar(1);lamp.position.set(lamp.home[0],1.1,lamp.home[1])}
  for(const d of doors){d.passed=false;d.want=0;d.block.on=true}if(key){key.state='lying';key.scale.setScalar(1);key.visible=true;key.position.set(keyAt[0],.9,keyAt[1])}}
-reset();if(SHOT){card.style.display='none';const a=q.get('at');if(a)[me.x,me.z,me.a,me.p]=a.split(',').map(Number)}else show(NAME==='1'?W.title:W.level+' '+NAME,W.start,W.how);
+reset();if(SHOT){card.style.display='none';const a=q.get('at');if(a)[me.x,me.z,me.a,me.p]=a.split(',').map(Number)}else{show(NAME==='1'?W.title:W.level+' '+NAME,W.start,W.how);if(matchMedia('(pointer:coarse)').matches)phone()}
 const NEXT=levels[+NAME+1]?+NAME+1:0;
-card.onclick=()=>{if(done&&NEXT)return void(location.search='?level='+NEXT);if(done)reset();playing=true;card.classList.add('off');if(!sound)try{sound=new Sound(DARK?'night':'house');if(muted)sound.hush(true)}catch{}sound?.A.resume?.();try{Promise.resolve(R.domElement.requestPointerLock()).catch(()=>{})}catch{}};
+card.onclick=()=>{if(done&&NEXT)return void(location.search='?level='+NEXT);if(done)reset();playing=true;card.classList.add('off');if(!sound)try{sound=new Sound(DARK?'night':'house');if(muted)sound.hush(true)}catch{}sound?.A.resume?.();if(!touching)try{Promise.resolve(R.domElement.requestPointerLock()).catch(()=>{})}catch{}};
 /* what you can do, and what to do next ----------------------------------- */
 const close=(p,d)=>Math.hypot(me.x-p[0],me.z-p[1])<d,near=()=>buttons.find(b=>!b.down&&close([b.position.x,b.position.z],2.2)),byLamp=()=>lamp&&!lamp.held&&close(lamp.home,2.2),byLever=()=>lever&&!lever.down&&close(lever.home,2.2),keyNear=()=>key?.state==='lying'&&close(keyAt,1.9),shut=()=>doors.find(d=>!d.want&&close([d.x,d.z],2)),gap=()=>arches.find(a=>a.drops&&!a.since&&!lever.down&&close([a.x,a.z],3.4));
 const toy=()=>{let best=null,score=.55;for(const g of things)if(g.can&&!g.broken){const dx=g.position.x-me.x,dz=g.position.z-me.z,l=Math.hypot(dx,dz);if(l>2)continue;const v=l<.01?1:(-Math.sin(me.a)*dx-Math.cos(me.a)*dz)/l;if(v-l*.1>score){score=v-l*.1;best=g}}return best};
@@ -134,6 +137,8 @@ const put_=(text,p)=>text.replace('{}',landmark(p.x,p.z));
 
 function goal(){const plain=doors.find(d=>!d.lock),lock=doors.find(d=>d.lock),b=buttons[0],a=arches.find(a=>a.drops);
  if(lamp&&!lamp.held)return['lamp'];if(lever&&!lever.down)return['lever'];if(a&&!a.crossed)return['bridge',a];if(b&&!b.down)return['button'];if(plain&&!plain.passed)return['door',plain];if(key?.state==='lying')return['key'];if(lock&&!lock.want)return['lock',lock];return['exit']}
+// true when pressing would do something right now
+const useful=()=>{if(near()||keyNear()||byLamp()||byLever())return true;const d=shut();return d?d.lock&&key?.state==='held':!!toy()};
 const verb=g=>g.off&&g.can[4]||g.can[0];
 function prompt(){if(near())return W.press;if(keyNear()||byLamp())return W.take;if(byLever())return W.pull;const d=shut();if(d)return d.lock?key?.state==='held'?W.unlock:W.locked:W.closed;const g=toy();return g?verb(g):gap()?W.nobridge:''}
 let sound=null,muted=false;try{muted=sessionStorage.quiet==='1'}catch{}
@@ -150,10 +155,13 @@ function press(){if(!playing)return;const b=near(),d=shut(),g=toy();
  else if(keyNear()){key.state='held';hear('take')}
  else if(d){if(d.lock&&key?.state==='held'){key.state='used';key.to=d;open(d);hear('open')}else hear('thud')}
  else if(g)touch(g)}
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(!e.repeat&&(e.code==='KeyE'||e.code==='Space'))press();if(e.code==='KeyM'&&!e.repeat){muted=!muted;try{sessionStorage.quiet=muted?'1':''}catch{}sound?.hush(muted||radioOff())}keys[e.code]=1});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+const quiet=()=>{muted=!muted;try{sessionStorage.quiet=muted?'1':''}catch{}sound?.hush(muted||radioOff());$('#mute').classList.toggle('no',muted)};$('#mute').classList.toggle('no',muted);$('#mute').onclick=quiet;
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(!e.repeat&&(e.code==='KeyE'||e.code==='Space'))press();if(e.code==='KeyM'&&!e.repeat)quiet();keys[e.code]=1});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0;stick=eye=null});
 let drag=null;const look=(dx,dy,k)=>{me.a-=dx*k;me.p=T.MathUtils.clamp(me.p-dy*k,-1.2,1.2)};
-R.domElement.onpointerdown=e=>{if(document.pointerLockElement)return press();drag=[e.clientX,e.clientY]};addEventListener('pointerup',()=>drag=null);
-addEventListener('pointermove',e=>{if(!playing)return;if(document.pointerLockElement)look(e.movementX,e.movementY,.0024);else if(drag){look(drag[0]-e.clientX,drag[1]-e.clientY,.004);drag=[e.clientX,e.clientY]}});
+R.domElement.onpointerdown=e=>{if(e.pointerType==='touch'){phone();if(!playing)return;const p={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};if(e.clientX<innerWidth/2&&!stick)stick=p;else if(!eye)eye=p;return}if(document.pointerLockElement)return press();drag=[e.clientX,e.clientY]};addEventListener('pointerup',()=>drag=null);
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId===stick?.id)stick=null;if(e.pointerId===eye?.id)eye=null});
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')phone()},true);$('#act').onpointerdown=e=>{e.preventDefault();press()};for(const n of['contextmenu','gesturestart'])addEventListener(n,e=>touching&&e.preventDefault());
+addEventListener('pointermove',e=>{if(!playing)return;if(e.pointerType==='touch'){if(e.pointerId===stick?.id){const dx=e.clientX-stick.x,dy=e.clientY-stick.y,k=Math.min(1,48/(Math.hypot(dx,dy)||1));stick.dx=dx*k/48;stick.dy=dy*k/48}else if(e.pointerId===eye?.id){me.a+=(e.clientX-eye.x)*-.0062;me.p=T.MathUtils.clamp(me.p-(e.clientY-eye.y)*.0042,-1.2,1.2);eye.x=e.clientX;eye.y=e.clientY}return}if(document.pointerLockElement)look(e.movementX,e.movementY,.0024);else if(drag){look(drag[0]-e.clientX,drag[1]-e.clientY,.004);drag=[e.clientX,e.clientY]}});
 const push=()=>pushOut(me,BODY);
 function pushOut(p,size){for(let n=0;n<2;n++)for(const s of solid){if(!s.on)continue;if(Math.min(s.ax,s.bx)-p.x>1||p.x-Math.max(s.ax,s.bx)>1||Math.min(s.az,s.bz)-p.z>1||p.z-Math.max(s.az,s.bz)>1)continue;const dx=s.bx-s.ax,dz=s.bz-s.az,k=T.MathUtils.clamp(((p.x-s.ax)*dx+(p.z-s.az)*dz)/(dx*dx+dz*dz),0,1),ox=p.x-s.ax-dx*k,oz=p.z-s.az-dz*k,l=Math.hypot(ox,oz);if(l<size&&l>1e-6){p.x=s.ax+dx*k+ox/l*size;p.z=s.az+dz*k+oz/l*size}}}
 // what the animals know: which places join up (never the river, never a door)
@@ -193,9 +201,9 @@ if(SHOT&&q.has('lit')&&lamp){lamp.held=true;light=1}
 let last=0;
 function frame(ms){const t=SHOT?3.1:ms/1000,dt=SHOT?.05:Math.min(.05,Math.max(0,t-last)),ease=k=>SHOT?1:1-Math.exp(-dt*k);last=t;clock=t;
  if(playing&&!done){seconds+=dt;me.a+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*dt*1.9;
-  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);const l=Math.hypot(f,s)||1,v=SPEED*dt/l,c=Math.cos(me.a),n=Math.sin(me.a);
+  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);if(stick&&Math.hypot(stick.dx,stick.dy)>.18){f-=stick.dy;s+=stick.dx}const l=Math.max(1,Math.hypot(f,s)),v=SPEED*dt/l,c=Math.cos(me.a),n=Math.sin(me.a);
   me.x+=(-n*f+c*s)*v;me.z+=(-c*f-n*s)*v;push();
-  if(exit&&Math.hypot(me.x-exit[0],me.z-exit[1])<.9){done=true;playing=false;hear('done');$('#goal').textContent='';document.exitPointerLock?.();const r=Math.round(seconds);show('exit',`${W.level} ${NAME} ${W.done} ${r/60|0}:${String(r%60).padStart(2,'0')}`,NEXT?W.next+' '+NEXT:W.again)}}
+  if(exit&&Math.hypot(me.x-exit[0],me.z-exit[1])<.9){done=true;playing=false;stick=eye=null;hear('done');$('#goal').textContent='';document.exitPointerLock?.();const r=Math.round(seconds);show('exit',`${W.level} ${NAME} ${W.done} ${r/60|0}:${String(r%60).padStart(2,'0')}`,NEXT?W.next+' '+NEXT:W.again)}}
  cam.position.set(me.x,EYE+height(),me.z);cam.rotation.set(me.p,me.a,0);
  for(const g of faces)turnTo(g,Math.atan2(me.x-g.position.x,me.z-g.position.z),1);
  for(const g of flats){const z=g.bridge??g.z0;turnTo(g,z!=null?(me.z>z?0:Math.PI):Math.atan2(me.x-g.position.x,me.z-g.position.z),ease(7))}
@@ -213,7 +221,8 @@ function frame(ms){const t=SHOT?3.1:ms/1000,dt=SHOT?.05:Math.min(.05,Math.max(0,
  if(lamp){light+=((lamp.held?1:0)-light)*ease(3);const c=Math.cos(me.a),n=Math.sin(me.a);if(lamp.held){const e=ease(14);lamp.position.x+=(me.x-n*1.1-c*.62-lamp.position.x)*e;lamp.position.z+=(me.z-c*1.1+n*.62-lamp.position.z)*e;lamp.position.y+=(EYE+height()-.5+Math.sin(t*1.7)*.03-lamp.position.y)*ease(6);lamp.scale.setScalar(lamp.scale.x+(.3-lamp.scale.x)*ease(6))}else lamp.position.y=1.1+Math.sin(t*2)*.08;
   const f=Math.sin(t*9)*.12+Math.sin(t*5.3)*.12;S.fog.near=1+light*2.5+f*light;S.fog.far=8+light*12+f*light}
  for(const b of buttons)b.set(b.up+((b.down?.05:.62)-b.up)*ease(9));for(const d of doors){d.open+=((d.want||0)-d.open)*ease(2);d.g.rotation.y=d.turn+d.open*d.sign}
- const offer=playing?prompt():'';hint.textContent=offer&&offer!==W.closed?offer:clock<sayTo?say:offer;
+ const offer=playing?prompt():'';const go=touching&&playing&&useful(),act=$('#act');act.classList.toggle('on',!!go);if(go&&act.textContent!==offer)act.textContent=offer;const line=go?'':offer;hint.textContent=line&&line!==W.closed?line:clock<sayTo?say:line;
+ if(touching){const el=$('#stick'),on=playing&&stick;el.classList.toggle('on',!!on);if(on){el.style.left=stick.x+'px';el.style.top=stick.y+'px';el.firstChild.style.transform=`translate(${stick.dx*48}px,${stick.dy*48}px)`}}
  if(playing){const[w,p]=goal();if(w!==goalAt){goalAt=w;goalText=p?put_(W.goals[w],p):W.goals[w];$('#goal').textContent=goalText;drawMaps(w,p)}}
  if(sound&&!muted){const steps=['lamp','lever','bridge','button','door','key','lock','exit'],k=steps.indexOf(goalAt);sound.upto(sound.A.currentTime+.6,k>=4?1:k===2||k===3?DARK?.5:0:0)}R.render(S,cam)}
 if(SHOT){frame(0);frame(0)}else R.setAnimationLoop(frame);

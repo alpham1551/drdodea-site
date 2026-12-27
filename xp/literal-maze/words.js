@@ -4,6 +4,10 @@ export default {
   title: 'Literal maze',
   start: 'click to start',
   how: 'W A S D to walk, mouse to look, E to touch things, M for music on or off',
+  // the same on a phone, and an extra line when the phone is held upright
+  howTouch: 'left thumb to walk, right thumb to look, tap the red button to touch things',
+  turn: 'turn the phone sideways to see more',
+  music: 'music',
   // the line at the top: what to do next
   goals: {
     lamp: 'take the lamp',
