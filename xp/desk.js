@@ -68,4 +68,14 @@ menu.onkeydown=v=>{const m=$$('.mi',menu),i=m.indexOf(document.activeElement);if
 desk.addEventListener('pointerdown',v=>{if(v.target===desk||v.target.classList.contains('icons')){menuOff();focus();$$('.icons .sel').forEach(q=>q.classList.remove('sel'))}});
 
 $('.icons').append(icon(I.folder,WORDS.postersIcon,folder),icon(I.doc,WORDS.secretsIcon,secrets),...APPS.map(a=>icon(a.ic,a.t,()=>launch(a))));
-document.fonts.load('14px D14').finally(()=>even(desk));guide();
+// phones: 3 columns and one margin for all four sides, measured on what the eye sees: the frames of the pictures and the letters of the last title.
+// As few rows as hold every icon, spread over the whole height. More icons than fit: swipe sideways
+const COLS=3,PIC=96,RIM=5,ROW=139; // RIM = the empty edge inside every picture, ROW = the least height of a row: picture and a title of two lines
+function arrange(){
+ const box=$('.icons'),l=[...box.children],W=desk.clientWidth,H=desk.clientHeight;if(!small()){box.removeAttribute('style');return}
+ const title=r=>PIC+1+Math.max(18,...l.filter((_,i)=>i%r===r-1).map(b=>$('span',b).offsetHeight)),fits=r=>H-title(r)-(r-1)*ROW>=2*8-RIM; // picture to the last letters: 5 between them, 4 empty under the letters
+ let most=1;while(fits(most+1))most++;
+ const rows=Math.min(most,Math.max(2,Math.ceil(l.length/COLS))),last=title(rows),even=(W-COLS*(PIC-2*RIM))/(COLS+1),m=Math.max(8,Math.min(even,(H-last-(rows-1)*ROW+RIM)/2)),p=m-RIM;
+ box.style.cssText=`padding:${p}px;column-gap:${(W-2*p-COLS*PIC)/(COLS-1)}px;grid-template-rows:repeat(${rows},${(H-p-m-last)/Math.max(1,rows-1)}px)`;box.dataset.slots=COLS*most}
+addEventListener('resize',arrange);
+document.fonts.load('14px D14').finally(()=>{even(desk);arrange()});guide();
