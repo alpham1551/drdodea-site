@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Page not found</title>
+<script>
+// GitHub Pages shows this file for every address that does not exist.
+// An address one slip away from /xp (XP, px, xo, xpp, xp.html ...) goes to /xp/. Everything else sees the message below.
+(function(){
+ if(top!==self)return;
+ var p=location.pathname;try{p=decodeURIComponent(p)}catch(e){}
+ var s=p.toLowerCase().split('/').filter(Boolean),a=(s[0]||'').replace(/\.(html?|php)$/,'').replace(/[^a-z0-9]/g,'');
+ // one slip: a wrong, missing or extra character, or the two letters swapped
+ if(!/^(xp|px|x|p|x.|.p|.xp|x.p|xp.)$/.test(a))return;
+ // keep the rest (/XP/Ballet -> /xp/ballet/); if that does not exist either, the second visit here goes to the desktop
+ var rest=s.slice(1).filter(function(q){return /^[a-z0-9-]+$/.test(q)});
+ location.replace('/xp/'+(s[0]!=='xp'||p!==p.toLowerCase()?rest.map(function(q){return q+'/'}).join(''):''));
+})();
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;padding:24px;box-sizing:border-box;font:18px/1.5 Arial,sans-serif;color:#000;background:#fff}h1{margin:0;font-size:32px;line-height:1.2}p{margin:0}a{color:#0072ce}</style></head>
+<body><h1>Page not found</h1><p><a href="/">Go to drdodea.com</a></p></body></html>
