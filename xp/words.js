@@ -12,7 +12,7 @@ const WORDS = {
   search: `Search:`,
   nothingFound: `Nothing found. Try another word.`,
 
-  // name = in the menu and at the top of the window (up to about 28 letters). The menu puts them in alphabetical order by itself.
+  // name = in the menu, under its icon on the desktop and at the top of the window (up to about 28 letters). The menu puts them in alphabetical order by itself.
   // find = extra words people may search for. They are never shown.
   // Do not change the part before the colon (run, ballet ...): that is the folder.
   experiences: {
@@ -26,11 +26,10 @@ const WORDS = {
     'multiverse-fight': { name: `Multi-verse fight`, find: `multiverse fight sword battle stickman timing comic moon universe game` },
   },
 
-  // The icons on the desktop
+  // The first two icons on the desktop. After them comes every experience, in alphabetical order.
   postersIcon: `Posters`,
-  instructionsIcon: `Instructions`,
-  secretsIcon: `Secrets`,
-  secretsTitle: `Secrets`,                // top of its window
+  secretsIcon: `All of my secrets`,
+  secretsTitle: `All of my secrets`,      // top of its window
   secretsVideo: `dQw4w9WgXcQ`,            // the YouTube video it plays: the part after watch?v= in the address
 
   // The Posters folder. The part before the colon is the file name, leave it.
@@ -50,7 +49,7 @@ const WORDS = {
   postersCount: `{n} object(s)`,          // {n} becomes the number of posters
   postersError: `The posters did not load. Refresh the page to try again.`,
 
-  // The document that is open when the page loads
+  // The document that is open when the page loads. It has no icon: once closed, it comes back with a refresh.
   instructionsTitle: `Instructions - WordPad`,
   instructionsMenu: [`File`, `Edit`, `View`, `Insert`, `Format`, `Help`],
   instructionsBar: [`For Help, press F1`, `NUM`],
@@ -58,7 +57,7 @@ const WORDS = {
   intro: `These are small websites I built. Each one is played in its own way: breath, blinks, scroll, timing.`,
   // Numbered list: bold part, then the rest. Add or remove whole lines.
   steps: [
-    { bold: `Experiences.`,   text: `Click Experiences, bottom left. They are all there, in alphabetical order. Type in the box in the same menu to search.` },
+    { bold: `Experiences.`,   text: `Double-click one on the desktop (on a phone, tap it), or click Experiences, bottom left. They are all there, in alphabetical order. Type in the box in the same menu to search.` },
     { bold: `Posters.`,       text: `Double-click the Posters folder on the desktop (on a phone, tap it). Each poster is a visual explainer.` },
     { bold: `One at a time.`, text: `Every experience opens here and fills the screen. Close it with the X, top right. Only one runs at a time. Opening another closes the first.` },
   ],

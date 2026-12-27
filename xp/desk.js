@@ -67,5 +67,5 @@ start.onclick=()=>menu.hidden?menuOn():menuOff();box.oninput=list;
 menu.onkeydown=v=>{const m=$$('.mi',menu),i=m.indexOf(document.activeElement);if(v.key==='Escape'){menuOff();start.focus()}else if(/^Arrow(Up|Down)$/.test(v.key)&&m.length){v.preventDefault();const up=v.key==='ArrowUp';m[i<0?(up?m.length-1:0):(i+(up?-1:1)+m.length)%m.length].focus()}else if(v.key==='Enter'&&document.activeElement===box){v.preventDefault();$('.mi',menu)?.click()}};
 desk.addEventListener('pointerdown',v=>{if(v.target===desk||v.target.classList.contains('icons')){menuOff();focus();$$('.icons .sel').forEach(q=>q.classList.remove('sel'))}});
 
-$('.icons').append(icon(I.folder,WORDS.postersIcon,folder),icon(I.doc,WORDS.instructionsIcon,guide),icon(I.doc,WORDS.secretsIcon,secrets));
+$('.icons').append(icon(I.folder,WORDS.postersIcon,folder),icon(I.doc,WORDS.secretsIcon,secrets),...APPS.map(a=>icon(a.ic,a.t,()=>launch(a))));
 document.fonts.load('14px D14').finally(()=>even(desk));guide();
