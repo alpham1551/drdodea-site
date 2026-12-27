@@ -12,8 +12,30 @@ She does the hard part.`,
     loading: `Loading music`, // the button, until the music is there
     play: `Play`,
     failed: `Music did not load`,
-    music: `Dance of the Sugar Plum Fairy`,
-    by: `Tchaikovsky, 35 seconds`,
+  },
+
+  // The three songs. One is picked by chance for every round; its name stands next to the Play button
+  songs: {
+    sugarPlum: { title: `Dance of the Sugar Plum Fairy`, by: `Tchaikovsky, 35 seconds` },
+    swanLake: { title: `Swan Lake`, by: `Tchaikovsky, 40 seconds` },
+    russianDance: { title: `Russian Dance`, by: `Tchaikovsky, 35 seconds` },
+  },
+
+  // The slow-motion lesson, only in the first round on a device. {arrow} becomes up, left, down or right
+  lesson: {
+    press: `Press the {arrow} arrow now`,
+    where: `On your keyboard or on the screen.`, // computers
+    whereTouch: `At the bottom of the screen.`, // phones
+    rated: `That was perfect`,
+    ratedHow: `Every press gets a rating. It depends on where the arrow is when you press.`,
+    early: `Before the ring`, perfect: `Inside the ring`, late: `Past the ring`,
+    go: `Press any arrow to go on`,
+    hold: `Now press the {arrow} arrow and hold it`,
+    holding: `Keep holding`,
+    holdHow: `Let go when the red trail is gone.`,
+    again: `You let go too soon`,
+    againHow: `Press the {arrow} arrow again and hold it until the red trail is gone.`,
+    done: `Well held`, doneHow: `The rest is up to you.`,
   },
 
   // Under the four arrows, on the start screen and on the phone buttons. Keep them this short
@@ -61,7 +83,9 @@ She does the hard part.`,
   end: { grade: `A game grade, for rhythm only`, again: `Replay` },
 
   // The line at the bottom. The two links between these words stay: the licence of the music asks for them
-  credit: { before: `Music: Kevin MacLeod,`, after: `excerpt, faded` },
+  credit: { before: `Sugar Plum Fairy: Kevin MacLeod,`, after: `excerpt, faded`,
+    swan: `Swan Lake: Gene Gajewski,`, swanAfter: `excerpt`,
+    russian: `Russian Dance: Philip Milman, Lud and Schlatt's Musical Emporium,`, russianAfter: `excerpt` },
 
   // Read aloud to people who cannot see the four buttons
   reader: { up: `Up: rise`, left: `Left: extend`, down: `Down: bend`, right: `Right: turn or jump` },
