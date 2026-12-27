@@ -30,9 +30,19 @@
 </main>
 
 <section id="check" aria-live="polite" hidden>
-  <p id="msg" data-w="camera.waking"></p>
-  <div id="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="go"><button id="skip" class="plain" data-w="menu.noCamera"></button><button id="back" class="plain" data-w="camera.back"></button></div>
+  <div id="card">
+    <p id="tag" data-w="lesson.tag"></p>
+    <div id="ways" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M38 12 18 30l20 18"/></svg><svg viewBox="0 0 60 60"><path d="M22 12l20 18-20 18"/></svg></div>
+    <svg id="eye" viewBox="0 0 150 100" aria-hidden="true">
+      <g class="open"><path d="M10 52Q75-14 140 52 75 112 10 52z" fill="#fff8ea"/><circle cx="75" cy="50" r="25" fill="#2c7a78"/><circle cx="75" cy="50" r="12" fill="#0e2226"/><circle cx="84" cy="41" r="5" fill="#fff8ea"/></g>
+      <path class="line" d="M10 52Q75-14 140 52"/>
+      <g class="shut"><path d="M10 50Q75 98 140 50M32 68l-9 13M58 78l-4 15M92 78l4 15M118 68l9 13"/></g>
+      <g class="tick"><circle cx="124" cy="22" r="20"/><path d="M114 22l7 8 13-15"/></g>
+    </svg>
+    <p id="msg" data-w="camera.waking"></p>
+    <p id="more"></p>
+    <div class="go"><button id="skip" class="plain" data-w="menu.noCamera"></button><button id="back" class="plain" data-w="camera.back"></button></div>
+  </div>
 </section>
 
 <p id="hint" role="status"></p>

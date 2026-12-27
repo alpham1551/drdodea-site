@@ -106,6 +106,8 @@ export function event(n,p,k){if(cur&&ok()&&!muted&&Z[n])Z[n](p,k)}
 export function eyelid(closed){if(A)lid.frequency.setTargetAtTime(closed?300:18000,now(),closed?.03:.16)}
 export function quiet(v){if(!A)return;clearInterval(timer);drop(v===2?.1:.5);G.sea.gain.setTargetAtTime(v===2?.05:.2,now(),.8);if(v===1&&on)pset(.3,1)}
 export function mute(v){muted=v;if(A)out.gain.setTargetAtTime(v?0:1,now(),.06)}
+// "it worked": two rising notes, past the eyelid filter, so they are clear even while the lids are down
+export function yes(){if(!A||muted)return;[[659.3,0],[987.8,.11]].forEach(([f,d])=>{const o=A.createOscillator(),g=A.createGain(),t=now()+d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+.55);o.connect(g).connect(out);o.start(t);o.stop(t+.6)})}
 export const ctx=()=>A;
 document.addEventListener('visibilitychange',()=>{if(!A)return;if(document.hidden){A.suspend();el?.pause()}else{A.resume();if(on)el.play().catch(()=>{})}});
 // after a call or Siri, a phone only lets sound back in on a touch

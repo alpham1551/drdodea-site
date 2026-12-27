@@ -21,13 +21,39 @@ const WORDS = {
   camera: {
     waking: `Waking up the camera`,
     slow: `Getting ready to see your eyes. The first time takes a few seconds`,
-    look: `Look at the screen`,
-    blink: `Blink three times`, // three is fixed in the code
     noEyes: `I can’t see your eyes. Face the camera, with light on your face`,
     blocked: `The camera is blocked. You can allow it in the address bar, or play without it`,
     notFound: `No camera found. You can play without one`,
     failed: `The camera did not start. You can play without it`,
     back: `Back`,
+  },
+
+  // The practice before the first game on a device. The card is dark while it asks and turns yellow when it worked.
+  // Big line up to about 40 letters, small line up to about 110
+  lesson: {
+    tag: `Practice`,
+    look: `Look around`,
+    lookHow: `Move your mouse left, then right.`, // computer
+    lookHowPhone: `Drag your finger left, then right.`, // phone
+    looked: `Yes! That is how you look around.`,
+    demo: `This is a blink`,
+    demoHow: `The picture goes dark, then opens again.`,
+    blink: `Now you: blink once`, // with the camera
+    blinkHow: `The eye on this card copies yours.`,
+    press: `Now you: press space or click`, // computer, without the camera
+    pressHow: `One press is one blink.`,
+    tap: `Now you: tap once`, // phone, without the camera
+    tapHow: `One tap is one blink.`,
+    again: `And once more`,
+    yes: `Yes! That blink counted.`,
+    yesHow: `Yellow means the game saw it.`,
+    yesAgain: `Yes! That one counted too.`,
+    rule: `In the game, every blink moves time on`,
+    ruleHow: `Blinks in the first 2 seconds of a moment don’t count, so look around first. You can’t go back.`, // 2 seconds is fixed in the code
+    ready: `Blink to begin`,
+    readyPress: `Press space or click to begin`,
+    readyTap: `Tap to begin`,
+    skip: `Skip the practice`,
   },
 
   // The short hints at the bottom, while you play
