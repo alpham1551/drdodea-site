@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),W=WORDS,q=new URLSearchParams(location.sear
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),hyp=Math.hypot,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.title=W.tab;
 // ---- numbers that set how hard it is
-const N={last:.75,rest:1.6,lastAnswer:.7,answer:.5,learn:.25,pause:1.9,leapWarn:.85,shakeNeed:560,shakeTime:3,lives:10,safe:2.4,icon:6,win:7,fling:5,mine:10,bin:8,cage:6,word:9,card:1.7,calc:1.2,music:3,camera:4,ad:2.2,wait:5};
+const N={last:.45,lastAnswer:.7,answer:.5,learn:.25,pause:1.9,leapWarn:.85,shakeNeed:560,shakeTime:3,lives:10,safe:2.4,icon:6,win:7,fling:5,mine:10,bin:8,cage:6,word:9,card:1.7,calc:1.2,music:3,camera:4,ad:2.2,wait:5};
 const BAR=38,GR=1900;let VW,VH,k,floor,Z,room=null;
 const G={mode:'draw',t:0,shake:0,time:0},cur={x:0,y:0,vx:0,vy:0,down:false,hist:[],hp:N.lives,inv:0,hold:null,ink:null};
 let objs=[],inks=[],bits=[],pops=[],him=null,L=null;const skill={throw:0,window:0,grab:0,mines:0,ink:0,bin:0,words:0,calc:0,cards:0,music:0,camera:0,popups:0},log=[],known=a=>skill[a]>=.999;const BASE=Object.keys(skill),IMG={};let desk=[],fxs=[],bar=BASE;let waves=[],queue=[],tiles=[],snap=null;
@@ -103,7 +103,7 @@ function latch(){if(cur.hold)letGo(true);cur.latched=true;cur.shaken=0;him.leap=
 // ---- apps
 let trails=[];const after=(t,fn)=>queue.push({t,fn});
 function shoot(x,y,tx,ty,o){const d=hyp(tx-x,ty-y),t=clamp(d/(o.by==='him'?560:820),.3,1.1);objs.push({kind:'shot',w:24,h:30,r:12,rot:0,st:'fly',t:0,tr:0,x,y,vx:(tx-x)/t,vy:(ty-y)/t-GR*.8*t/2,by:'you',seen:true,...o})}
-function fire(o){if(o.cd>0){S.click();o.x+=6;return}o.cd=N.wait;o.y-=12;if(o.last){for(const b of objs)if(b.last&&b!==o)b.cd=Math.max(b.cd||0,N.rest);(MOVES[o.app]||PLAIN).you(A,vol(o.app),o);return}const v=vol(o.app),me=()=>[him.x+him.vx*.25,him.y-52];
+function fire(o){if(o.cd>0){S.click();o.x+=6;return}o.cd=N.wait;o.y-=12;if(o.last){(MOVES[o.app]||PLAIN).you(A,vol(o.app),o);return}const v=vol(o.app),me=()=>[him.x+him.vx*.25,him.y-52];
  if(o.app==='cards')for(let i=0;i<6;i++)after(i*.09,()=>{S.card();shoot(o.x+30,o.y,...me().map((q,n)=>q+(R()-.5)*(n?30:50)),{look:'card',suit:i%4,v,d:N.card})});
  if(o.app==='music')for(let i=0;i<3;i++)waves.push({x:o.x,y:o.y,r:0,wait:i*.32,v});
  if(o.app==='camera'){S.snap();him.photo=2.3;const ok=v.m&&!['held','bin','latch','hurt'].includes(him.st);chip(N.camera,v);if(ok&&G.mode!=='end'){drop();him.leap=false;him.goal=null;him.flip=0;him.vr=0;set('frozen')}}
