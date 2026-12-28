@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stickman</title><meta name="description" content="Draw a stickman, then try to delete him. He learns, and he fights back."><meta name="theme-color" content="#008080"><script src="words.js"></script>
+<style>
+@font-face{font-family:D14;src:url(fonts/desk-14.ttf)}@font-face{font-family:D14;font-weight:700;src:url(fonts/desk-14b.ttf)}
+html,body{margin:0;height:100%;overflow:hidden;background:#008080;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:14px/20px D14,Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:none;touch-action:none}
+.w{position:fixed;left:50%;transform:translateX(-50%);background:#c0c0c0;border:1px solid;border-color:#dfdfdf #000 #000 #dfdfdf;box-shadow:inset 1px 1px #fff,inset -1px -1px #808080;padding:3px;box-sizing:border-box;width:min(360px,calc(100vw - 24px))}
+.w[hidden]{display:none}.w>b{display:block;background:#000080;color:#fff;padding:2px 6px}.w>div{padding:16px 14px 14px;text-align:center}.w p{margin:0 0 8px}.w .big{font-size:18px;line-height:24px}
+#card{width:min(470px,calc(100vw - 24px))}#cs{white-space:pre-line;text-align:left;font-size:16px;line-height:23px}#card .big{font-size:20px;line-height:26px;font-weight:700}#cs.mid{text-align:center}#cs:empty{display:none}#card{top:50%;transform:translate(-50%,-50%)}
+
+button{font:inherit;min-width:104px;min-height:32px;margin:6px 4px 0;background:#c0c0c0;color:#000;border:1px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf}
+button:active{border-color:#000 #fff #fff #000}button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+#skip{position:fixed;right:10px;top:10px;margin:0}#skip[hidden]{display:none}
+@media(pointer:coarse){button{min-height:44px}}
+</style></head><body><canvas id="c"></canvas>
+<div class="w" id="card" role="dialog" hidden><b id="ct"></b><div><p class="big" id="cx"></p><p id="cs"></p><span id="cb"></span></div></div>
+<button id="skip" hidden></button><script type="module" src="main.js"></script></body></html>

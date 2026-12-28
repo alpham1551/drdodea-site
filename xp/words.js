@@ -25,6 +25,7 @@ const WORDS = {
     leaf:    { name: `Leaf`,                   find: `microphone breath blow wind forest` },
     'literal-maze': { name: `Literal maze`, find: `words text letters labyrinth 3d first person baba typography game` },
     'multiverse-fight': { name: `Multi-verse fight`, find: `multiverse fight sword battle stickman timing comic moon universe game` },
+    stickman: { name: `Stickman`, find: `stick figure fight paint draw delete cursor learns ai desktop apps game` },
   },
 
   // The first two icons on the desktop. After them comes every experience, in alphabetical order.
