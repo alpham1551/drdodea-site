@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f3b36">
+<title>Art Match</title>
+<meta name="description" content="Swipe on works of art and match with an era.">
+<link rel="preload" href="fonts/gloock.woff2" as="font" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="words.js"></script>
+</head>
+<body>
+<main id="hall"><div id="ground"><div id="floor"></div><div id="roof"></div></div><div id="strip"></div></main>
+<div id="ruler"></div>
+<div id="top"><span id="count"></span><button id="skip" hidden></button><button id="mute" aria-label="Sound on or off" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button></div>
+<div id="tell" role="status" aria-live="polite"></div>
+<div id="buttons">
+  <button id="no" aria-label="No"><svg width="32" viewBox="0 0 32 32"><path d="M5 5l22 22M27 5L5 27" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></button>
+  <button id="yes" aria-label="Yes"><svg width="38" viewBox="0 0 32 32"><path d="M16 28C-6 13 7-1 16 8c9-9 22 5 0 20z" fill="currentColor"/></svg></button>
+</div>
+<div id="endbar"><button id="again"></button><button id="credits"></button></div>
+<dialog id="who"><div></div><button></button></dialog>
+<script src="sound.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

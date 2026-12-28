@@ -13,5 +13,6 @@ const I={
  leaf:S(`<path d="M2 2h28v28H2z" fill="#bfe3ef" ${K}/><path d="M7 25Q4 9 25 6q1 20-14 18z" fill="#3f9b3c" ${K}/><path d="M6 27L21 10M12 20v-6M15 17h6" stroke="#0e4a18" fill="none"/>`),
  'multiverse-fight':S(`<path d="M2 2h28v28H2z" fill="#fff" ${K}/><path d="M3 3h12L11 29H3z" fill="#f4e6b8"/><path d="M17 3h12v26H13z" fill="#1b1f4a"/><path d="M15 3h2L13 29h-2z" fill="#000"/><path d="M7 25L23 8" stroke="#1b5cff" stroke-width="3"/><path d="M25 25L9 8" stroke="#e5281e" stroke-width="3"/><path d="M6 20l6 6M26 20l-6 6" stroke="#000" stroke-width="2"/><path d="M15 11h2v4h4v2h-4v4h-2v-4h-4v-2h4z" fill="#ffe14a"/>`),
  'literal-maze':S(`<path d="M2 2h28v28H2z" fill="#fff" ${K}/><path d="M5 5h22v2H5zM5 5h2v22H5zM25 5h2v16h-2zM5 25h16v2H5zM10 10h11v2H10zM10 10h2v6h-2zM19 10h2v11h-2zM14 15h2v10h-2z" fill="#767b87"/><path d="M23 23h5v2h-3v1h2v1h-2v1h3v2h-5z" fill="#e0241b"/>`),
+ 'art-match':S(`<path d="M2 2h28v28H2z" fill="#6e2f33" ${K}/><path d="M6 5h20v18H6z" fill="#191816"/><path d="M8 7h16v14H8z" fill="#fffdf6"/><path d="M16 19l-5-5v-3l2-2h2l1 1 1-1h2l2 2v3z" fill="#d9281e"/><path d="M10 26h12v2H10z" fill="#f8f6f0"/>`),
  x:S('<path d="M2 1h2l2 2 2-2h2v1L8 4v1l2 2v1H8L6 6 4 8H2V7l2-2V4L2 2z" fill="#000"/>',12),
  mx:S('<path d="M1 0h10v10H1zM2 2v7h8V2z" fill="#000" fill-rule="evenodd"/>',12),mn:S('<path d="M2 8h6v2H2z" fill="#000"/>',12)};

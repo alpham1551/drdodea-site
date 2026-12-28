@@ -21,6 +21,7 @@ const WORDS = {
     samurai: { name: `Manga`,  find: `samurai japan manga walk child` },
     fit:     { name: `Fitness`,                find: `fit fitness weight strength running calories waist shape 3d` },
     blink:   { name: `Blink`,                  find: `camera webcam eyes beach year` },
+    'art-match': { name: `Art match`, find: `swipe dating tinder painting music architecture museum gallery mozart van gogh` },
     leaf:    { name: `Leaf`,                   find: `microphone breath blow wind forest` },
     'literal-maze': { name: `Literal maze`, find: `words text letters labyrinth 3d first person baba typography game` },
     'multiverse-fight': { name: `Multi-verse fight`, find: `multiverse fight sword battle stickman timing comic moon universe game` },

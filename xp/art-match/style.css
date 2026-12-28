@@ -1,0 +1,113 @@
+@font-face{font-family:Gloock;src:url(fonts/gloock.woff2);font-display:block}
+@font-face{font-family:Hanken;src:url(fonts/hanken-grotesk.woff2);font-weight:100 900;font-display:block}
+*{box-sizing:border-box;margin:0}
+:root{--floor:clamp(104px,18vh,168px);--foot:58px;--top:64px;--bay:100vw}
+html,body{height:100%;overflow:hidden;background:#241a12;font-family:Hanken,sans-serif;color:#1b1b1b;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+#hall{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#8f897c}
+#ground{position:absolute;inset:0;perspective:var(--p);perspective-origin:50% var(--eye)}
+#strip{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.unit{position:absolute;top:0;width:var(--bay);height:var(--wall)}
+#ruler{position:fixed;height:var(--floor);visibility:hidden}
+
+/* one bay of wall = one work */
+.bay{position:absolute;inset:0;overflow-x:visible;overflow-y:clip;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.6vh,30px);padding:calc(var(--top) + 6px) 20px calc(var(--foot) + 8px)}
+/* plaster grain, then a raised panel lit from above */
+.bay:after{content:"";position:absolute;inset:0;background:url(room/plaster.png);pointer-events:none}
+.bay:before{content:"";position:absolute;inset:calc(var(--top) - 12px) 32px 40px;border:5px solid;border-color:#00000038 #ffffff14 #ffffff2e #ffffff14;outline:1px solid #ffffff1f;outline-offset:3px;box-shadow:inset 0 3px 6px #00000038,0 2px 0 #ffffff14;pointer-events:none}
+.bay>*{position:relative}
+.bay>.hang,.bay>.label,.bay>.title,.bay>.intro,.bay>.go,.bay>.salon{z-index:2}
+.bay .wing{position:absolute;top:0;bottom:0;width:70vw;background:linear-gradient(#0b0d0c99,#0b0d0c99),var(--c)}.first .wing{right:100%}.end .wing{left:calc(100% + 19px)}
+/* the lamp: a bright scallop on the wall that falls off into the corners */
+.bay .light{position:absolute;inset:0;background:radial-gradient(ellipse min(64%,560px) 74% at var(--lx,50%) 34%,#fff1cc8c,#ffe9b84d 34%,#fff0 72%),radial-gradient(ellipse min(96%,820px) 96% at 50% 38%,#0000 42%,#0000008f)}
+.bay .beam{position:absolute;top:30px;left:var(--lx,50%);width:min(120%,800px);height:86%;transform:translateX(-50%);background:url(room/beam.webp) 0 0/100% 100%;pointer-events:none}
+.bay .lamp{position:absolute;top:22px;left:var(--lx,50%);margin-left:-13px;width:26px}
+.bay .shade{position:absolute;inset:0;background:#0b0d0c;opacity:.6;transition:opacity .8s ease-in-out;pointer-events:none;z-index:9}
+.bay.on .shade{opacity:0}
+.cornice{position:absolute;left:0;right:0;top:0;height:22px;background:linear-gradient(#cfc9bb,#f3efe5 40%,#b9b2a2 70%,#e8e3d6);box-shadow:0 5px 14px #0007;z-index:3}
+.skirting{position:absolute!important;left:0;right:0;bottom:0;height:24px;background:linear-gradient(#ffffff80,#fff0 18%,#0000 80%,#0005),url(room/marble.jpg) 0 0/256px;box-shadow:0 -1px 0 #0004,0 -5px 9px #0003;z-index:6}
+.pillar{position:absolute;top:0;bottom:0;right:-19px;width:38px;background:linear-gradient(90deg,#0004,#0000 16%,#ffffff59 42%,#0000 70%,#0005),url(room/marble.jpg) 0 0/256px;box-shadow:0 0 22px #0007;z-index:7}
+
+/* polished marble. Only this lies in perspective */
+#floor,#roof{position:absolute;left:50%;top:0;width:var(--fw);height:var(--fd);transform-origin:0 0;will-change:transform}
+#floor{background:url(room/floor.jpg) 0 0/230px}
+#roof{background:repeating-linear-gradient(#0000 0 111px,#0003 111px 115px),repeating-linear-gradient(90deg,#d9d3c6 0 111px,#a8a192 111px 115px)}
+.mirror{position:absolute;left:0;top:var(--wall);width:100%;height:calc(var(--wall)*.8);overflow:hidden;background:linear-gradient(#0006,#0000 16px),radial-gradient(ellipse 40% 130px at var(--lx,50%) 34px,#fff3cf80,#fff3cf00),linear-gradient(var(--c),#0000 62%);opacity:.42;pointer-events:none}
+.m-frame{position:absolute;background:radial-gradient(closest-side,#f6f3ea,#f6f3ea00)}
+.gone .m-frame{opacity:0}
+
+.hang{flex:none;display:grid;place-items:center}
+.hang>*{grid-area:1/1}
+.ghost{width:calc(100% - 10px);height:calc(100% - 10px);background:#ffffff17;opacity:0;transition:opacity .5s .3s;position:relative}
+.ghost:before{content:"";position:absolute;left:50%;top:-14px;width:7px;height:7px;border-radius:50%;background:#d9d3c4;box-shadow:1px 3px 3px #0008}
+.gone .ghost{opacity:1}
+.frame{position:relative;transform-origin:50% -10%;z-index:5;cursor:grab}.on .frame{will-change:transform}
+.frame img,.frame svg.pic{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.frame{padding:clamp(14px,2.6vh,26px);background:#f6f3ea;border:7px solid #191816;box-shadow:0 26px 26px -6px #0009,0 5px 8px #0007,inset 0 5px 7px -2px #0005,inset 0 0 0 1px #0003}
+.frame>:first-child{box-shadow:0 0 0 1px #0004,0 0 0 4px #fffdf6,0 0 0 5px #0002}
+.glass{position:absolute;inset:0;background:linear-gradient(112deg,#ffffff1f 0 17%,#fff0 17.400% 24%,#ffffff12 24.400% 29%,#fff0 29.400%),linear-gradient(#fff6dc24,#fff0 45%);pointer-events:none}
+.bars{position:absolute;right:26px;bottom:26px;display:flex;gap:4px;align-items:flex-end;height:40px;will-change:transform}
+.bars i{width:6px;height:100%;border-radius:3px;background:#fff;box-shadow:0 0 3px #000a;transform:scaleY(.12);transform-origin:50% 100%}
+
+.label{position:relative;width:min(330px,calc(100vw - 56px));background:#f8f6f0;box-shadow:0 5px 10px #0006,0 1px 0 #fff inset;padding:15px 18px 16px;flex:none}
+.label h2,.title{font-family:Gloock;font-weight:400;text-wrap:balance}
+.label h2{font-size:24px;line-height:1.1}
+.label small{display:block;font-size:14px;color:#57534b;margin-top:4px}
+.label p{font-size:16.5px;line-height:1.36;margin-top:9px;text-wrap:pretty}
+.dot{position:absolute;right:-13px;top:-13px;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7561,#cf1f14 60%,#a9140b);box-shadow:0 3px 5px #0007;opacity:0;transform:scale(2.4);z-index:6}
+.kept .dot{opacity:1!important;transform:scale(1)!important;transition:transform .32s cubic-bezier(.3,1.9,.5,1),opacity .1s}
+
+/* the first wall */
+.title{color:#fbf6ea;font-size:clamp(58px,17vw,104px);line-height:.95;text-align:center}
+.intro{color:#f1ebdc;font-size:clamp(17px,2.4vh,21px);line-height:1.42;max-width:23em;text-align:center;text-wrap:pretty}
+.go{background:#fff;border-radius:40px;padding:17px 30px;font-weight:700;font-size:18px;box-shadow:0 6px 20px #0005;z-index:10}
+.go:active,#buttons button:active{transform:scale(.94)}
+
+/* on top */
+#top{position:fixed;left:0;right:0;top:calc(24px + env(safe-area-inset-top));height:44px;padding:0 14px 0 20px;display:flex;align-items:center;justify-content:space-between;color:#f6f1e4;font-size:16px;font-weight:600;pointer-events:none}
+#top button{pointer-events:auto}
+#skip{background:#0006;border-radius:22px;padding:10px 16px;order:-1}
+#mute{width:44px;height:44px;border-radius:50%;background:#0006;display:grid;place-items:center;margin-left:auto}
+#mute .off,#mute[aria-pressed=true] .on{display:none}#mute[aria-pressed=true] .off{display:block}
+#tell{position:fixed;left:50%;bottom:calc(var(--floor) + 2px);transform:translate(-50%,16px);opacity:0;background:#17181a;color:#fff;font-size:18px;font-weight:700;line-height:1.25;border-radius:30px;padding:13px 22px;width:max-content;max-width:calc(100vw - 32px);text-align:center;transition:opacity .2s,transform .3s,background .15s;pointer-events:none;box-shadow:0 6px 22px #0007}
+#tell.show{opacity:1;transform:translate(-50%,0)}
+#tell.good{background:#ffd23e;color:#17181a}
+#buttons{position:fixed;left:0;right:0;bottom:calc((var(--floor) - 76px)/2 - 10px);display:flex;justify-content:center;gap:46px;transition:opacity .3s,transform .3s;pointer-events:none}
+#buttons button{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 20px #0007;transition:background .12s,color .12s,transform .15s;pointer-events:auto}
+#no{color:#ff4b5c}#yes{color:#35c97c}
+#no.hot{background:#ff4b5c;color:#fff;transform:scale(1.12)}#yes.hot{background:#35c97c;color:#fff;transform:scale(1.12)}
+#endbar{position:fixed;left:0;right:0;bottom:0;height:calc(var(--floor) - 14px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#2b2620;transition:opacity .4s}
+#again{font-size:19px;font-weight:700;padding:12px 20px}#credits{font-size:15px;padding:10px 20px;opacity:.85}
+/* the buttons stay put while you walk from work to work */
+body:not([data-at=work]):not([data-at=walk].steady) #buttons,body:not([data-at=end]) #endbar{opacity:0;visibility:hidden}
+
+/* the last room */
+.end .title{font-size:clamp(34px,10.4vw,62px);line-height:1.03}
+.salon{display:flex;gap:16px;align-items:center;justify-content:center}
+.salon .small{display:grid;gap:13px;align-items:center;justify-items:center;grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto)}
+.salon .frame{cursor:default}.salon .small .frame{padding:7px;border-width:4px}.salon .frame.tiny{padding:2px;border-width:2px;box-shadow:0 4px 6px #0008}.salon .tiny>:first-child{box-shadow:none}
+.empty{background:#ffffff17;position:relative}.empty:before{content:"";position:absolute;left:50%;top:-10px;width:6px;height:6px;border-radius:50%;background:#d9d3c4;box-shadow:1px 3px 3px #0008}
+
+dialog{border:0;padding:24px;margin:auto;max-width:min(440px,calc(100vw - 32px));background:#f8f6f0;line-height:1.45}
+dialog::backdrop{background:#000a}dialog p{margin-bottom:12px}dialog button{font-weight:700;padding:12px 20px;background:#17181a;color:#fff;border-radius:30px}
+
+/* wide screens: the label hangs beside the work, as in a museum */
+@media (min-aspect-ratio:1/1){
+  .bay{padding-left:60px;padding-right:60px}
+  .bay.work{flex-direction:row;gap:42px}
+  .label{width:min(300px,28vw)}
+  .end .label{width:min(420px,60vw)}
+  .bars{height:52px}.bars i{width:8px}
+}
+@media (max-height:640px){:root{--foot:28px;--floor:clamp(84px,17vh,104px)}#buttons button{width:62px;height:62px}#buttons{bottom:calc((var(--floor) - 62px)/2 - 6px)}.label{padding:11px 14px}.label h2{font-size:20px}.label p{font-size:15px;margin-top:6px}}
+@media (max-height:480px){.end .lamp{display:none}:root{--top:50px}.title{font-size:44px}.end .title{font-size:28px}.bay.end{gap:8px}#top{top:14px}#endbar{flex-direction:row}}
+
+#endbar button{background:#f7f5efeb;border-radius:99px;padding:8px 18px;box-shadow:0 2px 8px #0003}
+
+/* who is talking */
+.label p b{display:block;font-weight:700;margin-bottom:2px}
+.tag{display:inline-flex;align-items:center;gap:7px;background:#17181a;color:#fff;font-size:14px;font-weight:700;padding:5px 12px 5px 9px;border-radius:20px;margin-bottom:9px}.tag svg{width:16px;height:16px}
+dialog a{color:inherit}
+@media (max-height:480px){.tag{font-size:12px;padding:2px 9px 2px 7px;margin-bottom:4px}.label p{line-height:1.28}}
