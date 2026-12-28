@@ -21,6 +21,10 @@ export function target(h,t){const s=Math.sin,q=Math.cos,r=h.rig,p={hip:40+s(t*3.
  case'slash':{const a=lerp(-2.3,1,Math.min(1,h.t/.16));Object.assign(p,{hip:34,lean:.35,bx:q(a)*32,by:s(a)*32,ax:-12,ay:12,cx:-18,dx:17});break}
  case'refuse':Object.assign(p,{hip:40,lean:-.05,ax:9,ay:15,bx:-7,by:14,cx:-9,dx:9,hd:s(t*13)*.3});break;
  case'look':Object.assign(p,{hip:39,lean:.12,ax:20,ay:-2+s(t*5)*5,bx:24,by:2-s(t*5)*5,hd:.45});break;
+ case'blown':Object.assign(p,{hip:40,lean:-.3,ax:27,ay:-16+s(t*31)*7,bx:30,by:-3+s(t*27)*7,cx:18+s(t*25)*8,cy:-9,dx:24,dy:-19+s(t*29)*7});break;
+ case'dizzy':Object.assign(p,{hip:36+s(t*6)*2,lean:s(t*5)*.42,ax:-24,ay:-4+s(t*9)*12,bx:25,by:-4-s(t*9)*12,cx:-12+s(t*5)*9,dx:12+s(t*5)*9,dy:-Math.max(0,s(t*5))*8,hd:q(t*5)*.4});break;
+ case'ballet':Object.assign(p,{hip:43,lean:0,ax:-9,ay:-31,bx:9,by:-31,cx:0,cy:0,dx:12,dy:-24,hd:0});break;
+ case'blind':Object.assign(p,{hip:37,lean:.12+s(t*3)*.1,ax:27,ay:-9+s(t*7)*8,bx:30,by:3-s(t*7)*8,cx:-10+s(t*4)*5,dx:10-s(t*4)*5,hd:s(t*4)*.35});break;
  case'buried':Object.assign(p,{hip:19,lean:.75,ax:-4,ay:-20,bx:6,by:-21,cx:-13,dx:12,hd:.3});break;
  case'groove':case'dance':{const b=t*9.4;Object.assign(p,{hip:35+Math.abs(s(b))*6,lean:s(b)*.22,ax:-20,ay:-22+s(b)*9,bx:20,by:-22-s(b)*9,cx:-11,cy:-Math.max(0,s(b))*13,dx:11,dy:-Math.max(0,-s(b))*13,hd:s(b)*.25});break}}
  if(h.carry&&h.st==='free')Object.assign(p,{ax:-5,ay:-31,bx:7,by:-32,lean:0});
@@ -30,4 +34,9 @@ export function solve(h){const p=h.rig.p,f=h.f,S=h.scale||1,c=Math.cos(h.rot),n=
  const hx=0,hy=-p.hip,sx=Math.sin(p.lean)*T,sy=hy-Math.cos(p.lean)*T,ha=p.lean*.7+p.hd,hd=[sx+Math.sin(ha)*17,sy-Math.cos(ha)*17];
  const a=ik(sx,sy,sx+p.ax,sy+p.ay,A,1),b=ik(sx,sy,sx+p.bx,sy+p.by,A,1),c1=ik(hx,hy,p.cx,p.cy,L,-1),d=ik(hx,hy,p.dx,p.dy,L,-1);
  return{hip:w(hx,hy),neck:w(sx,sy),head:w(...hd),a1:w(a[0],a[1]),a2:w(a[2],a[3]),b1:w(b[0],b[1]),b2:w(b[2],b[3]),c1:w(c1[0],c1[1]),c2:w(c1[2],c1[3]),d1:w(d[0],d[1]),d2:w(d[2],d[3]),S,ang:h.rot+ha*f}}
-export function draw(g,h,j){const S=j.S,P=(...a)=>{g.moveTo(...a[0]);for(let i=1;i<a.length;i++)g.lineTo(...a[i])};g.lineCap=g.lineJoin='round';g.lineWidth=8*S;g.strokeStyle=g.fillStyle=RED;g.beginPath();P(j.a2,j.a1,j.neck,j.hip,j.c1,j.c2);P(j.b2,j.b1,j.neck);P(j.hip,j.d1,j.d2);P(j.neck,j.head);g.stroke();g.beginPath();g.arc(...j.head,12.5*S,0,7);g.fill()}
+export function draw(g,h,j,col=RED,w=8){const S=j.S,P=(...a)=>{g.moveTo(...a[0]);for(let i=1;i<a.length;i++)g.lineTo(...a[i])};g.lineCap=g.lineJoin='round';g.lineWidth=w*S;g.strokeStyle=g.fillStyle=col;g.beginPath();P(j.a2,j.a1,j.neck,j.hip,j.c1,j.c2);P(j.b2,j.b1,j.neck);P(j.hip,j.d1,j.d2);P(j.neck,j.head);g.stroke();g.beginPath();g.arc(...j.head,(8.5+w/2)*S,0,7);g.fill()}
+// other ways to draw him, for Multi-verse fight
+let tiny;export function drawIn(style,g,h,j){if(style===0){for(let i=0;i<3;i++){g.save();g.translate((Math.random()-.5)*4,(Math.random()-.5)*4);draw(g,h,j,'#222',2.2);g.restore()}}
+ else if(style===1){draw(g,h,j,'#000',15);draw(g,h,j,'#ffd400',8)}
+ else if(style===2){g.save();g.shadowColor='#0ff';g.shadowBlur=22;draw(g,h,j,'#e8ffff',5);draw(g,h,j,'#e8ffff',5);g.restore()}
+ else{tiny||=document.createElement('canvas');tiny.width=34;tiny.height=34;const t=tiny.getContext('2d');t.setTransform(1/6,0,0,1/6,17-h.x/6,24-(h.y-40)/6);draw(t,h,j,'#3cff5a',10);g.imageSmoothingEnabled=false;g.drawImage(tiny,h.x-102,h.y-184,204,204);g.imageSmoothingEnabled=true}}

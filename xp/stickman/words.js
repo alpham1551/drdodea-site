@@ -15,6 +15,8 @@ const WORDS = {
   heavy: [`MONDAY`, `TAXES`, `DEADLINE`, `HOMEWORK`, `GRAVITY`],
   // Pop-up windows of the browser (up to 12 letters)
   ads: [`YOU WON!`, `FREE!!!`, `CLICK ME`, `HOT DEALS`, `UPDATE NOW`],
+  // Shown for 3 seconds when he lands on the real desktop
+  last: `He is on the real desktop now. New icons, new attacks!`,
   him: `Stickman`,
   win:  { title: `Task Manager`, text: `Stickman is not responding.`, sub: `{t} seconds`, end: `End task`, live: `Let him live` },
   gone: { title: `Task Manager`, text: `Task ended.`, sub: `It is very quiet now.`, again: `Draw another` },
