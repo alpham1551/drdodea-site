@@ -44,6 +44,7 @@ const WORDS = {
     '5-what-a-run-is-made-of':  `Running`,
     'multiverse-fight':         `Multi-verse fight`,
     'literal-maze':             `Literal maze`,
+    'art-match':                `Art match`,
   },
   postersTitle: `Posters`,
   postersMenu: [`File`, `Edit`, `View`, `Help`],
